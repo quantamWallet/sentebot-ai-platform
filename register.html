@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Create Account | SenteBot AI</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+.auth-wrap{min-height:85vh;display:grid;place-items:center;padding:30px 16px}
+.auth-card{width:100%;max-width:460px;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:30px;box-shadow:0 20px 60px #0002}
+.auth-card h1{font-size:28px;margin-bottom:9px}
+.auth-card>p{color:var(--muted);margin-bottom:25px;line-height:1.6}
+.field{margin-bottom:16px}
+.field label{display:block;font-size:13px;margin-bottom:8px;font-weight:bold}
+.field input{width:100%;padding:14px;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text);outline:none}
+.field input:focus{border-color:var(--accent)}
+.auth-btn{width:100%;border:0;cursor:pointer;margin-top:8px;font-size:15px}
+.auth-btn:disabled{opacity:.6;cursor:wait}
+.google-btn{width:100%;padding:14px;margin-top:12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font-weight:bold;cursor:pointer}
+.auth-note{text-align:center;color:var(--muted);font-size:13px;margin-top:20px}
+.auth-note a{color:#8c80ff}
+.notice{display:none;padding:12px;border-radius:9px;margin-bottom:16px;font-size:13px;background:#7667ff20;color:var(--text)}
+</style>
+</head>
+<body>
+<header class="navbar">
+<a class="brand" href="index.html"><span class="brand-icon">S</span>SenteBot <span class="ai">AI</span></a>
+<button class="theme-toggle" id="themeToggle">☀ / ☾</button>
+</header>
+
+<main class="auth-wrap">
+<section class="auth-card">
+<h1>Create your account</h1>
+<p>Join SenteBot AI and manage your account activity in one place.</p>
+<div id="notice" class="notice" role="status"></div>
+
+<form id="registerForm">
+<div class="field">
+<label for="fullName">Full name</label>
+<input id="fullName" autocomplete="name" required maxlength="80" placeholder="Your full name">
+</div>
+<div class="field">
+<label for="username">Username</label>
+<input id="username" autocomplete="username" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" placeholder="Choose a username">
+</div>
+<div class="field">
+<label for="email">Email address</label>
+<input id="email" type="email" autocomplete="email" required placeholder="you@example.com">
+</div>
+<div class="field">
+<label for="password">Password</label>
+<input id="password" type="password" autocomplete="new-password" required minlength="8" placeholder="At least 8 characters">
+</div>
+<div class="field">
+<label for="confirmPassword">Confirm password</label>
+<input id="confirmPassword" type="password" autocomplete="new-password" required minlength="8" placeholder="Enter password again">
+</div>
+<div class="field">
+<label for="referral">Referral code (optional)</label>
+<input id="referral" autocomplete="off" maxlength="30" placeholder="Enter referral code">
+</div>
+<button class="btn primary auth-btn" id="registerButton" type="submit">Create account</button>
+</form>
+
+<button class="google-btn" id="googleButton" type="button">Continue with Google</button>
+<p class="auth-note">Already have an account? <a href="login.html">Sign in</a></p>
+<p class="auth-note"><a href="index.html">Return to home</a></p>
+</section>
+</main>
+
+<script type="module" src="js/auth.js"></script>
+<script>
+const toggle=document.getElementById("themeToggle");
+toggle.onclick=()=>{
+ document.body.classList.toggle("light");
+ localStorage.setItem("sentebot-theme",document.body.classList.contains("light")?"light":"dark");
+};
+if(localStorage.getItem("sentebot-theme")==="light")document.body.classList.add("light");
+</script>
+</body>
+</html>

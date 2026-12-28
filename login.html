@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sign In | SenteBot AI</title>
+<link rel="stylesheet" href="css/style.css">
+<style>
+.auth-wrap{min-height:85vh;display:grid;place-items:center;padding:30px 16px}
+.auth-card{width:100%;max-width:440px;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:30px;box-shadow:0 20px 60px #0002}
+.auth-card h1{font-size:28px;margin-bottom:9px}
+.auth-card>p{color:var(--muted);margin-bottom:25px;line-height:1.6}
+.field{margin-bottom:17px}
+.field label{display:block;font-size:13px;margin-bottom:8px;font-weight:bold}
+.field input{width:100%;padding:14px;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text);outline:none}
+.field input:focus{border-color:var(--accent)}
+.auth-btn,.google-btn{width:100%;cursor:pointer;margin-top:8px}
+.google-btn{padding:14px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font-weight:bold}
+.notice{display:none;padding:12px;border-radius:9px;margin-bottom:16px;font-size:13px;background:#7667ff20;color:var(--text)}
+.auth-note{text-align:center;color:var(--muted);font-size:13px;margin-top:20px}
+.auth-note a{color:#8c80ff}
+.text-button{display:block;text-align:right;background:none;border:0;color:#8c80ff;cursor:pointer;margin:0 0 15px auto}
+button:disabled{opacity:.6}
+</style>
+</head>
+<body>
+<header class="navbar">
+<a class="brand" href="index.html"><span class="brand-icon">S</span>SenteBot <span class="ai">AI</span></a>
+<button class="theme-toggle" id="themeToggle">☀ / ☾</button>
+</header>
+
+<main class="auth-wrap">
+<section class="auth-card">
+<h1>Welcome back</h1>
+<p>Sign in to access your SenteBot AI account.</p>
+<div id="notice" class="notice" role="status"></div>
+<form id="loginForm">
+<div class="field">
+<label for="email">Email address</label>
+<input id="email" type="email" autocomplete="email" required placeholder="you@example.com">
+</div>
+<div class="field">
+<label for="password">Password</label>
+<input id="password" type="password" autocomplete="current-password" required placeholder="Your password">
+</div>
+<button class="text-button" id="resetButton" type="button">Forgot password?</button>
+<button class="btn primary auth-btn" id="loginButton" type="submit">Sign in</button>
+</form>
+<button class="google-btn" id="googleButton" type="button">Continue with Google</button>
+<p class="auth-note">New to SenteBot AI? <a href="register.html">Create an account</a></p>
+<p class="auth-note"><a href="index.html">Return to home</a></p>
+</section>
+</main>
+
+<script type="module" src="js/auth.js"></script>
+<script>
+const toggle=document.getElementById("themeToggle");
+toggle.onclick=()=>{
+ document.body.classList.toggle("light");
+ localStorage.setItem("sentebot-theme",document.body.classList.contains("light")?"light":"dark");
+};
+if(localStorage.getItem("sentebot-theme")==="light")document.body.classList.add("light");
+</script>
+</body>
+</html>

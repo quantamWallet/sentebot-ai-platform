@@ -1,0 +1,906 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090f20">
+<title>SenteBot AI | Investment Centre</title>
+
+<style>
+:root {
+  --bg:#080e1d;
+  --surface:#111a2e;
+  --surface2:#192641;
+  --border:rgba(255,255,255,.09);
+  --text:#f4f7ff;
+  --muted:#94a3bd;
+  --blue:#4385ff;
+  --purple:#925bff;
+  --green:#21d49a;
+  --gold:#ffc857;
+  --red:#ff7373;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+
+body {
+  background:
+    radial-gradient(circle at 10% 0%,#182b50,transparent 35%),
+    var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+  min-height:100vh;
+}
+
+.container {
+  width:min(100%,850px);
+  margin:auto;
+  padding:20px 16px 45px;
+}
+
+header {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  margin-bottom:25px;
+}
+
+.brand {
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+.logo {
+  width:43px;
+  height:43px;
+  border-radius:13px;
+  display:grid;
+  place-items:center;
+  background:linear-gradient(135deg,var(--blue),var(--purple));
+  font-size:20px;
+  font-weight:bold;
+}
+
+.brand h2{font-size:17px}
+.brand p{color:var(--muted);font-size:11px;margin-top:4px}
+
+.back {
+  color:white;
+  text-decoration:none;
+  background:var(--surface2);
+  border:1px solid var(--border);
+  padding:10px 14px;
+  border-radius:10px;
+  font-size:13px;
+}
+
+.heading{margin:25px 0 18px}
+.heading h1{font-size:27px;margin-bottom:8px}
+.heading p{color:var(--muted);line-height:1.5;font-size:13px}
+
+.banner {
+  padding:17px;
+  border:1px solid rgba(67,133,255,.3);
+  border-radius:16px;
+  background:linear-gradient(120deg,rgba(67,133,255,.15),rgba(146,91,255,.12));
+  margin-bottom:20px;
+}
+
+.banner strong{display:block;margin-bottom:6px;font-size:14px}
+.banner p{color:#c0cce2;font-size:12px;line-height:1.6}
+
+.panel {
+  background:rgba(17,26,46,.95);
+  border:1px solid var(--border);
+  border-radius:18px;
+  padding:19px;
+  margin-bottom:18px;
+}
+
+.panel h3{font-size:16px;margin-bottom:16px}
+
+.label {
+  display:block;
+  font-size:12px;
+  color:var(--muted);
+  margin-bottom:9px;
+}
+
+.amount-wrap {
+  display:flex;
+  align-items:center;
+  background:#0a1325;
+  border:1px solid #344663;
+  border-radius:12px;
+  padding:0 13px;
+}
+
+.currency{color:var(--green);font-weight:bold;font-size:13px}
+
+input[type="number"] {
+  width:100%;
+  background:transparent;
+  border:0;
+  outline:none;
+  color:white;
+  font-size:20px;
+  padding:15px 10px;
+}
+
+input::placeholder{color:#64748b}
+
+.hint {
+  font-size:11px;
+  color:var(--muted);
+  margin-top:8px;
+  line-height:1.6;
+}
+
+.quick-amounts {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:9px;
+  margin-top:14px;
+}
+
+.quick-amounts button {
+  background:#1b2942;
+  color:#dce7ff;
+  border:1px solid var(--border);
+  border-radius:9px;
+  padding:12px 5px;
+  font-size:11px;
+  cursor:pointer;
+}
+
+.quick-amounts button.active {
+  border-color:var(--blue);
+  background:#203967;
+}
+
+.duration-grid {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:10px;
+}
+
+.duration {
+  background:#0c1528;
+  border:1px solid var(--border);
+  color:white;
+  padding:15px 8px;
+  border-radius:13px;
+  cursor:pointer;
+  text-align:center;
+}
+
+.duration.active {
+  border-color:var(--blue);
+  background:linear-gradient(145deg,rgba(67,133,255,.22),rgba(146,91,255,.17));
+}
+
+.duration strong{display:block;font-size:15px;margin-bottom:6px}
+.duration span{color:var(--muted);font-size:11px}
+
+.rate {
+  display:inline-block;
+  margin-top:9px;
+  color:var(--green);
+  font-weight:bold;
+  font-size:13px;
+}
+
+.summary{background:linear-gradient(145deg,#17284b,#211c43)}
+
+.summary-row {
+  display:flex;
+  justify-content:space-between;
+  gap:12px;
+  margin:15px 0;
+  font-size:13px;
+}
+
+.summary-row span:first-child{color:#b5c2da}
+.summary-row strong{text-align:right}
+
+.total {
+  border-top:1px solid rgba(255,255,255,.15);
+  padding-top:17px;
+  margin-top:18px;
+}
+
+.total strong{color:var(--green);font-size:22px}
+.profit{color:var(--green)}
+
+.notice {
+  background:rgba(255,200,87,.08);
+  border:1px solid rgba(255,200,87,.25);
+  color:#ffda8a;
+  padding:13px;
+  border-radius:11px;
+  font-size:11px;
+  line-height:1.6;
+  margin-top:15px;
+}
+
+.primary {
+  width:100%;
+  border:0;
+  border-radius:12px;
+  padding:16px;
+  margin-top:17px;
+  color:white;
+  font-size:14px;
+  font-weight:bold;
+  cursor:pointer;
+  background:linear-gradient(100deg,var(--blue),var(--purple));
+}
+
+.primary:disabled{opacity:.45;cursor:not-allowed}
+
+.secondary {
+  width:100%;
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:14px;
+  margin-top:10px;
+  color:white;
+  background:#1b2942;
+  cursor:pointer;
+}
+
+.message {
+  display:none;
+  margin-top:12px;
+  padding:12px;
+  border-radius:10px;
+  font-size:12px;
+  line-height:1.6;
+  background:rgba(255,200,87,.1);
+  color:#ffda8a;
+  overflow-wrap:anywhere;
+}
+
+.message.success {
+  background:rgba(33,212,154,.1);
+  color:#7cf0c2;
+}
+
+.message.error {
+  background:rgba(255,115,115,.1);
+  color:#ffaaaa;
+}
+
+#confirmation{display:none}
+
+.footer {
+  text-align:center;
+  color:#64748b;
+  font-size:11px;
+  line-height:1.7;
+  padding:15px 5px;
+}
+
+.terms {
+  display:flex;
+  gap:10px;
+  align-items:flex-start;
+  color:#c5d0e3;
+  font-size:12px;
+  line-height:1.6;
+  margin-top:17px;
+}
+
+.terms input {
+  width:17px;
+  height:17px;
+  flex-shrink:0;
+  margin-top:2px;
+}
+
+@media(max-width:430px) {
+  .duration-grid{grid-template-columns:repeat(2,1fr)}
+  .quick-amounts{grid-template-columns:repeat(2,1fr)}
+  .heading h1{font-size:24px}
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+  <div class="brand">
+    <div class="logo">S</div>
+    <div>
+      <h2>SenteBot AI</h2>
+      <p>Investment Centre</p>
+    </div>
+  </div>
+  <a class="back" href="dashboard.html">← Dashboard</a>
+</header>
+
+<section class="heading">
+  <h1>Investment Centre</h1>
+  <p>Select an amount and duration to review the proposed investment terms.</p>
+</section>
+
+<div class="banner">
+  <strong>Choose your investment</strong>
+  <p>Choose one of the available amounts or enter a custom amount of UGX 91,000 or more. UGX 10,000, UGX 20,000 and UGX 100,000 are limited to one successful investment per user.</p>
+</div>
+
+<section class="panel">
+  <h3>01. Select investment amount</h3>
+
+  <label class="label" for="amount">Investment amount</label>
+
+  <div class="amount-wrap">
+    <span class="currency">UGX</span>
+    <input id="amount" type="number"
+      inputmode="numeric"
+      placeholder="Enter amount"
+      autocomplete="off">
+  </div>
+
+  <p class="hint">
+    UGX 10,000 and UGX 20,000 are preset-only options.
+    Manual entry starts at UGX 91,000.
+    Amounts from UGX 21,000 to UGX 90,000 are not accepted.
+    UGX 10,000, UGX 20,000 and UGX 100,000 may each be invested only once per user.
+  </p>
+
+  <div class="quick-amounts">
+    <button type="button" data-amount="10000">UGX 10,000</button>
+    <button type="button" data-amount="20000">UGX 20,000</button>
+    <button type="button" data-amount="100000">UGX 100,000</button>
+    <button type="button" data-amount="250000">UGX 250,000</button>
+    <button type="button" data-amount="500000">UGX 500,000</button>
+    <button type="button" data-amount="750000">UGX 750,000</button>
+    <button type="button" data-amount="1000000">UGX 1,000,000</button>
+    <button type="button" data-amount="1500000">UGX 1,500,000</button>
+    <button type="button" data-amount="2000000">UGX 2,000,000</button>
+    <button type="button" data-amount="3000000">UGX 3,000,000</button>
+    <button type="button" data-amount="4000000">UGX 4,000,000</button>
+  </div>
+
+  <div class="message" id="amountMessage"></div>
+</section>
+
+<section class="panel">
+  <h3>02. Choose investment duration</h3>
+
+  <div class="duration-grid">
+    <button class="duration active" type="button" data-duration="4h">
+      <strong>4 Hours</strong>
+      <span>Short duration</span>
+      <b class="rate" id="rate-4h">30%</b>
+    </button>
+
+    <button class="duration" type="button" data-duration="1d">
+      <strong>1 Day</strong>
+      <span>Daily duration</span>
+      <b class="rate" id="rate-1d">53%</b>
+    </button>
+
+    <button class="duration" type="button" data-duration="7d">
+      <strong>7 Days</strong>
+      <span>Weekly duration</span>
+      <b class="rate" id="rate-7d">53%</b>
+    </button>
+
+    <button class="duration" type="button" data-duration="14d">
+      <strong>14 Days</strong>
+      <span>Two weeks</span>
+      <b class="rate" id="rate-14d">53%</b>
+    </button>
+
+    <button class="duration" type="button" data-duration="30d">
+      <strong>30 Days</strong>
+      <span>Monthly duration</span>
+      <b class="rate" id="rate-30d">53%</b>
+    </button>
+
+    <button class="duration" type="button" data-duration="60d">
+      <strong>60 Days</strong>
+      <span>Extended duration</span>
+      <b class="rate" id="rate-60d">53%</b>
+    </button>
+  </div>
+</section>
+
+<section class="panel summary">
+  <h3>03. Investment projection</h3>
+
+  <div class="summary-row">
+    <span>Investment amount</span>
+    <strong id="displayAmount">—</strong>
+  </div>
+
+  <div class="summary-row">
+    <span>Duration</span>
+    <strong id="displayDuration">4 Hours</strong>
+  </div>
+
+  <div class="summary-row">
+    <span>Proposed percentage</span>
+    <strong id="displayRate">—</strong>
+  </div>
+
+  <div class="summary-row">
+    <span>Projected profit</span>
+    <strong class="profit" id="displayProfit">—</strong>
+  </div>
+
+  <div class="summary-row total">
+    <span>Projected total payout</span>
+    <strong id="displayTotal">—</strong>
+  </div>
+
+  <div class="notice">
+    These are proposed projections, not guaranteed returns. Actual investment
+    performance may differ and you may lose some or all of your investment.
+    No balance is deducted by this calculator.
+  </div>
+
+  <button class="primary" id="reviewButton" type="button">
+    REVIEW INVESTMENT
+  </button>
+
+  <div class="message" id="mainMessage"></div>
+</section>
+
+<section class="panel" id="confirmation">
+  <h3>04. Confirm investment request</h3>
+
+  <p class="hint">Review the details before submitting your request.</p>
+
+  <div class="summary-row">
+    <span>Investment amount</span>
+    <strong id="confirmAmount"></strong>
+  </div>
+
+  <div class="summary-row">
+    <span>Duration</span>
+    <strong id="confirmDuration"></strong>
+  </div>
+
+  <div class="summary-row">
+    <span>Proposed percentage</span>
+    <strong id="confirmRate"></strong>
+  </div>
+
+  <div class="summary-row">
+    <span>Projected profit</span>
+    <strong id="confirmProfit"></strong>
+  </div>
+
+  <div class="summary-row total">
+    <span>Projected total payout</span>
+    <strong id="confirmTotal"></strong>
+  </div>
+
+  <label class="terms">
+    <input id="acceptTerms" type="checkbox">
+    <span>I have reviewed the proposed terms and understand that projected returns are not guaranteed.</span>
+  </label>
+
+  <button class="primary" id="submitButton" type="button">
+    SUBMIT NOW
+  </button>
+
+  <button class="secondary" id="cancelButton" type="button">
+    GO BACK AND EDIT
+  </button>
+
+  <div class="message" id="submitMessage"></div>
+</section>
+
+<div class="footer">
+  SenteBot AI · Investment Centre<br>
+  Submitted requests remain pending until reviewed by an authorized administrator.
+</div>
+
+</div>
+<script>
+(() => {
+  "use strict";
+
+  const amountInput = document.getElementById("amount");
+  const reviewButton = document.getElementById("reviewButton");
+  const confirmation = document.getElementById("confirmation");
+  const mainMessage = document.getElementById("mainMessage");
+  const submitMessage = document.getElementById("submitMessage");
+  const submitButton = document.getElementById("submitButton");
+  const acceptTerms = document.getElementById("acceptTerms");
+
+  const plans = {
+    "4h":  {label:"4 Hours", low:30, middle:50, high:60},
+    "1d":  {label:"1 Day", low:53, middle:53, high:60},
+    "7d":  {label:"7 Days", low:53, middle:53, high:120},
+    "14d": {label:"14 Days", low:53, middle:53, high:160},
+    "30d": {label:"30 Days", low:53, middle:53, high:300},
+    "60d": {label:"60 Days", low:53, middle:53, high:500}
+  };
+
+  // These exact amounts are intended to be one-time investments per user.
+  const oneTimeAmounts = [10000, 20000, 100000];
+
+  let selectedDuration = "4h";
+  let selectedPreset = false;
+  let reviewedRequest = null;
+  let submitting = false;
+  let submitted = false;
+
+  const money = value =>
+    "UGX " + Math.round(value).toLocaleString("en-US");
+
+  function getRate(amount, plan) {
+    if (amount < 250000) return plan.low;
+    if (amount < 500000) return plan.middle;
+    return plan.high;
+  }
+
+  function isOneTimeAmount(amount) {
+    return oneTimeAmounts.includes(amount);
+  }
+
+  function showMessage(element, message, type="") {
+    element.textContent = message;
+    element.className = "message" + (type ? " " + type : "");
+    element.style.display = "block";
+  }
+
+  function hideMessage(element) {
+    element.style.display = "none";
+    element.textContent = "";
+  }
+
+  function validateAmount() {
+    const raw = amountInput.value.trim();
+    const amount = Number(raw);
+
+    if (!raw || !Number.isSafeInteger(amount) || amount <= 0) {
+      return {
+        ok:false,
+        message:"Please enter or select a valid whole-number amount."
+      };
+    }
+
+    if (selectedPreset && (amount === 10000 || amount === 20000)) {
+      return {ok:true, amount};
+    }
+
+    if (amount >= 21000 && amount <= 90000) {
+      return {
+        ok:false,
+        message:"UGX 21,000 to UGX 90,000 is not accepted. Select UGX 10,000 or UGX 20,000, or enter UGX 91,000 and above."
+      };
+    }
+
+    if (amount < 91000) {
+      return {
+        ok:false,
+        message:"Manual investment must be at least UGX 91,000. UGX 10,000 and UGX 20,000 are preset-only."
+      };
+    }
+
+    return {ok:true, amount};
+  }
+
+  function calculate() {
+    const validation = validateAmount();
+
+    if (!validation.ok) {
+      document.getElementById("displayAmount").textContent = "—";
+      document.getElementById("displayRate").textContent = "—";
+      document.getElementById("displayProfit").textContent = "—";
+      document.getElementById("displayTotal").textContent = "—";
+      reviewButton.disabled = true;
+
+      Object.keys(plans).forEach(key => {
+        document.getElementById("rate-" + key).textContent = "—";
+      });
+
+      return null;
+    }
+
+    const amount = validation.amount;
+    const plan = plans[selectedDuration];
+    const rate = getRate(amount, plan);
+    const profit = amount * rate / 100;
+    const total = amount + profit;
+
+    document.getElementById("displayAmount").textContent = money(amount);
+    document.getElementById("displayDuration").textContent = plan.label;
+    document.getElementById("displayRate").textContent = rate + "%";
+    document.getElementById("displayProfit").textContent = money(profit);
+    document.getElementById("displayTotal").textContent = money(total);
+
+    Object.keys(plans).forEach(key => {
+      document.getElementById("rate-" + key).textContent =
+        getRate(amount, plans[key]) + "%";
+    });
+
+    reviewButton.disabled = false;
+
+    return {
+      amount,
+      duration:selectedDuration,
+      durationLabel:plan.label,
+      rate,
+      profit,
+      total,
+      oneTimeAmount:isOneTimeAmount(amount)
+    };
+  }
+
+  document.querySelectorAll("[data-amount]").forEach(button => {
+    button.addEventListener("click", () => {
+      amountInput.value = button.dataset.amount;
+      selectedPreset = true;
+
+      document.querySelectorAll("[data-amount]").forEach(item => {
+        item.classList.remove("active");
+      });
+
+      button.classList.add("active");
+
+      confirmation.style.display = "none";
+      reviewedRequest = null;
+      submitted = false;
+
+      hideMessage(mainMessage);
+      hideMessage(submitMessage);
+
+      submitButton.disabled = false;
+      submitButton.textContent = "SUBMIT NOW";
+
+      calculate();
+    });
+  });
+
+  amountInput.addEventListener("input", () => {
+    selectedPreset = false;
+    reviewedRequest = null;
+    submitted = false;
+
+    document.querySelectorAll("[data-amount]").forEach(item => {
+      item.classList.remove("active");
+    });
+
+    confirmation.style.display = "none";
+
+    submitButton.disabled = false;
+    submitButton.textContent = "SUBMIT NOW";
+
+    hideMessage(mainMessage);
+    hideMessage(submitMessage);
+
+    calculate();
+  });
+
+  document.querySelectorAll(".duration").forEach(button => {
+    button.addEventListener("click", () => {
+      document.querySelectorAll(".duration").forEach(item => {
+        item.classList.remove("active");
+      });
+
+      button.classList.add("active");
+      selectedDuration = button.dataset.duration;
+      reviewedRequest = null;
+      submitted = false;
+
+      confirmation.style.display = "none";
+      submitButton.disabled = false;
+      submitButton.textContent = "SUBMIT NOW";
+
+      hideMessage(mainMessage);
+      hideMessage(submitMessage);
+
+      calculate();
+    });
+  });
+
+  reviewButton.addEventListener("click", () => {
+    hideMessage(mainMessage);
+
+    const result = calculate();
+
+    if (!result) {
+      const validation = validateAmount();
+      showMessage(mainMessage, validation.message, "error");
+      return;
+    }
+
+    reviewedRequest = {...result};
+
+    document.getElementById("confirmAmount").textContent =
+      money(result.amount);
+
+    document.getElementById("confirmDuration").textContent =
+      result.durationLabel;
+
+    document.getElementById("confirmRate").textContent =
+      result.rate + "%";
+
+    document.getElementById("confirmProfit").textContent =
+      money(result.profit);
+
+    document.getElementById("confirmTotal").textContent =
+      money(result.total);
+
+    acceptTerms.checked = false;
+
+    submitButton.disabled = false;
+    submitButton.textContent = "SUBMIT NOW";
+
+    hideMessage(submitMessage);
+
+    confirmation.style.display = "block";
+    confirmation.scrollIntoView({
+      behavior:"smooth",
+      block:"start"
+    });
+  });
+
+  document.getElementById("cancelButton").addEventListener("click", () => {
+    confirmation.style.display = "none";
+  });
+
+  submitButton.addEventListener("click", async () => {
+    if (submitting || submitted) return;
+
+    hideMessage(submitMessage);
+
+    if (!acceptTerms.checked) {
+      showMessage(
+        submitMessage,
+        "Please confirm that you have reviewed the proposed terms.",
+        "error"
+      );
+      return;
+    }
+
+    const latest = calculate();
+
+    if (
+      !latest ||
+      !reviewedRequest ||
+      latest.amount !== reviewedRequest.amount ||
+      latest.duration !== reviewedRequest.duration ||
+      latest.rate !== reviewedRequest.rate
+    ) {
+      showMessage(
+        submitMessage,
+        "Your investment details have changed. Please review them again.",
+        "error"
+      );
+      return;
+    }
+
+    submitting = true;
+    submitButton.disabled = true;
+    submitButton.textContent = "CHECKING ACCOUNT...";
+
+    try {
+      const firebase = await import("./js/firebase.js");
+      const {auth, db} = firebase;
+
+      if (!auth || !db) {
+        throw new Error(
+          "Firebase authentication or database is not configured in js/firebase.js."
+        );
+      }
+
+      // Wait for Firebase to restore the signed-in session.
+      if (typeof auth.authStateReady === "function") {
+        await auth.authStateReady();
+      }
+
+      const user = auth.currentUser;
+
+      if (!user) {
+        showMessage(
+          submitMessage,
+          "Please sign in to your SenteBot AI account before submitting. After signing in, return to this page.",
+          "error"
+        );
+
+        submitButton.disabled = false;
+        submitButton.textContent = "SUBMIT NOW";
+        submitting = false;
+        return;
+      }
+
+      submitButton.textContent = "SUBMITTING REQUEST...";
+
+      const database = await import(
+        "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js"
+      );
+
+      const {ref, push, set} = database;
+
+      const requestRef = push(
+        ref(db, "investmentRequests/" + user.uid)
+      );
+
+      const request = {
+        requestId:requestRef.key,
+        uid:user.uid,
+        email:user.email || "",
+
+        amount:latest.amount,
+        currency:"UGX",
+
+        duration:latest.duration,
+        durationLabel:latest.durationLabel,
+
+        proposedRate:latest.rate,
+        projectedProfit:latest.profit,
+        projectedTotal:latest.total,
+
+        // Backend must enforce this flag for the three restricted amounts.
+        oneTimeAmount:latest.oneTimeAmount,
+        oneTimeAmountKey:latest.oneTimeAmount
+          ? String(latest.amount)
+          : null,
+
+        status:"pending",
+        submittedAt:Date.now()
+      };
+
+      await set(requestRef, request);
+
+      submitted = true;
+
+      showMessage(
+        submitMessage,
+        "Your investment request has been recorded and is pending administrator review. No balance has been deducted and no investment has been activated. Request ID: " + requestRef.key,
+        "success"
+      );
+
+      submitButton.textContent = "REQUEST SUBMITTED";
+
+    } catch (error) {
+      console.error("Investment submission error:", error);
+
+      let message = "Submission failed. Please try again.";
+
+      if (error.code === "PERMISSION_DENIED") {
+        message =
+          "Firebase rejected the request. Secure database permissions and the investment request backend must be configured before requests can be recorded.";
+
+      } else if (
+        error.message &&
+        (
+          error.message.includes("Failed to fetch") ||
+          error.message.includes("Importing a module")
+        )
+      ) {
+        message =
+          "Firebase could not load. Open this page through your Termux local server or deployed website, not the ChatGPT preview.";
+
+      } else if (error.message) {
+        message = error.message;
+      }
+
+      showMessage(submitMessage, message, "error");
+
+      submitButton.disabled = false;
+      submitButton.textContent = "SUBMIT NOW";
+
+    } finally {
+      submitting = false;
+    }
+  });
+
+  calculate();
+
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#10172a">
+<title>SenteBot AI | Welcome</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header class="navbar">
+  <a class="brand" href="index.html">
+    <span class="brand-icon">S</span>
+    SenteBot <span class="ai">AI</span>
+  </a>
+
+  <button class="theme-toggle" id="themeToggle">☀ / ☾</button>
+</header>
+
+<main class="hero">
+  <div class="hero-content">
+    <span class="eyebrow">SMART FINANCIAL MANAGEMENT</span>
+
+    <h1>Welcome to <span>SenteBot AI</span></h1>
+
+    <p>
+      A modern platform designed to help you manage your
+      account, monitor financial activity and keep track
+      of your investment records.
+    </p>
+
+    <div class="hero-actions">
+      <a href="register.html" class="btn primary">Create Account</a>
+      <a href="login.html" class="btn secondary">Sign In</a>
+    </div>
+
+    <div class="features">
+      <div class="feature">
+        <span>🔐</span>
+        <strong>Secure Access</strong>
+        <small>Account authentication</small>
+      </div>
+
+      <div class="feature">
+        <span>📊</span>
+        <strong>Clear Records</strong>
+        <small>Track account activity</small>
+      </div>
+
+      <div class="feature">
+        <span>⚡</span>
+        <strong>Smart Interface</strong>
+        <small>Simple navigation</small>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-visual">
+    <div class="visual-card">
+      <div class="visual-logo">S</div>
+      <h2>SenteBot AI</h2>
+      <p>Your financial activity, organized.</p>
+      <div class="visual-line"></div>
+      <div class="visual-line short"></div>
+      <div class="visual-footer">SMART • SIMPLE • SECURE</div>
+    </div>
+  </div>
+</main>
+
+<footer>
+  © 2026 SenteBot AI. All rights reserved.
+</footer>
+
+<script>
+const toggle = document.getElementById("themeToggle");
+
+toggle.addEventListener("click", () => {
+  document.body.classList.toggle("light");
+  localStorage.setItem(
+    "sentebot-theme",
+    document.body.classList.contains("light") ? "light" : "dark"
+  );
+});
+
+if (localStorage.getItem("sentebot-theme") === "light") {
+  document.body.classList.add("light");
+}
+</script>
+
+</body>
+</html>
