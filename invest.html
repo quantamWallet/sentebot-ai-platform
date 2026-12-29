@@ -2,307 +2,574 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#090f20">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080e1d">
 <title>SenteBot AI | Investment Centre</title>
 
 <style>
 :root {
   --bg:#080e1d;
-  --surface:#111a2e;
-  --surface2:#192641;
-  --border:rgba(255,255,255,.09);
-  --text:#f4f7ff;
-  --muted:#94a3bd;
-  --blue:#4385ff;
-  --purple:#925bff;
-  --green:#21d49a;
-  --gold:#ffc857;
-  --red:#ff7373;
+  --panel:#101a2e;
+  --panel2:#14213a;
+  --border:rgba(148,163,184,.16);
+  --text:#f1f5f9;
+  --muted:#94a3b8;
+  --green:#20d69b;
+  --green2:#0fae7b;
+  --blue:#4d8dff;
+  --danger:#fb7185;
+  --shadow:0 24px 70px rgba(0,0,0,.35);
 }
 
-*{box-sizing:border-box;margin:0;padding:0}
+* { box-sizing:border-box; }
 
 body {
+  margin:0;
+  min-height:100vh;
+  padding:24px 16px 50px;
   background:
-    radial-gradient(circle at 10% 0%,#182b50,transparent 35%),
+    radial-gradient(ellipse at 10% 0%,rgba(32,214,155,.10),transparent 35%),
+    radial-gradient(ellipse at 100% 20%,rgba(77,141,255,.12),transparent 35%),
     var(--bg);
   color:var(--text);
-  font-family:Arial,sans-serif;
-  min-height:100vh;
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
 }
 
+body.modal-open { overflow:hidden; }
+
+button,input { font:inherit; }
+
 .container {
-  width:min(100%,850px);
-  margin:auto;
-  padding:20px 16px 45px;
+  width:100%;
+  max-width:850px;
+  margin:0 auto;
 }
 
 header {
   display:flex;
-  align-items:center;
   justify-content:space-between;
-  margin-bottom:25px;
+  align-items:center;
+  gap:16px;
+  margin-bottom:34px;
 }
 
 .brand {
   display:flex;
   align-items:center;
-  gap:10px;
+  gap:11px;
+  font-size:18px;
+  font-weight:800;
+  letter-spacing:-.5px;
 }
 
 .logo {
-  width:43px;
-  height:43px;
-  border-radius:13px;
+  width:42px;
+  height:42px;
   display:grid;
   place-items:center;
-  background:linear-gradient(135deg,var(--blue),var(--purple));
-  font-size:20px;
-  font-weight:bold;
+  border-radius:13px;
+  color:#06251c;
+  font-size:22px;
+  font-weight:900;
+  background:linear-gradient(135deg,#36e6ad,#0eaa7b);
+  box-shadow:0 8px 25px rgba(32,214,155,.2);
 }
-
-.brand h2{font-size:17px}
-.brand p{color:var(--muted);font-size:11px;margin-top:4px}
 
 .back {
-  color:white;
+  color:#cbd5e1;
   text-decoration:none;
-  background:var(--surface2);
   border:1px solid var(--border);
-  padding:10px 14px;
-  border-radius:10px;
+  padding:10px 15px;
+  border-radius:11px;
   font-size:13px;
+  font-weight:700;
+  background:rgba(255,255,255,.035);
 }
 
-.heading{margin:25px 0 18px}
-.heading h1{font-size:27px;margin-bottom:8px}
-.heading p{color:var(--muted);line-height:1.5;font-size:13px}
+.back:hover { border-color:var(--green); }
 
-.banner {
-  padding:17px;
-  border:1px solid rgba(67,133,255,.3);
-  border-radius:16px;
-  background:linear-gradient(120deg,rgba(67,133,255,.15),rgba(146,91,255,.12));
-  margin-bottom:20px;
+.hero { margin-bottom:25px; }
+
+.eyebrow {
+  color:var(--green);
+  text-transform:uppercase;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:2px;
+  margin-bottom:10px;
 }
 
-.banner strong{display:block;margin-bottom:6px;font-size:14px}
-.banner p{color:#c0cce2;font-size:12px;line-height:1.6}
+h1 {
+  margin:0;
+  font-size:clamp(28px,6vw,40px);
+  letter-spacing:-1.5px;
+}
+
+.subtitle {
+  color:var(--muted);
+  font-size:14px;
+  line-height:1.7;
+  margin:11px 0 0;
+  max-width:600px;
+}
+
+.notice {
+  display:flex;
+  align-items:flex-start;
+  gap:12px;
+  padding:15px 16px;
+  border:1px solid rgba(77,141,255,.2);
+  border-radius:14px;
+  background:rgba(77,141,255,.075);
+  color:#cbdaf7;
+  font-size:12px;
+  line-height:1.65;
+  margin-bottom:23px;
+}
+
+.notice-icon {
+  width:25px;
+  height:25px;
+  flex-shrink:0;
+  display:grid;
+  place-items:center;
+  border-radius:8px;
+  background:rgba(77,141,255,.16);
+  color:#8db5ff;
+  font-weight:900;
+}
 
 .panel {
-  background:rgba(17,26,46,.95);
+  padding:23px;
   border:1px solid var(--border);
-  border-radius:18px;
-  padding:19px;
+  border-radius:20px;
+  background:linear-gradient(145deg,rgba(20,33,58,.96),rgba(13,23,41,.96));
+  box-shadow:var(--shadow);
   margin-bottom:18px;
 }
 
-.panel h3{font-size:16px;margin-bottom:16px}
+.section-heading {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin:0 0 18px;
+  font-size:16px;
+  font-weight:800;
+}
 
-.label {
-  display:block;
+.step {
+  width:27px;
+  height:27px;
+  display:grid;
+  place-items:center;
+  border-radius:9px;
+  color:#05251b;
+  background:var(--green);
   font-size:12px;
-  color:var(--muted);
+  font-weight:900;
+}
+
+.field-label {
+  display:block;
+  color:#cbd5e1;
+  font-size:12px;
+  font-weight:700;
   margin-bottom:9px;
 }
 
 .amount-wrap {
-  display:flex;
-  align-items:center;
-  background:#0a1325;
-  border:1px solid #344663;
-  border-radius:12px;
-  padding:0 13px;
+  position:relative;
+  margin-bottom:12px;
 }
 
-.currency{color:var(--green);font-weight:bold;font-size:13px}
+.currency {
+  position:absolute;
+  left:16px;
+  top:50%;
+  transform:translateY(-50%);
+  color:var(--green);
+  font-size:13px;
+  font-weight:900;
+}
 
-input[type="number"] {
+#amount {
   width:100%;
-  background:transparent;
-  border:0;
+  height:57px;
+  padding:0 16px 0 65px;
+  border:1px solid rgba(148,163,184,.22);
+  border-radius:13px;
   outline:none;
+  background:#091426;
   color:white;
-  font-size:20px;
-  padding:15px 10px;
+  font-size:19px;
+  font-weight:800;
+  transition:.2s;
 }
 
-input::placeholder{color:#64748b}
+#amount:focus {
+  border-color:var(--green);
+  box-shadow:0 0 0 3px rgba(32,214,155,.1);
+}
 
-.hint {
-  font-size:11px;
+.helper {
   color:var(--muted);
-  margin-top:8px;
+  font-size:11px;
   line-height:1.6;
 }
 
-.quick-amounts {
+.amount-grid {
   display:grid;
-  grid-template-columns:repeat(3,1fr);
+  grid-template-columns:repeat(4,minmax(0,1fr));
   gap:9px;
-  margin-top:14px;
+  margin-top:17px;
 }
 
-.quick-amounts button {
-  background:#1b2942;
-  color:#dce7ff;
+.amount-option {
+  min-height:43px;
+  padding:9px 5px;
   border:1px solid var(--border);
-  border-radius:9px;
-  padding:12px 5px;
-  font-size:11px;
+  border-radius:10px;
+  background:rgba(255,255,255,.035);
+  color:#cbd5e1;
+  font-size:12px;
+  font-weight:800;
   cursor:pointer;
+  transition:.2s;
 }
 
-.quick-amounts button.active {
-  border-color:var(--blue);
-  background:#203967;
+.amount-option:hover,
+.amount-option.active {
+  color:var(--green);
+  border-color:var(--green);
+  background:rgba(32,214,155,.09);
 }
 
 .duration-grid {
   display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:10px;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:11px;
 }
 
 .duration {
-  background:#0c1528;
+  position:relative;
+  min-height:104px;
+  padding:15px 10px;
+  text-align:left;
   border:1px solid var(--border);
-  color:white;
-  padding:15px 8px;
-  border-radius:13px;
+  border-radius:14px;
+  background:rgba(255,255,255,.035);
+  color:var(--text);
   cursor:pointer;
-  text-align:center;
+  transition:.2s;
 }
 
+.duration:hover,
 .duration.active {
-  border-color:var(--blue);
-  background:linear-gradient(145deg,rgba(67,133,255,.22),rgba(146,91,255,.17));
+  border-color:var(--green);
+  background:rgba(32,214,155,.075);
 }
 
-.duration strong{display:block;font-size:15px;margin-bottom:6px}
-.duration span{color:var(--muted);font-size:11px}
+.duration strong {
+  display:block;
+  font-size:14px;
+  margin-bottom:8px;
+}
 
-.rate {
+.duration small {
+  display:block;
+  color:var(--muted);
+  font-size:11px;
+}
+
+.duration .rate {
   display:inline-block;
-  margin-top:9px;
+  margin-top:10px;
   color:var(--green);
-  font-weight:bold;
-  font-size:13px;
+  font-size:12px;
+  font-weight:900;
 }
 
-.summary{background:linear-gradient(145deg,#17284b,#211c43)}
+.duration.active::after {
+  content:"✓";
+  position:absolute;
+  right:10px;
+  top:10px;
+  color:var(--green);
+  font-weight:900;
+}
+
+.projection {
+  border:1px solid rgba(32,214,155,.2);
+  border-radius:17px;
+  padding:19px;
+  background:linear-gradient(135deg,rgba(32,214,155,.09),rgba(32,214,155,.025));
+}
+
+.projection-top {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:18px;
+}
+
+.projection-top strong { font-size:13px; }
+
+.projection-tag {
+  color:var(--green);
+  font-size:10px;
+  font-weight:900;
+  letter-spacing:1px;
+  text-transform:uppercase;
+}
+
+.projection-grid {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:17px;
+}
+
+.projection-item span {
+  display:block;
+  color:var(--muted);
+  font-size:11px;
+  margin-bottom:7px;
+}
+
+.projection-item strong {
+  display:block;
+  font-size:17px;
+  font-weight:900;
+  overflow-wrap:anywhere;
+}
+
+.projection-item.total strong {
+  color:var(--green);
+  font-size:22px;
+}
+
+.disclaimer {
+  color:var(--muted);
+  font-size:10px;
+  line-height:1.6;
+  margin:14px 0 0;
+}
+
+.primary-btn {
+  width:100%;
+  min-height:53px;
+  border:0;
+  border-radius:13px;
+  color:#04251b;
+  background:linear-gradient(135deg,#38e5ad,#12b981);
+  font-size:13px;
+  font-weight:900;
+  letter-spacing:.6px;
+  cursor:pointer;
+  box-shadow:0 9px 24px rgba(32,214,155,.16);
+  transition:.2s;
+}
+
+.primary-btn:hover { filter:brightness(1.07); transform:translateY(-1px); }
+
+.primary-btn:disabled {
+  opacity:.45;
+  cursor:not-allowed;
+  transform:none;
+  box-shadow:none;
+}
+
+.main-message {
+  display:none;
+  padding:12px 14px;
+  margin-top:14px;
+  border-radius:11px;
+  font-size:12px;
+  line-height:1.5;
+}
+
+.main-message.error,
+.submit-message.error {
+  display:block;
+  color:#fecdd3;
+  background:rgba(244,63,94,.1);
+  border:1px solid rgba(244,63,94,.2);
+}
+
+.main-message.success,
+.submit-message.success {
+  display:block;
+  color:#a7f3d0;
+  background:rgba(32,214,155,.09);
+  border:1px solid rgba(32,214,155,.2);
+}
+
+footer {
+  text-align:center;
+  color:#64748b;
+  font-size:10px;
+  line-height:1.7;
+  padding:20px 0;
+}
+
+/* Review popup */
+.modal {
+  position:fixed;
+  inset:0;
+  z-index:1000;
+  display:none;
+  align-items:center;
+  justify-content:center;
+  padding:18px;
+}
+
+.modal.open { display:flex; }
+
+.modal-backdrop {
+  position:absolute;
+  inset:0;
+  background:rgba(2,6,16,.82);
+  backdrop-filter:blur(8px);
+}
+
+.modal-card {
+  position:relative;
+  z-index:1;
+  width:100%;
+  max-width:480px;
+  max-height:90vh;
+  overflow-y:auto;
+  padding:24px;
+  border:1px solid rgba(148,163,184,.2);
+  border-radius:21px;
+  background:linear-gradient(145deg,#17243c,#0d1729);
+  box-shadow:0 30px 100px rgba(0,0,0,.6);
+  animation:modalIn .2s ease-out;
+}
+
+@keyframes modalIn {
+  from { opacity:0; transform:translateY(12px) scale(.98); }
+  to { opacity:1; transform:translateY(0) scale(1); }
+}
+
+.modal-header {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  margin-bottom:20px;
+}
+
+.modal-header h2 {
+  margin:0;
+  font-size:20px;
+  letter-spacing:-.5px;
+}
+
+.close-modal {
+  width:34px;
+  height:34px;
+  border:1px solid var(--border);
+  border-radius:10px;
+  color:#cbd5e1;
+  background:rgba(255,255,255,.04);
+  font-size:19px;
+  cursor:pointer;
+}
+
+.review-summary {
+  padding:16px;
+  border:1px solid var(--border);
+  border-radius:14px;
+  background:rgba(4,12,25,.4);
+}
 
 .summary-row {
   display:flex;
   justify-content:space-between;
-  gap:12px;
-  margin:15px 0;
-  font-size:13px;
-}
-
-.summary-row span:first-child{color:#b5c2da}
-.summary-row strong{text-align:right}
-
-.total {
-  border-top:1px solid rgba(255,255,255,.15);
-  padding-top:17px;
-  margin-top:18px;
-}
-
-.total strong{color:var(--green);font-size:22px}
-.profit{color:var(--green)}
-
-.notice {
-  background:rgba(255,200,87,.08);
-  border:1px solid rgba(255,200,87,.25);
-  color:#ffda8a;
-  padding:13px;
-  border-radius:11px;
-  font-size:11px;
-  line-height:1.6;
-  margin-top:15px;
-}
-
-.primary {
-  width:100%;
-  border:0;
-  border-radius:12px;
-  padding:16px;
-  margin-top:17px;
-  color:white;
-  font-size:14px;
-  font-weight:bold;
-  cursor:pointer;
-  background:linear-gradient(100deg,var(--blue),var(--purple));
-}
-
-.primary:disabled{opacity:.45;cursor:not-allowed}
-
-.secondary {
-  width:100%;
-  border:1px solid var(--border);
-  border-radius:12px;
-  padding:14px;
-  margin-top:10px;
-  color:white;
-  background:#1b2942;
-  cursor:pointer;
-}
-
-.message {
-  display:none;
-  margin-top:12px;
-  padding:12px;
-  border-radius:10px;
+  gap:15px;
+  padding:11px 0;
+  border-bottom:1px solid rgba(148,163,184,.1);
   font-size:12px;
-  line-height:1.6;
-  background:rgba(255,200,87,.1);
-  color:#ffda8a;
+}
+
+.summary-row:last-child { border-bottom:0; }
+
+.summary-row span { color:var(--muted); }
+
+.summary-row strong {
+  text-align:right;
   overflow-wrap:anywhere;
 }
 
-.message.success {
-  background:rgba(33,212,154,.1);
-  color:#7cf0c2;
-}
-
-.message.error {
-  background:rgba(255,115,115,.1);
-  color:#ffaaaa;
-}
-
-#confirmation{display:none}
-
-.footer {
-  text-align:center;
-  color:#64748b;
-  font-size:11px;
-  line-height:1.7;
-  padding:15px 5px;
+.summary-row.highlight strong {
+  color:var(--green);
+  font-size:16px;
 }
 
 .terms {
   display:flex;
-  gap:10px;
   align-items:flex-start;
-  color:#c5d0e3;
-  font-size:12px;
-  line-height:1.6;
-  margin-top:17px;
+  gap:11px;
+  margin:18px 0;
+  color:#cbd5e1;
+  font-size:11px;
+  line-height:1.65;
+  cursor:pointer;
 }
 
-.terms input {
+#acceptTerms {
   width:17px;
   height:17px;
   flex-shrink:0;
-  margin-top:2px;
+  margin:1px 0 0;
+  accent-color:var(--green);
 }
 
-@media(max-width:430px) {
-  .duration-grid{grid-template-columns:repeat(2,1fr)}
-  .quick-amounts{grid-template-columns:repeat(2,1fr)}
-  .heading h1{font-size:24px}
+.modal-actions {
+  display:grid;
+  grid-template-columns:1fr 1.4fr;
+  gap:10px;
+}
+
+.secondary-btn {
+  min-height:51px;
+  border:1px solid var(--border);
+  border-radius:12px;
+  color:#cbd5e1;
+  background:rgba(255,255,255,.04);
+  font-size:12px;
+  font-weight:800;
+  cursor:pointer;
+}
+
+.submit-message {
+  display:none;
+  margin-top:14px;
+  padding:12px;
+  border-radius:11px;
+  font-size:12px;
+  line-height:1.6;
+}
+
+@media(max-width:560px) {
+  body { padding:17px 12px 35px; }
+  header { margin-bottom:27px; }
+  .panel { padding:17px; border-radius:16px; }
+  .amount-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+  .duration-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .duration { min-height:95px; }
+  .projection-grid { gap:14px; }
+  .projection-item strong { font-size:15px; }
+  .projection-item.total strong { font-size:19px; }
+  .modal-card { padding:19px; }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  *,*::before,*::after {
+    animation-duration:.01ms!important;
+    transition-duration:.01ms!important;
+  }
 }
 </style>
 </head>
@@ -310,221 +577,310 @@ input::placeholder{color:#64748b}
 <body>
 <div class="container">
 
-<header>
-  <div class="brand">
-    <div class="logo">S</div>
-    <div>
-      <h2>SenteBot AI</h2>
-      <p>Investment Centre</p>
+  <header>
+    <div class="brand">
+      <div class="logo">S</div>
+      <span>SenteBot AI</span>
     </div>
-  </div>
-  <a class="back" href="dashboard.html">← Dashboard</a>
-</header>
+    <a class="back" href="dashboard.html">← Dashboard</a>
+  </header>
 
-<section class="heading">
-  <h1>Investment Centre</h1>
-  <p>Select an amount and duration to review the proposed investment terms.</p>
-</section>
-
-<div class="banner">
-  <strong>Choose your investment</strong>
-  <p>Choose one of the available amounts or enter a custom amount of UGX 91,000 or more. UGX 10,000, UGX 20,000 and UGX 100,000 are limited to one successful investment per user.</p>
-</div>
-
-<section class="panel">
-  <h3>01. Select investment amount</h3>
-
-  <label class="label" for="amount">Investment amount</label>
-
-  <div class="amount-wrap">
-    <span class="currency">UGX</span>
-    <input id="amount" type="number"
-      inputmode="numeric"
-      placeholder="Enter amount"
-      autocomplete="off">
-  </div>
-
-  <p class="hint">
-    UGX 10,000 and UGX 20,000 are preset-only options.
-    Manual entry starts at UGX 91,000.
-    Amounts from UGX 21,000 to UGX 90,000 are not accepted.
-    UGX 10,000, UGX 20,000 and UGX 100,000 may each be invested only once per user.
-  </p>
-
-  <div class="quick-amounts">
-    <button type="button" data-amount="10000">UGX 10,000</button>
-    <button type="button" data-amount="20000">UGX 20,000</button>
-    <button type="button" data-amount="100000">UGX 100,000</button>
-    <button type="button" data-amount="250000">UGX 250,000</button>
-    <button type="button" data-amount="500000">UGX 500,000</button>
-    <button type="button" data-amount="750000">UGX 750,000</button>
-    <button type="button" data-amount="1000000">UGX 1,000,000</button>
-    <button type="button" data-amount="1500000">UGX 1,500,000</button>
-    <button type="button" data-amount="2000000">UGX 2,000,000</button>
-    <button type="button" data-amount="3000000">UGX 3,000,000</button>
-    <button type="button" data-amount="4000000">UGX 4,000,000</button>
-  </div>
-
-  <div class="message" id="amountMessage"></div>
-</section>
-
-<section class="panel">
-  <h3>02. Choose investment duration</h3>
-
-  <div class="duration-grid">
-    <button class="duration active" type="button" data-duration="4h">
-      <strong>4 Hours</strong>
-      <span>Short duration</span>
-      <b class="rate" id="rate-4h">30%</b>
-    </button>
-
-    <button class="duration" type="button" data-duration="1d">
-      <strong>1 Day</strong>
-      <span>Daily duration</span>
-      <b class="rate" id="rate-1d">53%</b>
-    </button>
-
-    <button class="duration" type="button" data-duration="7d">
-      <strong>7 Days</strong>
-      <span>Weekly duration</span>
-      <b class="rate" id="rate-7d">53%</b>
-    </button>
-
-    <button class="duration" type="button" data-duration="14d">
-      <strong>14 Days</strong>
-      <span>Two weeks</span>
-      <b class="rate" id="rate-14d">53%</b>
-    </button>
-
-    <button class="duration" type="button" data-duration="30d">
-      <strong>30 Days</strong>
-      <span>Monthly duration</span>
-      <b class="rate" id="rate-30d">53%</b>
-    </button>
-
-    <button class="duration" type="button" data-duration="60d">
-      <strong>60 Days</strong>
-      <span>Extended duration</span>
-      <b class="rate" id="rate-60d">53%</b>
-    </button>
-  </div>
-</section>
-
-<section class="panel summary">
-  <h3>03. Investment projection</h3>
-
-  <div class="summary-row">
-    <span>Investment amount</span>
-    <strong id="displayAmount">—</strong>
-  </div>
-
-  <div class="summary-row">
-    <span>Duration</span>
-    <strong id="displayDuration">4 Hours</strong>
-  </div>
-
-  <div class="summary-row">
-    <span>Proposed percentage</span>
-    <strong id="displayRate">—</strong>
-  </div>
-
-  <div class="summary-row">
-    <span>Projected profit</span>
-    <strong class="profit" id="displayProfit">—</strong>
-  </div>
-
-  <div class="summary-row total">
-    <span>Projected total payout</span>
-    <strong id="displayTotal">—</strong>
-  </div>
+  <section class="hero">
+    <div class="eyebrow">Investment centre</div>
+    <h1>Grow with SenteBot AI</h1>
+    <p class="subtitle">
+      Select your investment amount and preferred duration.
+      Review your proposed projection before submitting your request.
+    </p>
+  </section>
 
   <div class="notice">
-    These are proposed projections, not guaranteed returns. Actual investment
-    performance may differ and you may lose some or all of your investment.
-    No balance is deducted by this calculator.
+    <div class="notice-icon">i</div>
+    <div>
+      Investment projections are proposed estimates, not guaranteed returns.
+      Every submitted investment request remains pending until reviewed and approved.
+    </div>
   </div>
 
-  <button class="primary" id="reviewButton" type="button">
-    REVIEW INVESTMENT
-  </button>
+  <section class="panel">
+    <h2 class="section-heading">
+      <span class="step">1</span>
+      Choose investment amount
+    </h2>
 
-  <div class="message" id="mainMessage"></div>
-</section>
+    <label class="field-label" for="amount">Enter amount in UGX</label>
 
-<section class="panel" id="confirmation">
-  <h3>04. Confirm investment request</h3>
+    <div class="amount-wrap">
+      <span class="currency">UGX</span>
+      <input
+        id="amount"
+        type="number"
+        inputmode="numeric"
+        min="10000"
+        step="1000"
+        placeholder="Enter investment amount"
+        autocomplete="off"
+      >
+    </div>
 
-  <p class="hint">Review the details before submitting your request.</p>
+    <div class="helper">
+      UGX 10,000 and UGX 20,000 are preset-only.
+      Manual investments start from UGX 91,000.
+    </div>
 
-  <div class="summary-row">
-    <span>Investment amount</span>
-    <strong id="confirmAmount"></strong>
-  </div>
+    <div class="amount-grid">
+      <button class="amount-option" type="button" data-amount="10000">10,000</button>
+      <button class="amount-option" type="button" data-amount="20000">20,000</button>
+      <button class="amount-option" type="button" data-amount="100000">100,000</button>
+      <button class="amount-option" type="button" data-amount="250000">250,000</button>
+      <button class="amount-option" type="button" data-amount="500000">500,000</button>
+      <button class="amount-option" type="button" data-amount="750000">750,000</button>
+      <button class="amount-option" type="button" data-amount="1000000">1,000,000</button>
+      <button class="amount-option" type="button" data-amount="1500000">1,500,000</button>
+      <button class="amount-option" type="button" data-amount="2000000">2,000,000</button>
+      <button class="amount-option" type="button" data-amount="3000000">3,000,000</button>
+      <button class="amount-option" type="button" data-amount="4000000">4,000,000</button>
+    </div>
+  </section>
 
-  <div class="summary-row">
-    <span>Duration</span>
-    <strong id="confirmDuration"></strong>
-  </div>
+  <section class="panel">
+    <h2 class="section-heading">
+      <span class="step">2</span>
+      Select investment duration
+    </h2>
 
-  <div class="summary-row">
-    <span>Proposed percentage</span>
-    <strong id="confirmRate"></strong>
-  </div>
+    <div class="duration-grid">
+      <button class="duration active" type="button" data-duration="4h">
+        <strong>4 Hours</strong>
+        <small>Short-term plan</small>
+        <span class="rate" id="rate-4h">30% – 60%</span>
+      </button>
 
-  <div class="summary-row">
-    <span>Projected profit</span>
-    <strong id="confirmProfit"></strong>
-  </div>
+      <button class="duration" type="button" data-duration="1d">
+        <strong>1 Day</strong>
+        <small>Daily plan</small>
+        <span class="rate" id="rate-1d">53% – 60%</span>
+      </button>
 
-  <div class="summary-row total">
-    <span>Projected total payout</span>
-    <strong id="confirmTotal"></strong>
-  </div>
+      <button class="duration" type="button" data-duration="7d">
+        <strong>7 Days</strong>
+        <small>Weekly plan</small>
+        <span class="rate" id="rate-7d">53% – 120%</span>
+      </button>
 
-  <label class="terms">
-    <input id="acceptTerms" type="checkbox">
-    <span>I have reviewed the proposed terms and understand that projected returns are not guaranteed.</span>
-  </label>
+      <button class="duration" type="button" data-duration="14d">
+        <strong>14 Days</strong>
+        <small>Two-week plan</small>
+        <span class="rate" id="rate-14d">53% – 160%</span>
+      </button>
 
-  <button class="primary" id="submitButton" type="button">
-    SUBMIT NOW
-  </button>
+      <button class="duration" type="button" data-duration="30d">
+        <strong>30 Days</strong>
+        <small>Monthly plan</small>
+        <span class="rate" id="rate-30d">53% – 300%</span>
+      </button>
 
-  <button class="secondary" id="cancelButton" type="button">
-    GO BACK AND EDIT
-  </button>
+      <button class="duration" type="button" data-duration="60d">
+        <strong>60 Days</strong>
+        <small>Extended plan</small>
+        <span class="rate" id="rate-60d">53% – 500%</span>
+      </button>
+    </div>
+  </section>
 
-  <div class="message" id="submitMessage"></div>
-</section>
+  <section class="panel">
+    <h2 class="section-heading">
+      <span class="step">3</span>
+      Your investment projection
+    </h2>
 
-<div class="footer">
-  SenteBot AI · Investment Centre<br>
-  Submitted requests remain pending until reviewed by an authorized administrator.
+    <div class="projection">
+      <div class="projection-top">
+        <strong>Estimated returns</strong>
+        <span class="projection-tag">Live calculation</span>
+      </div>
+
+      <div class="projection-grid">
+        <div class="projection-item">
+          <span>Investment amount</span>
+          <strong id="displayAmount">UGX 0</strong>
+        </div>
+
+        <div class="projection-item">
+          <span>Duration</span>
+          <strong id="displayDuration">4 Hours</strong>
+        </div>
+
+        <div class="projection-item">
+          <span>Proposed rate</span>
+          <strong id="displayRate">0%</strong>
+        </div>
+
+        <div class="projection-item">
+          <span>Projected profit</span>
+          <strong id="displayProfit">UGX 0</strong>
+        </div>
+
+        <div class="projection-item total">
+          <span>Projected total</span>
+          <strong id="displayTotal">UGX 0</strong>
+        </div>
+      </div>
+
+      <p class="disclaimer">
+        These figures are illustrative projections only. They are not guaranteed
+        earnings or a promise of payment.
+      </p>
+    </div>
+
+    <div id="mainMessage" class="main-message" role="status" aria-live="polite"></div>
+
+    <div style="margin-top:19px">
+      <button id="reviewButton" class="primary-btn" type="button" disabled>
+        REVIEW INVESTMENT →
+      </button>
+    </div>
+  </section>
+
+  <footer>
+    SenteBot AI · Investment Centre<br>
+    All investment requests are subject to review and approval.
+  </footer>
+
 </div>
 
+<!-- Investment review popup -->
+<div
+  class="modal"
+  id="reviewModal"
+  aria-hidden="true"
+>
+  <div class="modal-backdrop"></div>
+
+  <div
+    class="modal-card"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modalTitle"
+  >
+    <div class="modal-header">
+      <h2 id="modalTitle">Review your investment</h2>
+      <button
+        type="button"
+        class="close-modal"
+        id="closeModal"
+        aria-label="Close review"
+      >×</button>
+    </div>
+
+    <div class="review-summary">
+      <div class="summary-row">
+        <span>Investment amount</span>
+        <strong id="confirmAmount">UGX 0</strong>
+      </div>
+
+      <div class="summary-row">
+        <span>Investment duration</span>
+        <strong id="confirmDuration">4 Hours</strong>
+      </div>
+
+      <div class="summary-row">
+        <span>Proposed rate</span>
+        <strong id="confirmRate">0%</strong>
+      </div>
+
+      <div class="summary-row">
+        <span>Projected profit</span>
+        <strong id="confirmProfit">UGX 0</strong>
+      </div>
+
+      <div class="summary-row highlight">
+        <span>Projected total</span>
+        <strong id="confirmTotal">UGX 0</strong>
+      </div>
+    </div>
+
+    <label class="terms">
+      <input type="checkbox" id="acceptTerms">
+      <span>
+        I have reviewed the investment amount, duration and proposed projection.
+        I understand that projected returns are not guaranteed and that this
+        submission creates a pending request subject to approval.
+      </span>
+    </label>
+
+    <div class="modal-actions">
+      <button type="button" class="secondary-btn" id="cancelButton">
+        Cancel
+      </button>
+
+      <button type="button" class="primary-btn" id="submitButton" disabled>
+        SUBMIT REQUEST
+      </button>
+    </div>
+
+    <div
+      id="submitMessage"
+      class="submit-message"
+      role="status"
+      aria-live="polite"
+    ></div>
+  </div>
 </div>
-<script>
+
+<!-- PART 2 SCRIPT WILL BE ADDED HERE -->
+  <script type="module">
 (() => {
   "use strict";
 
   const amountInput = document.getElementById("amount");
   const reviewButton = document.getElementById("reviewButton");
-  const confirmation = document.getElementById("confirmation");
+  const modal = document.getElementById("reviewModal");
+  const acceptTerms = document.getElementById("acceptTerms");
+  const submitButton = document.getElementById("submitButton");
+
   const mainMessage = document.getElementById("mainMessage");
   const submitMessage = document.getElementById("submitMessage");
-  const submitButton = document.getElementById("submitButton");
-  const acceptTerms = document.getElementById("acceptTerms");
 
   const plans = {
-    "4h":  {label:"4 Hours", low:30, middle:50, high:60},
-    "1d":  {label:"1 Day", low:53, middle:53, high:60},
-    "7d":  {label:"7 Days", low:53, middle:53, high:120},
-    "14d": {label:"14 Days", low:53, middle:53, high:160},
-    "30d": {label:"30 Days", low:53, middle:53, high:300},
-    "60d": {label:"60 Days", low:53, middle:53, high:500}
+    "4h": {
+      label: "4 Hours",
+      low: 30,
+      middle: 50,
+      high: 60
+    },
+    "1d": {
+      label: "1 Day",
+      low: 53,
+      middle: 53,
+      high: 60
+    },
+    "7d": {
+      label: "7 Days",
+      low: 53,
+      middle: 53,
+      high: 120
+    },
+    "14d": {
+      label: "14 Days",
+      low: 53,
+      middle: 53,
+      high: 160
+    },
+    "30d": {
+      label: "30 Days",
+      low: 53,
+      middle: 53,
+      high: 300
+    },
+    "60d": {
+      label: "60 Days",
+      low: 53,
+      middle: 53,
+      high: 500
+    }
   };
 
-  // These exact amounts are intended to be one-time investments per user.
   const oneTimeAmounts = [10000, 20000, 100000];
 
   let selectedDuration = "4h";
@@ -542,74 +898,114 @@ input::placeholder{color:#64748b}
     return plan.high;
   }
 
-  function isOneTimeAmount(amount) {
-    return oneTimeAmounts.includes(amount);
+  function showMainMessage(message, type = "error") {
+    mainMessage.textContent = message;
+    mainMessage.className = "main-message " + type;
   }
 
-  function showMessage(element, message, type="") {
-    element.textContent = message;
-    element.className = "message" + (type ? " " + type : "");
-    element.style.display = "block";
+  function clearMainMessage() {
+    mainMessage.textContent = "";
+    mainMessage.className = "main-message";
   }
 
-  function hideMessage(element) {
-    element.style.display = "none";
-    element.textContent = "";
+  function showSubmitMessage(message, type = "error") {
+    submitMessage.textContent = message;
+    submitMessage.className = "submit-message " + type;
+  }
+
+  function clearSubmitMessage() {
+    submitMessage.textContent = "";
+    submitMessage.className = "submit-message";
   }
 
   function validateAmount() {
     const raw = amountInput.value.trim();
+
+    if (!raw) {
+      return {
+        valid: false,
+        message: "Please enter or select an investment amount."
+      };
+    }
+
     const amount = Number(raw);
 
-    if (!raw || !Number.isSafeInteger(amount) || amount <= 0) {
+    if (!Number.isSafeInteger(amount) || amount <= 0) {
       return {
-        ok:false,
-        message:"Please enter or select a valid whole-number amount."
+        valid: false,
+        message: "Enter a valid whole-number investment amount."
       };
     }
 
-    if (selectedPreset && (amount === 10000 || amount === 20000)) {
-      return {ok:true, amount};
-    }
-
-    if (amount >= 21000 && amount <= 90000) {
+    if (amount === 10000 || amount === 20000) {
+      if (!selectedPreset) {
+        return {
+          valid: false,
+          message: "UGX 10,000 and UGX 20,000 must be selected using their preset buttons."
+        };
+      }
+    } else if (amount < 91000) {
       return {
-        ok:false,
-        message:"UGX 21,000 to UGX 90,000 is not accepted. Select UGX 10,000 or UGX 20,000, or enter UGX 91,000 and above."
+        valid: false,
+        message: "Manual investments must be at least UGX 91,000. Amounts from UGX 21,000 to UGX 90,000 are not accepted."
       };
     }
 
-    if (amount < 91000) {
+    if (amount > 1000000000) {
       return {
-        ok:false,
-        message:"Manual investment must be at least UGX 91,000. UGX 10,000 and UGX 20,000 are preset-only."
+        valid: false,
+        message: "The entered amount is above the permitted limit."
       };
     }
 
-    return {ok:true, amount};
+    return {
+      valid: true,
+      amount
+    };
   }
 
   function calculate() {
     const validation = validateAmount();
 
-    if (!validation.ok) {
-      document.getElementById("displayAmount").textContent = "—";
-      document.getElementById("displayRate").textContent = "—";
-      document.getElementById("displayProfit").textContent = "—";
-      document.getElementById("displayTotal").textContent = "—";
+    document.querySelectorAll(".duration").forEach(button => {
+      const plan = plans[button.dataset.duration];
+
+      if (!plan) return;
+
+      const rateElement = document.getElementById(
+        "rate-" + button.dataset.duration
+      );
+
+      if (rateElement) {
+        rateElement.textContent =
+          plan.low === plan.high
+            ? plan.low + "%"
+            : plan.low + "% – " + plan.high + "%";
+      }
+    });
+
+    if (!validation.valid) {
+      document.getElementById("displayAmount").textContent = "UGX 0";
+      document.getElementById("displayRate").textContent = "0%";
+      document.getElementById("displayProfit").textContent = "UGX 0";
+      document.getElementById("displayTotal").textContent = "UGX 0";
       reviewButton.disabled = true;
 
-      Object.keys(plans).forEach(key => {
-        document.getElementById("rate-" + key).textContent = "—";
-      });
+      if (amountInput.value.trim()) {
+        showMainMessage(validation.message);
+      } else {
+        clearMainMessage();
+      }
 
       return null;
     }
 
+    clearMainMessage();
+
     const amount = validation.amount;
     const plan = plans[selectedDuration];
     const rate = getRate(amount, plan);
-    const profit = amount * rate / 100;
+    const profit = Math.round(amount * rate / 100);
     const total = amount + profit;
 
     document.getElementById("displayAmount").textContent = money(amount);
@@ -618,182 +1014,203 @@ input::placeholder{color:#64748b}
     document.getElementById("displayProfit").textContent = money(profit);
     document.getElementById("displayTotal").textContent = money(total);
 
-    Object.keys(plans).forEach(key => {
-      document.getElementById("rate-" + key).textContent =
-        getRate(amount, plans[key]) + "%";
-    });
     reviewButton.disabled = false;
 
     return {
       amount,
-      duration:selectedDuration,
-      durationLabel:plan.label,
+      duration: selectedDuration,
+      durationLabel: plan.label,
       rate,
       profit,
-      total,
-      oneTimeAmount:isOneTimeAmount(amount)
+      total
     };
   }
 
-  document.querySelectorAll("[data-amount]").forEach(button => {
+  function resetReviewState() {
+    reviewedRequest = null;
+    submitted = false;
+    submitting = false;
+
+    acceptTerms.checked = false;
+    submitButton.disabled = true;
+    submitButton.textContent = "SUBMIT REQUEST";
+
+    clearSubmitMessage();
+  }
+
+  function openModal() {
+    const calculation = calculate();
+
+    if (!calculation) return;
+
+    reviewedRequest = { ...calculation };
+
+    document.getElementById("confirmAmount").textContent =
+      money(calculation.amount);
+
+    document.getElementById("confirmDuration").textContent =
+      calculation.durationLabel;
+
+    document.getElementById("confirmRate").textContent =
+      calculation.rate + "%";
+
+    document.getElementById("confirmProfit").textContent =
+      money(calculation.profit);
+
+    document.getElementById("confirmTotal").textContent =
+      money(calculation.total);
+
+    resetReviewState();
+
+    reviewedRequest = { ...calculation };
+
+    modal.classList.add("open");
+    modal.setAttribute("aria-hidden", "false");
+    document.body.classList.add("modal-open");
+
+    document.getElementById("closeModal").focus();
+  }
+
+  function closeModal() {
+    if (submitting) return;
+
+    modal.classList.remove("open");
+    modal.setAttribute("aria-hidden", "true");
+    document.body.classList.remove("modal-open");
+
+    reviewButton.focus();
+  }
+
+  // Preset amount selection
+  document.querySelectorAll(".amount-option").forEach(button => {
     button.addEventListener("click", () => {
-      amountInput.value = button.dataset.amount;
+      const amount = Number(button.dataset.amount);
+
+      amountInput.value = amount;
       selectedPreset = true;
 
-      document.querySelectorAll("[data-amount]").forEach(item => {
+      document.querySelectorAll(".amount-option").forEach(item => {
         item.classList.remove("active");
       });
 
       button.classList.add("active");
 
-      confirmation.style.display = "none";
-      reviewedRequest = null;
-      submitted = false;
-
-      hideMessage(mainMessage);
-      hideMessage(submitMessage);
-
-      submitButton.disabled = false;
-      submitButton.textContent = "SUBMIT NOW";
-
+      resetReviewState();
       calculate();
     });
   });
 
+  // Manual amount entry
   amountInput.addEventListener("input", () => {
     selectedPreset = false;
-    reviewedRequest = null;
-    submitted = false;
 
-    document.querySelectorAll("[data-amount]").forEach(item => {
-      item.classList.remove("active");
+    document.querySelectorAll(".amount-option").forEach(button => {
+      button.classList.remove("active");
     });
 
-    confirmation.style.display = "none";
-
-    submitButton.disabled = false;
-    submitButton.textContent = "SUBMIT NOW";
-
-    hideMessage(mainMessage);
-    hideMessage(submitMessage);
-
+    resetReviewState();
     calculate();
   });
 
+  // Duration selection
   document.querySelectorAll(".duration").forEach(button => {
     button.addEventListener("click", () => {
+      selectedDuration = button.dataset.duration;
+
       document.querySelectorAll(".duration").forEach(item => {
         item.classList.remove("active");
       });
 
       button.classList.add("active");
-      selectedDuration = button.dataset.duration;
-      reviewedRequest = null;
-      submitted = false;
 
-      confirmation.style.display = "none";
-      submitButton.disabled = false;
-      submitButton.textContent = "SUBMIT NOW";
-
-      hideMessage(mainMessage);
-      hideMessage(submitMessage);
-
+      resetReviewState();
       calculate();
     });
   });
 
-  reviewButton.addEventListener("click", () => {
-    hideMessage(mainMessage);
+  // Review popup
+  reviewButton.addEventListener("click", openModal);
 
-    const result = calculate();
+  document.getElementById("closeModal")
+    .addEventListener("click", closeModal);
 
-    if (!result) {
-      const validation = validateAmount();
-      showMessage(mainMessage, validation.message, "error");
-      return;
+  document.getElementById("cancelButton")
+    .addEventListener("click", closeModal);
+
+  modal.addEventListener("click", event => {
+    if (event.target.classList.contains("modal-backdrop")) {
+      closeModal();
     }
-
-    reviewedRequest = {...result};
-
-    document.getElementById("confirmAmount").textContent =
-      money(result.amount);
-
-    document.getElementById("confirmDuration").textContent =
-      result.durationLabel;
-
-    document.getElementById("confirmRate").textContent =
-      result.rate + "%";
-
-    document.getElementById("confirmProfit").textContent =
-      money(result.profit);
-
-    document.getElementById("confirmTotal").textContent =
-      money(result.total);
-
-    acceptTerms.checked = false;
-
-    submitButton.disabled = false;
-    submitButton.textContent = "SUBMIT NOW";
-
-    hideMessage(submitMessage);
-
-    confirmation.style.display = "block";
-    confirmation.scrollIntoView({
-      behavior:"smooth",
-      block:"start"
-    });
   });
 
-  document.getElementById("cancelButton").addEventListener("click", () => {
-    confirmation.style.display = "none";
+  document.addEventListener("keydown", event => {
+    if (
+      event.key === "Escape" &&
+      modal.classList.contains("open")
+    ) {
+      closeModal();
+    }
   });
 
+  // Terms checkbox
+  acceptTerms.addEventListener("change", () => {
+    submitButton.disabled =
+      !acceptTerms.checked ||
+      submitting ||
+      submitted;
+  });
+
+  // Firebase Realtime Database submission
   submitButton.addEventListener("click", async () => {
     if (submitting || submitted) return;
 
-    hideMessage(submitMessage);
-
     if (!acceptTerms.checked) {
-      showMessage(
-        submitMessage,
-        "Please confirm that you have reviewed the proposed terms.",
-        "error"
+      showSubmitMessage(
+        "Please accept the investment terms before submitting."
       );
       return;
     }
 
-    const latest = calculate();
+    const currentCalculation = calculate();
+
+    if (!currentCalculation || !reviewedRequest) {
+      showSubmitMessage(
+        "Your investment details are invalid. Close this window and review your selection again."
+      );
+      return;
+    }
 
     if (
-      !latest ||
-      !reviewedRequest ||
-      latest.amount !== reviewedRequest.amount ||
-      latest.duration !== reviewedRequest.duration ||
-      latest.rate !== reviewedRequest.rate
+      currentCalculation.amount !== reviewedRequest.amount ||
+      currentCalculation.duration !== reviewedRequest.duration ||
+      currentCalculation.rate !== reviewedRequest.rate
     ) {
-      showMessage(
-        submitMessage,
-        "Your investment details have changed. Please review them again.",
-        "error"
+      showSubmitMessage(
+        "Your investment details have changed. Please review them again."
       );
       return;
     }
 
     submitting = true;
     submitButton.disabled = true;
-    submitButton.textContent = "CHECKING ACCOUNT...";
+    submitButton.textContent = "SUBMITTING...";
+
+    clearSubmitMessage();
 
     try {
-      const firebase = await import("./js/firebase.js");
-      const {auth, db} = firebase;
+      // Load the existing Firebase project configuration.
+      const firebaseModule = await import("./js/firebase.js");
+
+      const auth = firebaseModule.auth;
+      const db = firebaseModule.db;
 
       if (!auth || !db) {
         throw new Error(
-          "Firebase authentication or database is not configured in js/firebase.js."
+          "Firebase authentication or database is not configured correctly."
         );
       }
 
-      // Wait for Firebase to restore the signed-in session.
+      // Wait for Firebase to restore the current authentication session.
       if (typeof auth.authStateReady === "function") {
         await auth.authStateReady();
       }
@@ -801,104 +1218,93 @@ input::placeholder{color:#64748b}
       const user = auth.currentUser;
 
       if (!user) {
-        showMessage(
-          submitMessage,
-          "Please sign in to your SenteBot AI account before submitting. After signing in, return to this page.",
-          "error"
+        throw new Error(
+          "You are not signed in. Please sign in and try again."
         );
-
-        submitButton.disabled = false;
-        submitButton.textContent = "SUBMIT NOW";
-        submitting = false;
-        return;
       }
 
-      submitButton.textContent = "SUBMITTING REQUEST...";
-
-      const database = await import(
+      // Load Realtime Database functions.
+      const databaseModule = await import(
         "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js"
       );
 
-      const {ref, push, set} = database;
+      const { ref, push, set } = databaseModule;
 
+      const calculation = currentCalculation;
       const requestRef = push(
         ref(db, "investmentRequests/" + user.uid)
       );
 
+      const now = Date.now();
+
+      const oneTimeAmount = oneTimeAmounts.includes(
+        calculation.amount
+      );
+
       const request = {
-        requestId:requestRef.key,
-        uid:user.uid,
-        email:user.email || "",
-
-        amount:latest.amount,
-        currency:"UGX",
-
-        duration:latest.duration,
-        durationLabel:latest.durationLabel,
-
-        proposedRate:latest.rate,
-        projectedProfit:latest.profit,
-        projectedTotal:latest.total,
-
-        // Backend must enforce this flag for the three restricted amounts.
-        oneTimeAmount:latest.oneTimeAmount,
-        oneTimeAmountKey:latest.oneTimeAmount
-          ? String(latest.amount)
+        requestId: requestRef.key,
+        uid: user.uid,
+        email: user.email || "",
+        amount: calculation.amount,
+        currency: "UGX",
+        duration: calculation.duration,
+        durationLabel: calculation.durationLabel,
+        proposedRate: calculation.rate,
+        projectedProfit: calculation.profit,
+        projectedTotal: calculation.total,
+        oneTimeAmount: oneTimeAmount,
+        oneTimeAmountKey: oneTimeAmount
+          ? String(calculation.amount)
           : null,
-
-        status:"pending",
-        submittedAt:Date.now()
+        status: "pending",
+        submittedAt: now
       };
 
+      // The request is confirmed only after Firebase completes the write.
       await set(requestRef, request);
 
       submitted = true;
-
-      showMessage(
-        submitMessage,
-        "Your investment request has been recorded and is pending administrator review. No balance has been deducted and no investment has been activated. Request ID: " + requestRef.key,
-        "success"
-      );
+      submitting = false;
 
       submitButton.textContent = "REQUEST SUBMITTED";
+      submitButton.disabled = true;
+
+      showSubmitMessage(
+        "Your investment request has been successfully submitted and saved to your SenteBot AI account. Its current status is PENDING approval.",
+        "success"
+      );
 
     } catch (error) {
       console.error("Investment submission error:", error);
 
-      let message = "Submission failed. Please try again.";
+      submitting = false;
+      submitButton.disabled = !acceptTerms.checked;
+      submitButton.textContent = "SUBMIT REQUEST";
 
-      if (error.code === "PERMISSION_DENIED") {
-        message =
-          "Firebase rejected the request. Secure database permissions and the investment request backend must be configured before requests can be recorded.";
+      let message =
+        "We could not submit your request. Please check your connection and try again.";
 
-      } else if (
-        error.message &&
-        (
-          error.message.includes("Failed to fetch") ||
-          error.message.includes("Importing a module")
-        )
+      if (
+        error.code === "PERMISSION_DENIED" ||
+        error.code === "database/permission-denied"
       ) {
         message =
-          "Firebase could not load. Open this page through your Termux local server or deployed website, not the ChatGPT preview.";
-
+          "Firebase denied this request. Please check your Realtime Database security rules.";
+      } else if (error.code === "auth/network-request-failed") {
+        message =
+          "Authentication network error. Check your internet connection.";
       } else if (error.message) {
         message = error.message;
       }
 
-      showMessage(submitMessage, message, "error");
-
-      submitButton.disabled = false;
-      submitButton.textContent = "SUBMIT NOW";
-
-    } finally {
-      submitting = false;
+      showSubmitMessage(message);
     }
   });
 
+  // Initial page calculation
   calculate();
 
 })();
 </script>
-
 </body>
 </html>
