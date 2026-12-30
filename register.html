@@ -12,18 +12,25 @@
 :root {
   --bg:#080e1d;
   --surface:#111d32;
+  --surface2:#0b1629;
   --text:#f5f8ff;
   --muted:#8c9bb3;
   --accent:#32e6ad;
+  --blue:#548bff;
   --border:rgba(255,255,255,.085);
   --danger:#ff879a;
 }
 
-* {box-sizing:border-box;margin:0;padding:0}
+* {
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+}
 
 body {
   min-height:100vh;
-  font-family:Inter,system-ui,-apple-system,sans-serif;
+  font-family:Inter,system-ui,-apple-system,
+  BlinkMacSystemFont,"Segoe UI",sans-serif;
   color:var(--text);
   background:
     radial-gradient(ellipse at 10% 5%,rgba(39,214,161,.13),transparent 32%),
@@ -32,80 +39,172 @@ body {
   display:flex;
   justify-content:center;
   align-items:center;
-  padding:30px 16px;
+  padding:34px 16px;
+  overflow-x:hidden;
 }
 
-.page {width:100%;max-width:465px}
-.brand {text-align:center;margin-bottom:25px}
+body:before {
+  content:"";
+  position:fixed;
+  width:280px;
+  height:280px;
+  border:1px solid rgba(50,230,173,.07);
+  border-radius:50%;
+  top:-170px;
+  right:-100px;
+  pointer-events:none;
+}
+
+.page {
+  width:100%;
+  max-width:465px;
+  position:relative;
+  z-index:1;
+}
+
+.brand {
+  text-align:center;
+  margin-bottom:25px;
+}
 
 .brand-mark {
-  width:66px;height:66px;margin:0 auto 14px;
+  width:66px;
+  height:66px;
+  margin:0 auto 14px;
   border-radius:21px;
-  display:grid;place-items:center;
+  display:grid;
+  place-items:center;
   background:linear-gradient(145deg,#173c3b,#102a36);
   border:1px solid rgba(50,230,173,.35);
-  box-shadow:0 12px 38px rgba(39,214,161,.13);
+  box-shadow:0 12px 38px rgba(39,214,161,.13),
+  inset 0 1px rgba(255,255,255,.12);
 }
 
-.brand-mark svg {width:43px;height:43px}
-.brand h1 {font-size:25px;font-weight:850;letter-spacing:-.8px}
-.brand h1 span {color:var(--accent)}
-.brand p {font-size:12px;color:var(--muted);margin-top:7px}
+.brand-mark svg {
+  width:43px;
+  height:43px;
+}
+
+.brand h1 {
+  font-size:25px;
+  font-weight:850;
+  letter-spacing:-.8px;
+}
+
+.brand h1 span {
+  color:var(--accent);
+}
+
+.brand p {
+  font-size:12px;
+  color:var(--muted);
+  margin-top:7px;
+  letter-spacing:.2px;
+}
 
 .register-card {
   position:relative;
   overflow:hidden;
   padding:30px 27px 25px;
   border-radius:25px;
-  background:linear-gradient(145deg,rgba(21,35,59,.97),rgba(12,23,41,.98));
+  background:linear-gradient(
+    145deg,
+    rgba(21,35,59,.97),
+    rgba(12,23,41,.98)
+  );
   border:1px solid var(--border);
-  box-shadow:0 28px 90px rgba(0,0,0,.42);
+  box-shadow:0 28px 90px rgba(0,0,0,.42),
+  inset 0 1px rgba(255,255,255,.045);
   backdrop-filter:blur(20px);
 }
 
 .register-card:before {
   content:"";
   position:absolute;
-  height:2px;top:0;left:12%;right:12%;
-  background:linear-gradient(90deg,transparent,var(--accent),#438dff,transparent);
+  height:2px;
+  top:0;
+  left:12%;
+  right:12%;
+  background:linear-gradient(
+    90deg,
+    transparent,
+    var(--accent),
+    #438dff,
+    transparent
+  );
+  opacity:.8;
 }
 
-.card-heading {margin-bottom:24px}
+.card-heading {
+  margin-bottom:24px;
+}
+
 .eyebrow {
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
   color:var(--accent);
-  font-size:10px;font-weight:850;
-  letter-spacing:1.4px;text-transform:uppercase;
+  font-size:10px;
+  font-weight:850;
+  letter-spacing:1.4px;
+  text-transform:uppercase;
   margin-bottom:11px;
 }
 
+.eyebrow:before {
+  content:"";
+  width:17px;
+  height:2px;
+  background:var(--accent);
+  border-radius:5px;
+}
+
 .card-heading h2 {
-  font-size:25px;font-weight:820;
-  letter-spacing:-.8px;margin-bottom:8px;
+  font-size:25px;
+  font-weight:820;
+  letter-spacing:-.8px;
+  margin-bottom:8px;
 }
 
 .card-heading p {
-  font-size:12px;color:var(--muted);line-height:1.65;
+  font-size:12px;
+  color:var(--muted);
+  line-height:1.65;
 }
 
-.field {margin-bottom:17px}
+.field {
+  margin-bottom:17px;
+}
 
 .field label {
-  display:block;font-size:10px;font-weight:800;
-  letter-spacing:1px;color:#c6d1e2;margin-bottom:8px;
+  display:block;
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:1px;
+  color:#c6d1e2;
+  margin-bottom:8px;
 }
 
-.input-wrap {position:relative}
+.input-wrap {
+  position:relative;
+}
 
 .input-wrap input {
-  width:100%;height:52px;
+  width:100%;
+  height:52px;
   border:1px solid var(--border);
   background:rgba(5,14,29,.72);
-  color:white;border-radius:12px;
-  padding:0 15px;font-size:13px;
-  outline:none;transition:.2s;
+  color:white;
+  border-radius:12px;
+  padding:0 15px;
+  font-size:13px;
+  outline:none;
+  transition:border-color .2s,box-shadow .2s,background .2s;
 }
 
-.input-wrap input::placeholder {color:#61718b}
+.input-wrap input::placeholder {
+  color:#61718b;
+}
 
 .input-wrap input:focus {
   border-color:rgba(50,230,173,.65);
@@ -113,198 +212,318 @@ body {
   box-shadow:0 0 0 3px rgba(50,230,173,.085);
 }
 
-.input-wrap input.invalid {
-  border-color:var(--danger);
-  box-shadow:0 0 0 3px rgba(255,100,124,.08);
+.input-wrap input:disabled {
+  opacity:.65;
 }
 
-.phone-wrap {display:flex;gap:8px}
+.phone-wrap {
+  display:flex;
+  gap:8px;
+}
 
 .country {
-  width:151px;flex-shrink:0;height:52px;
+  width:151px;
+  flex-shrink:0;
+  height:52px;
   border:1px solid var(--border);
-  background:#0b1629;border-radius:12px;
-  color:white;padding:0 9px;font-size:11px;
-  font-weight:700;outline:none;
+  background:rgba(5,14,29,.85);
+  border-radius:12px;
+  color:#f5f8ff;
+  padding:0 9px;
+  font-size:11px;
+  font-weight:700;
+  outline:none;
 }
 
-.country:focus {border-color:var(--accent)}
-.phone-wrap .input-wrap {flex:1;min-width:0}
-.phone-wrap input {min-width:0;padding:0 11px}
-.password-wrap input {padding-right:52px}
+.country:focus {
+  border-color:var(--accent);
+}
+
+.phone-wrap .input-wrap {
+  flex:1;
+  min-width:0;
+}
+
+.phone-wrap input {
+  min-width:0;
+  padding:0 11px;
+}
+
+.password-wrap input {
+  padding-right:52px;
+}
 
 .eye-btn {
-  position:absolute;right:10px;top:50%;
+  position:absolute;
+  right:10px;
+  top:50%;
   transform:translateY(-50%);
-  width:34px;height:34px;
-  display:grid;place-items:center;
-  border:0;border-radius:9px;
-  background:transparent;color:#8293ac;
+  width:34px;
+  height:34px;
+  display:grid;
+  place-items:center;
+  border:0;
+  border-radius:9px;
+  background:transparent;
+  color:#8293ac;
   cursor:pointer;
+  transition:.2s;
 }
 
-.eye-btn:hover {color:var(--accent)}
-.eye-btn svg {width:19px;height:19px}
+.eye-btn:hover {
+  color:var(--accent);
+  background:rgba(50,230,173,.08);
+}
+
+.eye-btn svg {
+  width:19px;
+  height:19px;
+}
 
 .password-hint {
-  color:#71829b;font-size:10px;margin-top:7px;
+  color:#71829b;
+  font-size:10px;
+  margin-top:7px;
 }
 
 .register-btn {
-  width:100%;height:55px;margin-top:5px;
-  border:0;border-radius:13px;
+  width:100%;
+  height:55px;
+  margin-top:5px;
+  border:0;
+  border-radius:13px;
   background:linear-gradient(110deg,#32e6ad,#13bd91);
-  color:#06251d;font-size:13px;
-  font-weight:900;letter-spacing:.8px;
+  color:#06251d;
+  font-size:13px;
+  font-weight:900;
+  letter-spacing:.8px;
   cursor:pointer;
   box-shadow:0 10px 28px rgba(39,214,161,.17);
-  transition:.2s;
-  display:flex;align-items:center;justify-content:center;gap:10px;
+  transition:transform .2s,filter .2s,box-shadow .2s;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:10px;
 }
 
-.register-btn:hover {filter:brightness(1.07);transform:translateY(-1px)}
-.register-btn:disabled {opacity:.6;cursor:not-allowed;transform:none}
-.register-btn svg {width:17px;height:17px}
+.register-btn:hover {
+  filter:brightness(1.07);
+  box-shadow:0 12px 32px rgba(39,214,161,.25);
+  transform:translateY(-1px);
+}
 
-.forgot-row {text-align:center;margin-top:19px;font-size:12px}
-a {color:var(--accent);text-decoration:none;font-weight:750}
-a:hover {text-decoration:underline}
+.register-btn:active {
+  transform:scale(.985);
+}
+
+.register-btn:disabled {
+  opacity:.6;
+  cursor:not-allowed;
+  transform:none;
+}
+
+.register-btn svg {
+  width:17px;
+  height:17px;
+}
+
+.message {
+  display:none;
+  margin-top:15px;
+  padding:12px 13px;
+  border-radius:11px;
+  font-size:12px;
+  line-height:1.55;
+  overflow-wrap:anywhere;
+}
+
+.message.error {
+  display:block;
+  background:rgba(255,100,124,.09);
+  border:1px solid rgba(255,100,124,.2);
+  color:#ff9baa;
+}
+
+.message.success {
+  display:block;
+  background:rgba(39,214,161,.09);
+  border:1px solid rgba(39,214,161,.2);
+  color:#69e9bf;
+}
+
+.message.info {
+  display:block;
+  background:rgba(84,139,255,.09);
+  border:1px solid rgba(84,139,255,.2);
+  color:#a8c5ff;
+}
 
 .login-link {
-  text-align:center;margin-top:22px;padding-top:19px;
+  text-align:center;
+  margin-top:22px;
+  padding-top:19px;
   border-top:1px solid var(--border);
-  font-size:12px;color:var(--muted);
+  font-size:12px;
+  color:var(--muted);
+}
+
+a {
+  color:var(--accent);
+  text-decoration:none;
+  font-weight:750;
+}
+
+a:hover {
+  text-decoration:underline;
 }
 
 .security {
-  display:flex;justify-content:center;align-items:center;
-  gap:8px;margin-top:23px;color:#75849c;font-size:10px;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:8px;
+  margin-top:23px;
+  color:#75849c;
+  font-size:10px;
 }
 
-.security svg {width:15px;height:15px;color:var(--accent)}
-.footer {text-align:center;margin-top:18px;font-size:10px;color:#586780}
-
-.popup-overlay {
-  position:fixed;inset:0;
-  z-index:9999;
-  display:none;
-  align-items:center;justify-content:center;
-  padding:20px;
-  background:rgba(0,0,0,.72);
-  backdrop-filter:blur(7px);
-}
-
-.popup-overlay.show {display:flex}
-
-.popup {
-  width:100%;max-width:360px;
-  background:linear-gradient(145deg,#172740,#0d192c);
-  border:1px solid rgba(255,255,255,.12);
-  border-radius:20px;
-  padding:25px 22px;
-  box-shadow:0 25px 80px rgba(0,0,0,.5);
-  animation:popupIn .25s ease;
-}
-
-@keyframes popupIn {
-  from {opacity:0;transform:translateY(12px) scale(.97)}
-  to {opacity:1;transform:translateY(0) scale(1)}
-}
-
-.popup-icon {
-  width:46px;height:46px;
-  display:grid;place-items:center;
-  border-radius:15px;
-  background:rgba(255,135,154,.12);
-  color:var(--danger);
-  margin-bottom:16px;
-  font-size:22px;
-}
-
-.popup-icon.success {
-  background:rgba(50,230,173,.12);
+.security svg {
+  width:15px;
+  height:15px;
   color:var(--accent);
 }
 
-.popup h3 {font-size:19px;margin-bottom:8px}
-.popup p {font-size:12px;color:var(--muted);line-height:1.65}
-
-.popup-list {
-  margin:13px 0 17px;
-  padding-left:18px;
-  color:#ffb1bd;
-  font-size:12px;
-  line-height:1.9;
+.footer {
+  text-align:center;
+  margin-top:18px;
+  font-size:10px;
+  color:#586780;
 }
-
-.popup-button {
-  width:100%;height:45px;
-  border:0;border-radius:11px;
-  background:var(--accent);
-  color:#06251d;
-  font-size:12px;font-weight:900;
-  cursor:pointer;
-}
-
-.popup-button:disabled {opacity:.6;cursor:not-allowed}
 
 @media(max-width:390px) {
-  .register-card {padding:25px 17px 22px}
-  .country {width:132px;font-size:10px}
-  .card-heading h2 {font-size:23px}
+  .register-card {
+    padding:25px 17px 22px;
+  }
+
+  .country {
+    width:132px;
+    font-size:10px;
+  }
+
+  .card-heading h2 {
+    font-size:23px;
+  }
 }
 
 @media(prefers-reduced-motion:no-preference) {
-  .register-card {animation:popupIn .45s ease}
+  .register-card {
+    animation:rise .55s ease both;
+  }
+
+  .brand {
+    animation:rise .4s ease both;
+  }
+
+  @keyframes rise {
+    from {
+      opacity:0;
+      transform:translateY(12px);
+    }
+    to {
+      opacity:1;
+      transform:translateY(0);
+    }
+  }
 }
 </style>
 </head>
 
 <body>
+
 <main class="page">
 
 <header class="brand">
-  <div class="brand-mark">
-    <svg viewBox="0 0 48 48" fill="none">
+
+  <div class="brand-mark" aria-label="SenteBot AI logo">
+
+    <svg viewBox="0 0 48 48" fill="none"
+      xmlns="http://www.w3.org/2000/svg">
+
       <path d="M9 32.5 17.5 15l6.5 12 6.5-12L39 32.5"
-        stroke="#32E6AD" stroke-width="3.4"
-        stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M13 36h22" stroke="#6BAEFF"
-        stroke-width="2.6" stroke-linecap="round"/>
+        stroke="#32E6AD"
+        stroke-width="3.4"
+        stroke-linecap="round"
+        stroke-linejoin="round"/>
+
+      <path d="M13 36h22"
+        stroke="#6BAEFF"
+        stroke-width="2.6"
+        stroke-linecap="round"/>
+
       <circle cx="24" cy="9" r="3" fill="#32E6AD"/>
+
     </svg>
+
   </div>
+
   <h1>SenteBot <span>AI</span></h1>
+
   <p>Intelligent finance. A smarter financial journey.</p>
+
 </header>
 
 <section class="register-card">
+
   <div class="card-heading">
+
     <div class="eyebrow">Get started</div>
+
     <h2>Create your account</h2>
-    <p>Set up your secure account and start exploring the SenteBot AI platform.</p>
+
+    <p>
+      Set up your secure account and start exploring
+      the SenteBot AI platform.
+    </p>
+
   </div>
 
   <form id="registerForm" novalidate>
-    <div class="field">
-      <label for="username">USERNAME *</label>
-      <div class="input-wrap">
-        <input id="username" type="text"
-          placeholder="Exactly 6 lowercase letters"
-          minlength="6" maxlength="6"
-          pattern="[a-z]{6}"
-          autocomplete="username"
-          autocapitalize="none"
-          spellcheck="false"
-          required>
-      </div>
-      <div class="password-hint">Use exactly 6 letters from a to z. Usernames must be unique.</div>
-    </div>
+
+    <!-- USERNAME -->
 
     <div class="field">
-      <label for="phone">PHONE NUMBER *</label>
+
+      <label for="username">USERNAME</label>
+
+      <div class="input-wrap">
+
+        <input
+          id="username"
+          type="text"
+          placeholder="Choose your username"
+          minlength="5"
+          maxlength="24"
+          pattern="[a-zA-Z0-9]{5,24}"
+          autocomplete="username"
+          autocapitalize="none"
+          required
+        >
+
+      </div>
+
+    </div>
+
+    <!-- PHONE NUMBER -->
+
+    <div class="field">
+
+      <label for="phone">PHONE NUMBER</label>
+
       <div class="phone-wrap">
-        <select id="countryCode" class="country" aria-label="Select country">
+
+        <select id="countryCode" class="country"
+          aria-label="Select country">
+
           <option value="+256" selected>🇺🇬 Uganda +256</option>
           <option value="+250">🇷🇼 Rwanda +250</option>
           <option value="+211">🇸🇸 South Sudan +211</option>
@@ -314,286 +533,313 @@ a:hover {text-decoration:underline}
           <option value="+255">🇹🇿 Tanzania +255</option>
           <option value="+257">🇧🇮 Burundi +257</option>
           <option value="+243">🇨🇩 DR Congo +243</option>
+
         </select>
+
         <div class="input-wrap">
-          <input id="phone" type="tel" inputmode="numeric"
-            autocomplete="tel-national" placeholder="Phone number"
-            maxlength="15" required>
+
+          <input
+            id="phone"
+            type="tel"
+            inputmode="numeric"
+            autocomplete="tel-national"
+            placeholder="Phone number"
+            maxlength="15"
+            required
+          >
+
         </div>
+
       </div>
+
     </div>
 
+    <!-- EMAIL -->
+
     <div class="field">
-      <label for="email">EMAIL ADDRESS *</label>
+
+      <label for="email">EMAIL ADDRESS</label>
+
       <div class="input-wrap">
-        <input id="email" type="email"
+
+        <input
+          id="email"
+          type="email"
           placeholder="name@example.com"
-          autocomplete="email" required>
+          autocomplete="email"
+          autocapitalize="none"
+          required
+        >
+
       </div>
+
     </div>
 
-    <div class="field">
-      <label for="referralCode">REFERRAL CODE (OPTIONAL)</label>
-      <div class="input-wrap">
-        <input id="referralCode" type="text"
-          placeholder="Enter referral code if you have one"
-          maxlength="30"
-          autocapitalize="characters"
-          autocomplete="off"
-          spellcheck="false">
-      </div>
-    </div>
+    <!-- PASSWORD -->
 
     <div class="field">
-      <label for="password">PASSWORD *</label>
+
+      <label for="password">PASSWORD</label>
+
       <div class="input-wrap password-wrap">
-        <input id="password" type="password"
+
+        <input
+          id="password"
+          type="password"
           placeholder="Create a password"
-          autocomplete="new-password" minlength="8" required>
-        <button type="button" class="eye-btn"
-          data-target="password" aria-label="Show password">
+          autocomplete="new-password"
+          minlength="6"
+          required
+        >
+
+        <button
+          type="button"
+          class="eye-btn"
+          data-target="password"
+          aria-label="Show password"
+          aria-pressed="false"
+        >
+
           <svg viewBox="0 0 24 24" fill="none"
-            stroke="currentColor" stroke-width="1.8">
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round">
+
             <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
             <circle cx="12" cy="12" r="3"/>
+
           </svg>
+
         </button>
+
       </div>
-      <div class="password-hint">Use at least 8 characters.</div>
+
+      <div class="password-hint">
+        Use at least 6 characters.
+      </div>
+
     </div>
+
+    <!-- CONFIRM PASSWORD -->
 
     <div class="field">
-      <label for="confirmPassword">CONFIRM PASSWORD *</label>
+
+      <label for="confirmPassword">CONFIRM PASSWORD</label>
+
       <div class="input-wrap password-wrap">
-        <input id="confirmPassword" type="password"
+
+        <input
+          id="confirmPassword"
+          type="password"
           placeholder="Confirm your password"
-          autocomplete="new-password" minlength="8" required>
-        <button type="button" class="eye-btn"
-          data-target="confirmPassword" aria-label="Show password">
+          autocomplete="new-password"
+          minlength="6"
+          required
+        >
+
+        <button
+          type="button"
+          class="eye-btn"
+          data-target="confirmPassword"
+          aria-label="Show password"
+          aria-pressed="false"
+        >
+
           <svg viewBox="0 0 24 24" fill="none"
-            stroke="currentColor" stroke-width="1.8">
+            stroke="currentColor"
+            stroke-width="1.8"
+            stroke-linecap="round"
+            stroke-linejoin="round">
+
             <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
             <circle cx="12" cy="12" r="3"/>
+
           </svg>
+
         </button>
+
       </div>
+
     </div>
 
-    <button type="submit" class="register-btn" id="registerBtn">
+    <!-- REGISTER BUTTON -->
+
+    <button
+      type="submit"
+      class="register-btn"
+      id="registerBtn"
+    >
+
       <span id="registerText">CREATE ACCOUNT</span>
+
       <svg viewBox="0 0 24 24" fill="none"
-        stroke="currentColor" stroke-width="2"
-        stroke-linecap="round" stroke-linejoin="round">
+        stroke="currentColor"
+        stroke-width="2"
+        stroke-linecap="round"
+        stroke-linejoin="round">
+
         <path d="M5 12h14M13 6l6 6-6 6"/>
+
       </svg>
+
     </button>
+
+    <!-- FEEDBACK MESSAGE -->
+
+    <div
+      id="message"
+      class="message"
+      role="status"
+      aria-live="polite"
+    ></div>
+
   </form>
 
-  <div class="forgot-row">
-    <a href="#" id="forgotPassword">Forgot password?</a>
-  </div>
+  <!-- LOGIN LINK -->
 
   <div class="login-link">
+
     Already have an account?
+
     <a href="login.html">Log in</a>
+
   </div>
+
 </section>
 
+<!-- SECURITY -->
+
 <div class="security">
+
   <svg viewBox="0 0 24 24" fill="none"
-    stroke="currentColor" stroke-width="1.8">
+    stroke="currentColor"
+    stroke-width="1.8"
+    stroke-linecap="round"
+    stroke-linejoin="round">
+
     <rect x="4" y="10" width="16" height="11" rx="2"/>
     <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
     <path d="M12 14v3"/>
+
   </svg>
+
   Secure account registration
+
 </div>
 
-<div class="footer">© 2026 SenteBot AI. All rights reserved.</div>
+<div class="footer">
+  © 2026 SenteBot AI. All rights reserved.
+</div>
+
 </main>
 
-<div class="popup-overlay" id="popupOverlay"
-  role="dialog" aria-modal="true" aria-labelledby="popupTitle">
-  <div class="popup">
-    <div class="popup-icon" id="popupIcon">!</div>
-    <h3 id="popupTitle">Check your details</h3>
-    <p id="popupText"></p>
-    <ul class="popup-list" id="popupList"></ul>
-    <button type="button" class="popup-button" id="popupButton">
-      OK, LET ME FIX IT
-    </button>
-  </div>
-</div>
-
-<!-- PART 2: JAVASCRIPT GOES BELOW THIS LINE -->
-  
 <script type="module">
-"use strict";
+
+// ==========================================
+// 1. FIREBASE IMPORTS
+// ==========================================
+
+import { auth, db } from "./js/firebase.js";
+
+import {
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  updateProfile
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+import {
+  ref,
+  set,
+  get,
+  serverTimestamp
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
+
+
+// ==========================================
+// 2. ELEMENT REFERENCES
+// ==========================================
 
 const $ = id => document.getElementById(id);
 
 const form = $("registerForm");
+
 const usernameInput = $("username");
 const phoneInput = $("phone");
 const countryCode = $("countryCode");
 const emailInput = $("email");
-const referralCodeInput = $("referralCode");
+
 const passwordInput = $("password");
 const confirmPasswordInput = $("confirmPassword");
 
 const registerBtn = $("registerBtn");
 const registerText = $("registerText");
 
-const popupOverlay = $("popupOverlay");
-const popupIcon = $("popupIcon");
-const popupTitle = $("popupTitle");
-const popupText = $("popupText");
-const popupList = $("popupList");
-const popupButton = $("popupButton");
+const message = $("message");
 
-let registering = false;
-let popupAction = null;
-let firebasePromise = null;
+let registrationInProgress = false;
 
-function loadFirebase() {
-  if (!firebasePromise) {
-    firebasePromise = Promise.all([
-      import("./js/firebase.js"),
-      import("https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js"),
-      import("https://www.gstatic.com/firebasejs/11.10.0/firebase-functions.js")
-    ]).then(([app, authModule, functionsModule]) => {
-      if (!app.auth || !app.db) {
-        throw new Error(
-          "js/firebase.js must export both auth and db."
-        );
-      }
 
-      const functions = functionsModule.getFunctions(
-        app.auth.app,
-        "europe-west1"
-      );
+// ==========================================
+// 3. MESSAGE FUNCTIONS
+// ==========================================
 
-      return {
-        auth: app.auth,
-        createUserWithEmailAndPassword:
-          authModule.createUserWithEmailAndPassword,
-        sendPasswordResetEmail:
-          authModule.sendPasswordResetEmail,
-        updateProfile: authModule.updateProfile,
-        completeRegistration:
-          functionsModule.httpsCallable(
-            functions,
-            "completeRegistration"
-          )
-      };
-    }).catch(error => {
-      firebasePromise = null;
-      throw error;
-    });
-  }
+function showMessage(text, type = "error") {
 
-  return firebasePromise;
-}
+  message.textContent = text;
 
-/* Popup system */
+  message.className = "message " + type;
 
-function showPopup({
-  title = "Check your details",
-  text = "",
-  items = [],
-  type = "error",
-  focus = null,
-  button = "OK, LET ME FIX IT",
-  action = null
-} = {}) {
-  popupTitle.textContent = title;
-  popupText.textContent = text;
-  popupList.replaceChildren();
-
-  items.forEach(item => {
-    const li = document.createElement("li");
-    li.textContent = item;
-    popupList.appendChild(li);
+  message.scrollIntoView({
+    behavior: "smooth",
+    block: "nearest"
   });
 
-  popupList.style.display = items.length ? "block" : "none";
-
-  popupIcon.textContent = type === "success" ? "✓" : "!";
-  popupIcon.className =
-    "popup-icon" + (type === "success" ? " success" : "");
-
-  popupButton.textContent = button;
-  popupAction = action;
-
-  popupOverlay.classList.add("show");
-  popupButton.focus();
-  popupOverlay.dataset.focusTarget = focus ? focus.id : "";
 }
 
-function closePopup() {
-  popupOverlay.classList.remove("show");
+function clearMessage() {
 
-  const targetId = popupOverlay.dataset.focusTarget;
-  popupOverlay.dataset.focusTarget = "";
+  message.textContent = "";
 
-  if (targetId) $(targetId)?.focus();
+  message.className = "message";
+
 }
 
-popupButton.addEventListener("click", () => {
-  const action = popupAction;
-  popupAction = null;
 
-  if (typeof action === "function") {
-    action();
-  } else {
-    closePopup();
-  }
-});
-
-popupOverlay.addEventListener("click", event => {
-  if (
-    event.target === popupOverlay &&
-    !popupIcon.classList.contains("success")
-  ) {
-    closePopup();
-  }
-});
-
-document.addEventListener("keydown", event => {
-  if (
-    event.key === "Escape" &&
-    popupOverlay.classList.contains("show") &&
-    !popupIcon.classList.contains("success")
-  ) {
-    closePopup();
-  }
-});
-
-/* Validation */
-
-function clearInvalid() {
-  document.querySelectorAll("#registerForm input.invalid")
-    .forEach(input => input.classList.remove("invalid"));
-}
-
-function markInvalid(input) {
-  input.classList.add("invalid");
-}
+// ==========================================
+// 4. PHONE NUMBER NORMALIZATION
+// ==========================================
 
 function normalizePhone(value) {
+
   let digits = value.replace(/\D/g, "");
+
   const code = countryCode.value;
+
   const codeDigits = code.slice(1);
 
-  if (digits.startsWith(codeDigits)) {
-    digits = digits.slice(codeDigits.length);
+  if (!digits) {
+    throw new Error("Please enter your phone number.");
   }
 
+  // Remove country code if user included it.
+
+  if (digits.startsWith(codeDigits)) {
+
+    digits = digits.slice(codeDigits.length);
+
+  }
+
+  // Remove leading zero.
+
   if (digits.startsWith("0")) {
+
     digits = digits.slice(1);
+
   }
 
   const lengths = {
+
     "+256": 9,
     "+250": 9,
     "+211": 9,
@@ -603,432 +849,561 @@ function normalizePhone(value) {
     "+255": 9,
     "+257": 8,
     "+243": 9
+
   };
 
   if (digits.length !== lengths[code]) {
+
     throw new Error(
-      "Enter a valid phone number for the selected country."
+      "Enter a valid " +
+      countryCode.options[countryCode.selectedIndex].text +
+      " phone number."
     );
+
   }
 
   return code + digits;
+
 }
 
-function validateRegistration() {
-  clearInvalid();
+
+// ==========================================
+// 5. FORM VALIDATION
+// ==========================================
+
+function validateForm() {
 
   const username = usernameInput.value.trim();
-  const email = emailInput.value.trim().toLowerCase();
+
+  const phoneValue = phoneInput.value.trim();
+
+  const email = emailInput.value.trim();
+
   const password = passwordInput.value;
+
   const confirmPassword = confirmPasswordInput.value;
-  const referralCode = referralCodeInput.value.trim();
 
-  const requiredFields = [
-    { input: usernameInput, label: "Username" },
-    { input: phoneInput, label: "Phone number" },
-    { input: emailInput, label: "Email address" },
-    { input: passwordInput, label: "Password" },
-    { input: confirmPasswordInput, label: "Confirm password" }
-  ];
 
-  const missing = requiredFields.filter(
-    field => !field.input.value.trim()
-  );
+  // USERNAME
 
-  if (missing.length) {
-    missing.forEach(field => markInvalid(field.input));
+  if (!username) {
 
-    showPopup({
-      title: "Missing information",
-      text: "Please complete all required fields.",
-      items: missing.map(
-        field => field.label + " is required."
-      ),
-      focus: missing[0].input
-    });
+    showMessage("Please enter your username.");
+
+    usernameInput.focus();
 
     return null;
+
   }
 
-  if (!/^[a-z]{6}$/.test(username)) {
-    markInvalid(usernameInput);
+  // Minimum 5, maximum 24.
+  // Only letters and numbers.
 
-    showPopup({
-      title: "Invalid username",
-      text: "Your username must contain exactly six lowercase letters.",
-      items: [
-        "Use letters a to z only.",
-        "Do not use numbers or symbols.",
-        "Your username must be unique."
-      ],
-      focus: usernameInput
-    });
+  if (!/^[a-zA-Z0-9]{5,24}$/.test(username)) {
+
+    showMessage(
+      "Username must contain 5–24 characters using letters and numbers only."
+    );
+
+    usernameInput.focus();
 
     return null;
+
   }
 
-  let normalizedPhone;
+
+  // PHONE
+
+  if (!phoneValue) {
+
+    showMessage("Please enter your phone number.");
+
+    phoneInput.focus();
+
+    return null;
+
+  }
+
+  let phone;
 
   try {
-    normalizedPhone = normalizePhone(phoneInput.value);
-  } catch (error) {
-    markInvalid(phoneInput);
 
-    showPopup({
-      title: "Invalid phone number",
-      text: error.message,
-      focus: phoneInput
-    });
+    phone = normalizePhone(phoneValue);
+
+  } catch (error) {
+
+    showMessage(error.message);
+
+    phoneInput.focus();
 
     return null;
+
+  }
+
+
+  // EMAIL
+
+  if (!email) {
+
+    showMessage("Please enter your email address.");
+
+    emailInput.focus();
+
+    return null;
+
   }
 
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    markInvalid(emailInput);
 
-    showPopup({
-      title: "Invalid email address",
-      text: "Please enter a valid email address.",
-      focus: emailInput
-    });
+    showMessage("Please enter a valid email address.");
+
+    emailInput.focus();
 
     return null;
+
   }
 
-  if (password.length < 8) {
-    markInvalid(passwordInput);
 
-    showPopup({
-      title: "Password too short",
-      text: "Your password must contain at least 8 characters.",
-      focus: passwordInput
-    });
+  // PASSWORD
+
+  if (!password) {
+
+    showMessage("Please create your password.");
+
+    passwordInput.focus();
 
     return null;
+
+  }
+
+  if (password.length < 6) {
+
+    showMessage(
+      "Your password must contain at least 6 characters."
+    );
+
+    passwordInput.focus();
+
+    return null;
+
+  }
+
+
+  // CONFIRM PASSWORD
+
+  if (!confirmPassword) {
+
+    showMessage("Please confirm your password.");
+
+    confirmPasswordInput.focus();
+
+    return null;
+
   }
 
   if (password !== confirmPassword) {
-    markInvalid(confirmPasswordInput);
 
-    showPopup({
-      title: "Passwords do not match",
-      text: "Both password fields must contain the same password.",
-      focus: confirmPasswordInput
-    });
+    showMessage(
+      "Your passwords do not match. Please try again."
+    );
 
-    return null;
-  }
-
-  if (referralCode.length > 30) {
-    markInvalid(referralCodeInput);
-
-    showPopup({
-      title: "Invalid referral code",
-      text: "Referral codes cannot exceed 30 characters.",
-      focus: referralCodeInput
-    });
+    confirmPasswordInput.focus();
 
     return null;
+
   }
+
 
   return {
+
     username,
-    phone: normalizedPhone,
-    email,
-    password,
-    referralCodeEntered: referralCode
+
+    phone,
+
+    email: email.toLowerCase(),
+
+    password
+
   };
+
 }
 
-/* Keep usernames lowercase and letters-only while typing. */
 
-usernameInput.addEventListener("input", () => {
-  usernameInput.value = usernameInput.value
-    .toLowerCase()
-    .replace(/[^a-z]/g, "")
-    .slice(0, 6);
-
-  usernameInput.classList.remove("invalid");
-});
-
-referralCodeInput.addEventListener("input", () => {
-  referralCodeInput.value = referralCodeInput.value
-    .trimStart()
-    .slice(0, 30);
-
-  referralCodeInput.classList.remove("invalid");
-});
-
-/* Clear field errors while editing. */
-
-document.querySelectorAll("#registerForm input").forEach(input => {
-  input.addEventListener("input", () => {
-    input.classList.remove("invalid");
-  });
-});
-
-/* Password visibility. */
+// ==========================================
+// 6. PASSWORD VISIBILITY
+// ==========================================
 
 document.querySelectorAll(".eye-btn").forEach(button => {
+
   button.addEventListener("click", () => {
+
     const input = $(button.dataset.target);
-    if (!input) return;
 
     const showing = input.type === "password";
+
     input.type = showing ? "text" : "password";
 
-    button.setAttribute("aria-pressed", String(showing));
+    button.setAttribute(
+      "aria-pressed",
+      String(showing)
+    );
+
     button.setAttribute(
       "aria-label",
       showing ? "Hide password" : "Show password"
     );
 
     button.innerHTML = showing
+
       ? `<svg viewBox="0 0 24 24" fill="none"
-          stroke="currentColor" stroke-width="1.8">
+          stroke="currentColor" stroke-width="1.8"
+          stroke-linecap="round" stroke-linejoin="round">
           <path d="m3 3 18 18"/>
           <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/>
           <path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-3.1 3.8"/>
           <path d="M6.2 6.2C3.5 8.1 2 12 2 12s3.6 7 10 7a10.7 10.7 0 0 0 4.1-.8"/>
         </svg>`
+
       : `<svg viewBox="0 0 24 24" fill="none"
-          stroke="currentColor" stroke-width="1.8">
+          stroke="currentColor" stroke-width="1.8"
+          stroke-linecap="round" stroke-linejoin="round">
           <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
           <circle cx="12" cy="12" r="3"/>
         </svg>`;
+
   });
+
 });
 
-/* Country selection. */
 
-countryCode.addEventListener("change", () => {
-  phoneInput.value = "";
-  phoneInput.classList.remove("invalid");
-  phoneInput.focus();
-});
+// ==========================================
+// 7. PHONE INPUT
+// ==========================================
 
 phoneInput.addEventListener("input", () => {
+
   phoneInput.value = phoneInput.value.replace(/[^\d\s+]/g, "");
+
+  clearMessage();
+
 });
 
-/* Forgot password. */
+countryCode.addEventListener("change", () => {
 
-$("forgotPassword").addEventListener("click", async event => {
-  event.preventDefault();
+  clearMessage();
 
-  const email = emailInput.value.trim().toLowerCase();
+  phoneInput.focus();
 
-  if (!email) {
-    showPopup({
-      title: "Email required",
-      text: "Enter the email address linked to your account first.",
-      focus: emailInput
-    });
-    return;
-  }
-
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    markInvalid(emailInput);
-
-    showPopup({
-      title: "Invalid email",
-      text: "Please enter a valid email address.",
-      focus: emailInput
-    });
-    return;
-  }
-
-  const link = $("forgotPassword");
-  link.style.pointerEvents = "none";
-  link.style.opacity = "0.5";
-
-  try {
-    const firebase = await loadFirebase();
-
-    await firebase.sendPasswordResetEmail(
-      firebase.auth,
-      email
-    );
-
-    showPopup({
-      title: "Password reset email requested",
-      text: "If an account exists for this email, Firebase will send password reset instructions. Check your inbox and spam folder.",
-      type: "success",
-      button: "CONTINUE"
-    });
-
-  } catch (error) {
-    console.error("Password reset error:", error);
-
-    let message = "Unable to send the reset email.";
-
-    if (error.code === "auth/too-many-requests") {
-      message = "Too many attempts. Please wait and try again.";
-    } else if (error.code === "auth/network-request-failed") {
-      message = "Network error. Check your internet connection.";
-    }
-
-    showPopup({
-      title: "Password reset failed",
-      text: message,
-      button: "CLOSE"
-    });
-
-  } finally {
-    link.style.pointerEvents = "";
-    link.style.opacity = "";
-  }
 });
 
-/* Firebase error messages. */
 
-function registrationErrorMessage(error) {
-  const messages = {
-    "auth/email-already-in-use":
-      "This email is already registered. Please log in instead.",
+// ==========================================
+// 8. CLEAR VALIDATION MESSAGES
+// ==========================================
 
-    "auth/invalid-email":
-      "The email address is invalid.",
+[
+  usernameInput,
+  emailInput,
+  passwordInput,
+  confirmPasswordInput
+].forEach(input => {
 
-    "auth/weak-password":
-      "Choose a password with at least 8 characters.",
+  input.addEventListener("input", clearMessage);
 
-    "auth/network-request-failed":
-      "Network error. Check your internet connection.",
+});
 
-    "auth/too-many-requests":
-      "Too many attempts. Please wait before trying again.",
 
-    "auth/operation-not-allowed":
-      "Email and password registration is not enabled in Firebase Authentication.",
+// ==========================================
+// 9. FIREBASE ERROR HANDLING
+// ==========================================
 
-    "functions/already-exists":
-      "That username is already taken. Please choose another six-letter username.",
+function firebaseError(error) {
 
-    "functions/invalid-argument":
-      "The referral code is invalid or the registration details were rejected.",
+  console.error("Registration error:", error);
 
-    "functions/unauthenticated":
-      "Your registration session could not be verified. Please try again.",
+  switch (error.code) {
 
-    "functions/unavailable":
-      "The registration service is temporarily unavailable. Please try again."
-  };
+    case "auth/invalid-email":
 
-  return messages[error.code] ||
-    error.message ||
-    "Registration failed. Please try again.";
+      return "Please enter a valid email address.";
+
+    case "auth/email-already-in-use":
+
+      return "This email already has an account. Please log in.";
+
+    case "auth/weak-password":
+
+      return "Your password is too weak. Use at least 6 characters.";
+
+    case "auth/operation-not-allowed":
+
+      return "Email and password registration is not enabled in Firebase.";
+
+    case "auth/network-request-failed":
+
+      return "Network error. Check your internet connection.";
+
+    case "auth/invalid-credential":
+
+    case "auth/wrong-password":
+
+    case "auth/user-not-found":
+
+      return "The existing account could not be verified. Please check your login details.";
+
+    case "auth/too-many-requests":
+
+      return "Too many attempts. Please wait before trying again.";
+
+    default:
+
+      break;
+
+  }
+
+  const errorText = String(error.message || "");
+
+  if (
+    error.code === "PERMISSION_DENIED" ||
+    error.code === "database/permission-denied" ||
+    errorText.includes("PERMISSION_DENIED") ||
+    errorText.includes("permission_denied")
+  ) {
+
+    return "Firebase Database denied access. Please check your Realtime Database security rules.";
+
+  }
+
+  return "Registration could not be completed. Please try again.";
+
 }
 
-/* Registration. */
+
+// ==========================================
+// 10. CREATE OR REPAIR USER PROFILE
+// ==========================================
+
+async function saveUserProfile(user, details) {
+
+  const userRef = ref(
+    db,
+    "users/" + user.uid
+  );
+
+  // Update Firebase Authentication display name.
+
+  await updateProfile(user, {
+
+    displayName: details.username
+
+  });
+
+
+  // Save profile in Firebase Realtime Database.
+
+  const profile = {
+
+    uid: user.uid,
+
+    username: details.username,
+
+    usernameLower: details.username.toLowerCase(),
+
+    fullName: details.username,
+
+    phone: details.phone,
+
+    email: details.email,
+
+    status: "active",
+
+    createdAt: serverTimestamp()
+
+  };
+
+
+  await set(userRef, profile);
+
+  return true;
+
+}
+
+
+// ==========================================
+// 11. REGISTRATION SUBMISSION
+// ==========================================
 
 form.addEventListener("submit", async event => {
+
   event.preventDefault();
-  event.stopPropagation();
 
-  if (registering) return;
+  if (registrationInProgress) return;
 
-  const data = validateRegistration();
-  if (!data) return;
+  clearMessage();
 
-  registering = true;
+  const details = validateForm();
+
+  if (!details) return;
+
+
+  registrationInProgress = true;
+
   registerBtn.disabled = true;
-  registerText.textContent = "CONNECTING TO FIREBASE...";
 
-  let createdUser = null;
-  let profileCompleted = false;
+  registerText.textContent = "CREATING ACCOUNT...";
+
 
   try {
-    const firebase = await loadFirebase();
 
-    /* Step 1: Create the Firebase Authentication account. */
+    let user;
 
-    registerText.textContent = "CREATING ACCOUNT...";
+    let accountAlreadyExisted = false;
 
-    const credential =
-      await firebase.createUserWithEmailAndPassword(
-        firebase.auth,
-        data.email,
-        data.password
-      );
 
-    createdUser = credential.user;
-
-    /* Step 2: Ask the trusted backend to reserve the username,
-       validate the referral code, and create the profile. */
-
-    registerText.textContent = "SECURING YOUR PROFILE...";
-
-    const result = await firebase.completeRegistration({
-      username: data.username,
-      phone: data.phone,
-      referralCodeEntered: data.referralCodeEntered
-    });
-
-    if (!result || !result.data || result.data.success !== true) {
-      throw new Error(
-        "The registration service did not confirm profile creation."
-      );
-    }
-
-    profileCompleted = true;
-
-    /* Step 3: Set the Authentication display name.
-       This is supplementary; the backend profile is already saved. */
+    // ======================================
+    // STEP 1: CREATE FIREBASE AUTH ACCOUNT
+    // ======================================
 
     try {
-      await firebase.updateProfile(createdUser, {
-        displayName: data.username
-      });
-    } catch (profileError) {
-      console.warn(
-        "Display name update was unsuccessful:",
-        profileError
+
+      const credential = await createUserWithEmailAndPassword(
+
+        auth,
+
+        details.email,
+
+        details.password
+
       );
+
+      user = credential.user;
+
+    } catch (error) {
+
+      // ====================================
+      // RECOVER PREVIOUSLY CREATED ACCOUNTS
+      // ====================================
+
+      if (error.code === "auth/email-already-in-use") {
+
+        accountAlreadyExisted = true;
+
+        // Sign in to the existing account
+        // using the password supplied.
+
+        const credential = await signInWithEmailAndPassword(
+
+          auth,
+
+          details.email,
+
+          details.password
+
+        );
+
+        user = credential.user;
+
+        // Check whether the profile already exists.
+
+        const userRef = ref(
+          db,
+          "users/" + user.uid
+        );
+
+        const snapshot = await get(userRef);
+
+        if (snapshot.exists()) {
+
+          throw new Error(
+            "This account is already registered. Please log in instead."
+          );
+
+        }
+
+        // If there is no profile, continue
+        // and repair the incomplete registration.
+
+      } else {
+
+        throw error;
+
+      }
+
     }
 
-    /* Step 4: Show success and redirect. */
+
+    // ======================================
+    // STEP 2: SAVE OR REPAIR USER PROFILE
+    // ======================================
+
+    await saveUserProfile(user, details);
+
+
+    // ======================================
+    // STEP 3: SUCCESS
+    // ======================================
+
+    showMessage(
+
+      accountAlreadyExisted
+
+        ? "Your previous incomplete registration has been successfully repaired! Redirecting..."
+
+        : "Account successfully created! Redirecting to your dashboard...",
+
+      "success"
+
+    );
 
     registerText.textContent = "ACCOUNT CREATED";
 
-    showPopup({
-      title: "Welcome to SenteBot AI!",
-      text: "Your account, username and registration profile have been successfully created.",
-      type: "success",
-      button: "OPEN DASHBOARD",
-      action: () => {
-        window.location.replace("dashboard.html");
-      }
-    });
+
+    // ======================================
+    // STEP 4: REDIRECT
+    // ======================================
+
+    setTimeout(() => {
+
+      window.location.replace("./dashboard.html");
+
+    }, 1200);
+
 
   } catch (error) {
-    console.error("SenteBot registration error:", error);
 
-    let message = registrationErrorMessage(error);
-    let title = "Registration unsuccessful";
+    console.error(
+      "SenteBot registration failure:",
+      error
+    );
 
-    if (createdUser && !profileCompleted) {
-      title = "Profile setup needs attention";
+    let errorText;
 
-      message =
-        "Your Firebase Authentication account was created, but the secure profile setup did not finish. Do not register again with this email. The backend must check or repair this account before you retry.";
+    if (
+      error.message ===
+      "This account is already registered. Please log in instead."
+    ) {
+
+      errorText = error.message;
+
+    } else {
+
+      errorText = firebaseError(error);
+
     }
 
-    showPopup({
-      title,
-      text: message,
-      button: "CLOSE"
-    });
+    showMessage(errorText, "error");
 
-  } finally {
-    registering = false;
+    registrationInProgress = false;
+
     registerBtn.disabled = false;
+
     registerText.textContent = "CREATE ACCOUNT";
+
   }
+
 });
 
-console.log("SenteBot AI registration page initialized.");
-    </script>
-  
+</script>
+
 </body>
 </html>
