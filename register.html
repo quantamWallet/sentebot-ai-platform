@@ -1,81 +1,432 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Create Account | SenteBot AI</title>
-<link rel="stylesheet" href="css/style.css">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080e1d">
+<title>Login | SenteBot AI</title>
+
 <style>
-.auth-wrap{min-height:85vh;display:grid;place-items:center;padding:30px 16px}
-.auth-card{width:100%;max-width:460px;background:var(--surface);border:1px solid var(--border);border-radius:20px;padding:30px;box-shadow:0 20px 60px #0002}
-.auth-card h1{font-size:28px;margin-bottom:9px}
-.auth-card>p{color:var(--muted);margin-bottom:25px;line-height:1.6}
-.field{margin-bottom:16px}
-.field label{display:block;font-size:13px;margin-bottom:8px;font-weight:bold}
-.field input{width:100%;padding:14px;border:1px solid var(--border);border-radius:10px;background:var(--bg);color:var(--text);outline:none}
-.field input:focus{border-color:var(--accent)}
-.auth-btn{width:100%;border:0;cursor:pointer;margin-top:8px;font-size:15px}
-.auth-btn:disabled{opacity:.6;cursor:wait}
-.google-btn{width:100%;padding:14px;margin-top:12px;border:1px solid var(--border);border-radius:10px;background:var(--surface);color:var(--text);font-weight:bold;cursor:pointer}
-.auth-note{text-align:center;color:var(--muted);font-size:13px;margin-top:20px}
-.auth-note a{color:#8c80ff}
-.notice{display:none;padding:12px;border-radius:9px;margin-bottom:16px;font-size:13px;background:#7667ff20;color:var(--text)}
+:root {
+  --bg:#080e1d;
+  --text:#f4f7ff;
+  --muted:#91a0b8;
+  --accent:#27d6a1;
+  --border:rgba(255,255,255,.09);
+}
+* {box-sizing:border-box;margin:0;padding:0}
+body {
+  min-height:100vh;
+  font-family:Inter,system-ui,-apple-system,Arial,sans-serif;
+  color:var(--text);
+  background:
+    radial-gradient(circle at 15% 15%,rgba(39,214,161,.13),transparent 35%),
+    radial-gradient(circle at 90% 85%,rgba(38,112,255,.13),transparent 35%),
+    var(--bg);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:25px 16px;
+}
+.page {width:100%;max-width:440px}
+.brand {text-align:center;margin-bottom:27px}
+.logo {
+  width:65px;height:65px;margin:0 auto 13px;
+  border-radius:21px;display:flex;align-items:center;
+  justify-content:center;
+  background:linear-gradient(145deg,#32e4ae,#0b9d77);
+  box-shadow:0 12px 35px rgba(39,214,161,.24);
+  color:#06291f;font-size:35px;font-weight:900;
+}
+.brand h1 {font-size:25px;letter-spacing:-.8px;font-weight:850}
+.brand h1 span {color:var(--accent)}
+.brand p {color:var(--muted);font-size:13px;margin-top:7px}
+.login-card {
+  background:linear-gradient(145deg,rgba(20,33,57,.97),rgba(12,23,42,.97));
+  border:1px solid var(--border);
+  border-radius:25px;padding:30px 25px;
+  box-shadow:0 25px 80px rgba(0,0,0,.4);
+  backdrop-filter:blur(20px);
+}
+.card-heading {margin-bottom:26px}
+.card-heading h2 {font-size:23px;font-weight:800;margin-bottom:7px}
+.card-heading p {font-size:13px;color:var(--muted);line-height:1.6}
+.field {margin-bottom:19px}
+.field label {
+  display:block;font-size:12px;font-weight:700;
+  color:#cbd5e5;margin-bottom:9px;
+}
+.phone-wrap {display:flex;gap:9px}
+.country {
+  width:145px;flex-shrink:0;height:53px;
+  border:1px solid var(--border);
+  background:#0a1427;border-radius:13px;
+  color:white;padding:0 8px;font-size:13px;
+  font-weight:700;outline:none;
+}
+input {
+  width:100%;height:53px;border:1px solid var(--border);
+  background:#0a1427;color:white;border-radius:13px;
+  padding:0 15px;font-size:14px;outline:none;
+  transition:.2s;
+}
+input::placeholder {color:#65738c}
+input:focus,.country:focus {
+  border-color:var(--accent);
+  box-shadow:0 0 0 3px rgba(39,214,161,.10);
+}
+.phone-wrap input {min-width:0}
+.password-wrap {position:relative}
+.password-wrap input {padding-right:75px}
+.show-password {
+  position:absolute;right:13px;top:50%;
+  transform:translateY(-50%);
+  background:none;border:none;color:var(--accent);
+  font-size:12px;font-weight:800;cursor:pointer;
+}
+.options {
+  display:flex;align-items:center;justify-content:space-between;
+  gap:10px;margin:2px 0 23px;font-size:12px;
+}
+.remember {
+  display:flex;align-items:center;gap:8px;color:var(--muted);
+}
+.remember input {width:15px;height:15px;accent-color:var(--accent)}
+a {color:var(--accent);text-decoration:none;font-weight:700}
+.login-btn {
+  width:100%;height:54px;border:0;border-radius:14px;
+  background:linear-gradient(135deg,#31e3aa,#10b98b);
+  color:#06291f;font-size:14px;font-weight:900;
+  letter-spacing:.4px;cursor:pointer;
+  box-shadow:0 10px 25px rgba(39,214,161,.18);
+  transition:.2s;
+}
+.login-btn:active {transform:scale(.98)}
+.login-btn:disabled {opacity:.6;cursor:not-allowed}
+.message {
+  display:none;margin-top:17px;padding:12px 13px;
+  border-radius:11px;font-size:12px;line-height:1.5;
+  overflow-wrap:anywhere;
+}
+.message.error {
+  display:block;background:rgba(255,100,124,.10);
+  border:1px solid rgba(255,100,124,.2);color:#ff9baa;
+}
+.message.success {
+  display:block;background:rgba(39,214,161,.10);
+  border:1px solid rgba(39,214,161,.2);color:#64e9bd;
+}
+.register {
+  text-align:center;margin-top:24px;
+  font-size:13px;color:var(--muted);
+}
+.security {
+  display:flex;justify-content:center;align-items:center;
+  gap:7px;margin-top:25px;color:#75849c;font-size:11px;
+}
+.security span {color:var(--accent)}
+.footer {text-align:center;margin-top:23px;font-size:10px;color:#59677f}
+@media(max-width:380px) {
+  .login-card {padding:25px 18px}
+  .country {width:125px}
+}
 </style>
 </head>
+
 <body>
-<header class="navbar">
-<a class="brand" href="index.html"><span class="brand-icon">S</span>SenteBot <span class="ai">AI</span></a>
-<button class="theme-toggle" id="themeToggle">☀ / ☾</button>
-</header>
+<main class="page">
 
-<main class="auth-wrap">
-<section class="auth-card">
-<h1>Create your account</h1>
-<p>Join SenteBot AI and manage your account activity in one place.</p>
-<div id="notice" class="notice" role="status"></div>
+  <header class="brand">
+    <div class="logo">S</div>
+    <h1>SenteBot <span>AI</span></h1>
+    <p>Your financial journey starts here.</p>
+  </header>
 
-<form id="registerForm">
-<div class="field">
-<label for="fullName">Full name</label>
-<input id="fullName" autocomplete="name" required maxlength="80" placeholder="Your full name">
-</div>
-<div class="field">
-<label for="username">Username</label>
-<input id="username" autocomplete="username" required minlength="3" maxlength="20" pattern="[A-Za-z0-9_]+" placeholder="Choose a username">
-</div>
-<div class="field">
-<label for="email">Email address</label>
-<input id="email" type="email" autocomplete="email" required placeholder="you@example.com">
-</div>
-<div class="field">
-<label for="password">Password</label>
-<input id="password" type="password" autocomplete="new-password" required minlength="8" placeholder="At least 8 characters">
-</div>
-<div class="field">
-<label for="confirmPassword">Confirm password</label>
-<input id="confirmPassword" type="password" autocomplete="new-password" required minlength="8" placeholder="Enter password again">
-</div>
-<div class="field">
-<label for="referral">Referral code (optional)</label>
-<input id="referral" autocomplete="off" maxlength="30" placeholder="Enter referral code">
-</div>
-<button class="btn primary auth-btn" id="registerButton" type="submit">Create account</button>
-</form>
+  <section class="login-card">
+    <div class="card-heading">
+      <h2>Welcome back</h2>
+      <p>Sign in securely using your registered phone number and password.</p>
+    </div>
 
-<button class="google-btn" id="googleButton" type="button">Continue with Google</button>
-<p class="auth-note">Already have an account? <a href="login.html">Sign in</a></p>
-<p class="auth-note"><a href="index.html">Return to home</a></p>
-</section>
+    <form id="loginForm">
+      <div class="field">
+        <label for="phone">PHONE NUMBER</label>
+        <div class="phone-wrap">
+          <select id="countryCode" class="country" aria-label="Select country">
+            <option value="+256" selected>🇺🇬 Uganda +256</option>
+            <option value="+250">🇷🇼 Rwanda +250</option>
+            <option value="+211">🇸🇸 South Sudan +211</option>
+            <option value="+265">🇲🇼 Malawi +265</option>
+            <option value="+260">🇿🇲 Zambia +260</option>
+            <option value="+254">🇰🇪 Kenya +254</option>
+            <option value="+255">🇹🇿 Tanzania +255</option>
+            <option value="+257">🇧🇮 Burundi +257</option>
+            <option value="+243">🇨🇩 DR Congo +243</option>
+          </select>
+          <input
+            id="phone"
+            type="tel"
+            inputmode="numeric"
+            autocomplete="tel-national"
+            placeholder="Enter phone number"
+            maxlength="15"
+            required
+          >
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="password">PASSWORD</label>
+        <div class="password-wrap">
+          <input
+            id="password"
+            type="password"
+            autocomplete="current-password"
+            placeholder="Enter your password"
+            required
+          >
+          <button type="button" class="show-password" id="togglePassword">SHOW</button>
+        </div>
+      </div>
+
+      <div class="options">
+        <label class="remember">
+          <input type="checkbox" id="rememberMe" checked>
+          Remember me
+        </label>
+        <a href="#" id="forgotPassword">Forgot password?</a>
+      </div>
+
+      <button type="submit" class="login-btn" id="loginBtn">LOG IN</button>
+      <div id="message" class="message" role="status" aria-live="polite"></div>
+    </form>
+
+    <div class="register">
+      Don't have an account?
+      <a href="register.html">Create account</a>
+    </div>
+  </section>
+
+  <div class="security">
+    <span>●</span>
+    Secure Firebase authentication
+  </div>
+
+  <div class="footer">
+    © 2026 SenteBot AI. All rights reserved.
+  </div>
 </main>
 
-<script type="module" src="js/auth.js"></script>
-<script>
-const toggle=document.getElementById("themeToggle");
-toggle.onclick=()=>{
- document.body.classList.toggle("light");
- localStorage.setItem("sentebot-theme",document.body.classList.contains("light")?"light":"dark");
-};
-if(localStorage.getItem("sentebot-theme")==="light")document.body.classList.add("light");
+<script type="module">
+import { auth, db } from "./js/firebase.js";
+
+import {
+  signInWithEmailAndPassword,
+  setPersistence,
+  browserLocalPersistence,
+  browserSessionPersistence,
+  sendPasswordResetEmail
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+import {
+  ref,
+  query,
+  orderByChild,
+  equalTo,
+  get
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
+
+const $ = id => document.getElementById(id);
+
+const form = $("loginForm");
+const phoneInput = $("phone");
+const countryCode = $("countryCode");
+const passwordInput = $("password");
+const loginBtn = $("loginBtn");
+const message = $("message");
+
+function showMessage(text, type = "error") {
+  message.textContent = text;
+  message.className = "message " + type;
+}
+
+function normalizePhone(value) {
+  let digits = value.replace(/\D/g, "");
+  const code = countryCode.value;
+  const codeDigits = code.slice(1);
+
+  // Accept either a national number or a number already
+  // entered with the selected international country code.
+  if (digits.startsWith(codeDigits)) {
+    digits = digits.slice(codeDigits.length);
+  }
+
+  if (digits.startsWith("0")) {
+    digits = digits.slice(1);
+  }
+
+  // Basic country-specific length checks.
+  const lengths = {
+    "+256": [9],
+    "+250": [9],
+    "+211": [9],
+    "+265": [9],
+    "+260": [9],
+    "+254": [9],
+    "+255": [9],
+    "+257": [8],
+    "+243": [9]
+  };
+
+  if (!lengths[code]?.includes(digits.length)) {
+    throw new Error("Enter a valid phone number for the selected country.");
+  }
+
+  return code + digits;
+}
+
+async function findAccountByPhone(phone) {
+  const usersQuery = query(
+    ref(db, "users"),
+    orderByChild("phone"),
+    equalTo(phone)
+  );
+
+  const snapshot = await get(usersQuery);
+
+  if (!snapshot.exists()) {
+    throw new Error("No account was found for this phone number.");
+  }
+
+  const matches = [];
+
+  snapshot.forEach(child => {
+    const data = child.val();
+    if (data?.email) matches.push(data.email);
+  });
+
+  if (matches.length !== 1) {
+    throw new Error(
+      "This phone number is not uniquely linked to an account. Please contact support."
+    );
+  }
+
+  return matches[0];
+}
+
+$("togglePassword").addEventListener("click", () => {
+  const isHidden = passwordInput.type === "password";
+  passwordInput.type = isHidden ? "text" : "password";
+  $("togglePassword").textContent = isHidden ? "HIDE" : "SHOW";
+});
+
+phoneInput.addEventListener("input", () => {
+  phoneInput.value = phoneInput.value.replace(/[^\d\s+]/g, "");
+});
+
+countryCode.addEventListener("change", () => {
+  phoneInput.value = "";
+  phoneInput.placeholder = "Enter phone number";
+  phoneInput.focus();
+});
+
+form.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const password = passwordInput.value;
+
+  if (!password) {
+    showMessage("Please enter your password.");
+    return;
+  }
+
+  let phone;
+
+  try {
+    phone = normalizePhone(phoneInput.value);
+  } catch (error) {
+    showMessage(error.message);
+    return;
+  }
+
+  loginBtn.disabled = true;
+  loginBtn.textContent = "AUTHENTICATING...";
+  message.className = "message";
+
+  try {
+    const email = await findAccountByPhone(phone);
+
+    await setPersistence(
+      auth,
+      $("rememberMe").checked
+        ? browserLocalPersistence
+        : browserSessionPersistence
+    );
+
+    await signInWithEmailAndPassword(auth, email, password);
+
+    showMessage("Login successful. Opening your dashboard...", "success");
+    window.location.replace("dashboard.html");
+
+  } catch (error) {
+    console.error("Login error:", error);
+
+    let errorText = error.message || "Unable to log in.";
+
+    if (
+      error.code === "auth/invalid-credential" ||
+      error.code === "auth/wrong-password" ||
+      error.code === "auth/user-not-found"
+    ) {
+      errorText = "Incorrect phone number or password.";
+    } else if (error.code === "auth/too-many-requests") {
+      errorText = "Too many attempts. Please wait and try again.";
+    } else if (error.code === "auth/network-request-failed") {
+      errorText = "Network error. Check your internet connection.";
+    } else if (error.code === "PERMISSION_DENIED") {
+      errorText = "Unable to look up your phone number. Please contact support.";
+    }
+
+    showMessage(errorText);
+    loginBtn.disabled = false;
+    loginBtn.textContent = "LOG IN";
+  }
+});
+
+$("forgotPassword").addEventListener("click", async event => {
+  event.preventDefault();
+
+  let phone;
+
+  try {
+    phone = normalizePhone(phoneInput.value);
+  } catch (error) {
+    showMessage(error.message);
+    phoneInput.focus();
+    return;
+  }
+
+  const resetLink = $("forgotPassword");
+  resetLink.style.pointerEvents = "none";
+  resetLink.style.opacity = ".5";
+
+  try {
+    const email = await findAccountByPhone(phone);
+    await sendPasswordResetEmail(auth, email);
+
+    showMessage(
+      "Password reset instructions have been sent to the email registered with this account.",
+      "success"
+    );
+  } catch (error) {
+    console.error("Password reset error:", error);
+    showMessage(error.message || "Unable to send password reset email.");
+  } finally {
+    resetLink.style.pointerEvents = "";
+    resetLink.style.opacity = "";
+  }
+});
 </script>
 </body>
 </html>
