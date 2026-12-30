@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -365,6 +364,7 @@ main{padding-top:26px}
 
 <!-- PART 2 STARTS HERE: paste the JavaScript below this line -->
   
+
 <script type="module">
 import { auth, db } from "./js/firebase.js";
 
@@ -375,54 +375,106 @@ import {
 
 import {
   ref,
-  onValue,
-  push,
-  set
+  onValue
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
+
+/* =========================================
+   ELEMENTS AND GLOBAL STATE
+========================================= */
 
 const $ = id => document.getElementById(id);
 
 let currentUser = null;
-let activityRecords = [];
 let listenersStarted = false;
-let toastTimer = null;
+let unsubscribeListeners = [];
 
-const money = value =>
-  "UGX " + Number(value || 0).toLocaleString("en-US");
+const dashboardData = {
+  profile: {},
+  financialAccount: null,
+  investments: {},
+  deposits: {},
+  withdrawals: {},
+  referrals: {}
+};
+
+/* =========================================
+   MONEY FORMAT
+========================================= */
+
+function money(value) {
+
+  const amount = Number(value);
+
+  if (!Number.isFinite(amount)) {
+    return "UGX —";
+  }
+
+  return "UGX " + amount.toLocaleString("en-US", {
+    minimumFractionDigits: 0,
+    maximumFractionDigits: 2
+  });
+}
+
+/* =========================================
+   TOAST NOTIFICATIONS
+========================================= */
+
+let toastTimer;
 
 function toast(message) {
+
   const element = $("toast");
+
   element.textContent = message;
   element.classList.add("show");
 
   clearTimeout(toastTimer);
+
   toastTimer = setTimeout(() => {
     element.classList.remove("show");
   }, 3500);
 }
 
+/* =========================================
+   PAGE NAVIGATION
+========================================= */
+
 function showPage(pageId) {
+
   document.querySelectorAll(".page").forEach(page => {
-    page.classList.toggle("active", page.id === pageId);
+
+    page.classList.toggle(
+      "active",
+      page.id === pageId
+    );
+
   });
 
   document.querySelectorAll(".nav-btn").forEach(button => {
-    button.classList.toggle("active", button.dataset.page === pageId);
+
+    button.classList.toggle(
+      "active",
+      button.dataset.page === pageId
+    );
+
   });
 
-  window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
-// Bottom navigation.
 document.querySelectorAll(".nav-btn").forEach(button => {
+
   button.addEventListener("click", () => {
     showPage(button.dataset.page);
   });
+
 });
 
-// Page navigation.
+/* =========================================
+   PAGE BUTTONS
+========================================= */
+
 function openLocalPage(file) {
-  window.location.assign(new URL(file, window.location.href).href);
+  window.location.href = file;
 }
 
 $("depositButton").addEventListener("click", () => {
@@ -441,344 +493,640 @@ $("openInvestPage").addEventListener("click", () => {
   openLocalPage("invest.html");
 });
 
-// These two services are not connected to a feature page yet.
 $("referralService").addEventListener("click", () => {
-  toast("Referral programme is not connected yet.");
+  showPage("homePage");
+  toast("Your referral information is displayed in your account records.");
 });
 
 $("jackpotButton").addEventListener("click", () => {
-  toast("Jackpot programme is not activated yet.");
+  toast("The Jackpot programme is not activated yet.");
 });
 
-// Logout.
+/* =========================================
+   LOGOUT
+========================================= */
+
 $("logoutButton").addEventListener("click", async () => {
-  const button = $("logoutButton");
-  button.disabled = true;
-  button.textContent = "LOGGING OUT…";
 
   try {
+
     await signOut(auth);
+
     window.location.replace("login.html");
+
   } catch (error) {
+
     console.error("Logout error:", error);
-    button.disabled = false;
-    button.textContent = "LOG OUT ↗";
+
     toast("Unable to log out. Please try again.");
+
   }
+
 });
 
-// Safe HTML output for activity records.
-function escapeHTML(value) {
-  return String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  })[char]);
-}
+/* =========================================
+   FIREBASE DATA HELPERS
+========================================= */
 
 function objectValues(value) {
-  if (!value || typeof value !== "object") return [];
 
-  return Object.entries(value)
-    .filter(([, item]) => item && typeof item === "object")
-    .map(([key, item]) => ({ ...item, _key: key }));
+  if (!value || typeof value !== "object") {
+    return [];
+  }
+
+  return Object.entries(value).map(([key, item]) => {
+
+    if (!item || typeof item !== "object") {
+      return {
+        _key: key,
+        value: item
+      };
+    }
+
+    return {
+      ...item,
+      _key: key
+    };
+
+  });
+
+}
+
+function safeNumber(value) {
+
+  const number = Number(value);
+
+  return Number.isFinite(number) ? number : 0;
+
+}
+
+function normalizeStatus(value) {
+
+  return String(value || "pending")
+    .trim()
+    .toLowerCase();
+
+}
+
+function isApproved(status) {
+
+  return [
+    "approved",
+    "active",
+    "completed",
+    "matured"
+  ].includes(normalizeStatus(status));
+
+}
+
+/* =========================================
+   TIMESTAMP FORMAT
+========================================= */
+
+function normalizeTimestamp(value) {
+
+  const timestamp = Number(value);
+
+  if (!Number.isFinite(timestamp) || timestamp <= 0) {
+    return 0;
+  }
+
+  // Support Unix seconds and milliseconds.
+
+  return timestamp < 1000000000000
+    ? timestamp * 1000
+    : timestamp;
+
 }
 
 function formatDate(value) {
-  if (!value) return "Date unavailable";
 
-  let date;
+  const timestamp = normalizeTimestamp(value);
 
-  if (typeof value === "number") {
-    date = new Date(value);
-  } else if (/^\d+$/.test(String(value))) {
-    date = new Date(Number(value));
-  } else {
-    date = new Date(value);
+  if (!timestamp) {
+    return "Date unavailable";
   }
 
-  return Number.isNaN(date.getTime())
-    ? "Date unavailable"
-    : date.toLocaleString();
+  return new Date(timestamp).toLocaleString();
+
 }
 
-// Combine live activity from Firebase.
-function renderActivity() {
-  activityRecords.sort((a, b) =>
-    (b.createdAt || 0) - (a.createdAt || 0)
+/* =========================================
+   HTML SAFETY
+========================================= */
+
+function escapeHTML(value) {
+
+  return String(value ?? "").replace(
+    /[&<>"']/g,
+    character => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    })[character]
   );
 
-  const html = activityRecords.slice(0, 30).map(item => {
-    const date = formatDate(item.createdAt);
+}
 
-    return `
-      <div class="activity-row">
-        <div>
-          <div class="activity-name">${escapeHTML(item.title)}</div>
-          <div class="activity-meta">${escapeHTML(date)}</div>
+/* =========================================
+   LIVE FIREBASE LISTENER
+========================================= */
+
+function listenTo(path, callback) {
+
+  const databaseReference = ref(db, path);
+
+  const unsubscribe = onValue(
+
+    databaseReference,
+
+    snapshot => {
+
+      callback(snapshot.val());
+
+    },
+
+    error => {
+
+      console.error(
+        "Firebase listener error:",
+        path,
+        error
+      );
+
+      toast("Unable to load one of your live account records.");
+
+    }
+
+  );
+
+  unsubscribeListeners.push(unsubscribe);
+
+}
+
+/* =========================================
+   USER PROFILE
+   DATABASE: users/{uid}
+========================================= */
+
+function renderProfile() {
+
+  const data = dashboardData.profile || {};
+
+  const user = currentUser;
+
+  const fullName =
+    data.fullName ||
+    user?.displayName ||
+    "SenteBot Member";
+
+  const username =
+    data.username ||
+    "Not available";
+
+  $("welcomeTitle").textContent =
+    "Welcome back, " + fullName;
+
+  $("profileName").textContent = fullName;
+
+  $("profileEmail").textContent =
+    data.email ||
+    user?.email ||
+    "Not available";
+
+  $("profileUsername").textContent =
+    username === "Not available"
+      ? username
+      : username.startsWith("@")
+        ? username
+        : "@" + username;
+
+  $("profileStatus").textContent =
+    data.status
+      ? data.status.charAt(0).toUpperCase() +
+        data.status.slice(1)
+      : "Account active";
+
+}
+
+/* =========================================
+   FINANCIAL ACCOUNT
+   DATABASE: financialAccounts/{uid}
+========================================= */
+
+function renderFinancialAccount() {
+
+  const account = dashboardData.financialAccount;
+
+  if (!account) {
+
+    $("balance").textContent = "UGX —";
+    $("reservedBalance").textContent = "UGX —";
+    $("totalEarnings").textContent = "UGX —";
+
+    return;
+
+  }
+
+  const wallet = account.wallet || {};
+
+  const availableBalance =
+    wallet.availableBalance ??
+    account.availableBalance;
+
+  const reservedBalance =
+    wallet.reservedBalance ??
+    account.reservedBalance;
+
+  $("balance").textContent =
+    availableBalance === undefined
+      ? "UGX —"
+      : money(availableBalance);
+
+  $("reservedBalance").textContent =
+    reservedBalance === undefined
+      ? "UGX —"
+      : money(reservedBalance);
+
+  // Calculate earnings from recorded ledger entries.
+
+  const ledger = objectValues(account.ledger);
+
+  const earningTypes = [
+    "investment_profit",
+    "earning",
+    "profit"
+  ];
+
+  const earnings = ledger
+    .filter(item =>
+      earningTypes.includes(
+        String(item.type || "").toLowerCase()
+      )
+    )
+    .reduce((total, item) => {
+
+      return total + safeNumber(item.amount);
+
+    }, 0);
+
+  $("totalEarnings").textContent =
+    account.ledger
+      ? money(earnings)
+      : "UGX —";
+
+}
+
+/* =========================================
+   INVESTMENT RECORDS
+   DATABASE: investments/{uid}
+========================================= */
+
+function renderInvestments() {
+
+  const requests = objectValues(
+    dashboardData.investments
+  );
+
+  const approved = requests.filter(item =>
+    isApproved(item.status)
+  );
+
+  const invested = approved.reduce(
+    (total, item) => {
+
+      return total + safeNumber(item.amount);
+
+    },
+    0
+  );
+
+  $("totalInvested").textContent = money(invested);
+
+  $("investmentCount").textContent =
+    approved.length.toLocaleString();
+
+}
+
+/* =========================================
+   REFERRAL RECORDS
+   DATABASE: referrals/{uid}
+========================================= */
+
+function renderReferrals() {
+
+  const referrals = objectValues(
+    dashboardData.referrals
+  );
+
+  $("referralCount").textContent =
+    referrals.length.toLocaleString();
+
+}
+
+/* =========================================
+   PART 2 CONTINUES BELOW
+========================================= */
+</script>
+/* =========================================
+   TRANSACTION ACTIVITY
+========================================= */
+
+function buildActivityRecords() {
+
+  const records = [];
+
+  // DEPOSITS
+
+  objectValues(dashboardData.deposits).forEach(item => {
+
+    records.push({
+
+      title: "Deposit",
+
+      amount: safeNumber(item.amount),
+
+      status: item.status || "pending",
+
+      createdAt:
+        item.createdAt ||
+        item.submittedAt ||
+        0,
+
+      source: "deposit"
+
+    });
+
+  });
+
+  // INVESTMENTS
+
+  objectValues(dashboardData.investments).forEach(item => {
+
+    records.push({
+
+      title: "Investment",
+
+      amount: safeNumber(item.amount),
+
+      status: item.status || "pending",
+
+      createdAt:
+        item.submittedAt ||
+        item.createdAt ||
+        0,
+
+      source: "investment"
+
+    });
+
+  });
+
+  // WITHDRAWALS
+
+  objectValues(dashboardData.withdrawals).forEach(item => {
+
+    records.push({
+
+      title: "Withdrawal",
+
+      amount: safeNumber(item.amount),
+
+      status: item.status || "pending",
+
+      createdAt:
+        item.createdAt ||
+        item.submittedAt ||
+        0,
+
+      source: "withdrawal"
+
+    });
+
+  });
+
+  return records.sort((a, b) => {
+
+    return normalizeTimestamp(b.createdAt) -
+           normalizeTimestamp(a.createdAt);
+
+  });
+
+}
+
+/* =========================================
+   RENDER TRANSACTION HISTORY
+========================================= */
+
+function renderActivity() {
+
+  const activityRecords = buildActivityRecords();
+
+  const html = activityRecords
+    .slice(0, 30)
+    .map(item => {
+
+      return `
+        <div class="activity-row">
+
+          <div>
+
+            <div class="activity-name">
+              ${escapeHTML(item.title)}
+            </div>
+
+            <div class="activity-meta">
+              ${escapeHTML(formatDate(item.createdAt))}
+            </div>
+
+          </div>
+
+          <div style="text-align:right">
+
+            <div>
+              ${money(item.amount)}
+            </div>
+
+            <div class="status">
+              ${escapeHTML(item.status)}
+            </div>
+
+          </div>
+
         </div>
-        <div style="text-align:right">
-          <div>${item.amount ? money(item.amount) : "—"}</div>
-          <div class="status">${escapeHTML(item.status || "Pending")}</div>
-        </div>
-      </div>
-    `;
-  }).join("");
+      `;
+
+    })
+    .join("");
 
   const output = html ||
     '<div class="empty">No activity records found yet.</div>';
 
   $("recentActivity").innerHTML = output;
+
   $("fullActivity").innerHTML = output;
+
 }
 
-// Firebase real-time listener.
-function listenTo(path, callback) {
-  return onValue(
-    ref(db, path),
-    snapshot => {
-      callback(snapshot.val());
-    },
-    error => {
-      console.error("Firebase listener error:", path, error);
-      toast("Could not load a Firebase record. Check database permissions.");
-    }
-  );
+/* =========================================
+   REFRESH ALL DASHBOARD DATA
+========================================= */
+
+function renderDashboard() {
+
+  renderProfile();
+
+  renderFinancialAccount();
+
+  renderInvestments();
+
+  renderReferrals();
+
+  renderActivity();
+
 }
 
-// Profile information.
-function loadProfile(user) {
-  listenTo(`users/${user.uid}`, profile => {
-    const data = profile || {};
+/* =========================================
+   START REAL-TIME FIREBASE CONNECTIONS
+========================================= */
 
-    const fullName =
-      data.fullName ||
-      user.displayName ||
-      "SenteBot Member";
-
-    const phone =
-      data.phone ||
-      data.phoneNumber ||
-      user.phoneNumber ||
-      "Not provided";
-
-    const email =
-      data.email ||
-      user.email ||
-      "Not provided";
-
-    const username =
-      data.username ||
-      fullName.toLowerCase().trim().replace(/\s+/g, "");
-
-    $("profileName").textContent = fullName;
-    $("profilePhone").textContent = phone;
-    $("profileEmail").textContent = email;
-
-    $("profileUsername").textContent =
-      String(username).startsWith("@")
-        ? username
-        : "@" + username;
-
-    $("profileStatus").textContent =
-      String(data.status || "").toLowerCase() === "verified"
-        ? "Verified"
-        : "Account active";
-
-    $("welcomeTitle").textContent =
-      "Welcome back, " + fullName.split(/\s+/)[0];
-  });
-}
-
-// Start dashboard listeners once for the authenticated user.
 function startLiveDashboard(user) {
-  if (listenersStarted) return;
+
+  if (listenersStarted) {
+    return;
+  }
+
   listenersStarted = true;
 
   const uid = user.uid;
 
-  // Wallet balance and earnings.
-  listenTo(`financialAccounts/${uid}`, account => {
-    const wallet = account?.wallet || {};
+  console.log("Starting live dashboard for:", uid);
 
-    $("balance").textContent =
-      money(wallet.availableBalance);
+  // 1. USER PROFILE
 
-    $("reservedBalance").textContent =
-      money(wallet.reservedBalance);
+  listenTo(`users/${uid}`, data => {
 
-    const ledger = objectValues(account?.ledger);
+    dashboardData.profile = data || {};
 
-    const earnings = ledger
-      .filter(item =>
-        [
-          "investment_profit",
-          "earning",
-          "profit"
-        ].includes(String(item.type || "").toLowerCase())
-      )
-      .reduce((sum, item) => {
-        return sum + Number(item.amount || 0);
-      }, 0);
+    renderDashboard();
 
-    $("totalEarnings").textContent = money(earnings);
   });
 
-  // Investment requests.
-  listenTo(`investmentRequests/${uid}`, data => {
-    const requests = objectValues(data);
+  // 2. FINANCIAL ACCOUNT AND WALLET
 
-    const approved = requests.filter(item =>
-      [
-        "approved",
-        "active",
-        "completed",
-        "matured"
-      ].includes(String(item.status || "").toLowerCase())
-    );
+  listenTo(`financialAccounts/${uid}`, data => {
 
-    const invested = approved.reduce(
-      (sum, item) => sum + Number(item.amount || 0),
-      0
-    );
+    dashboardData.financialAccount = data;
 
-    $("totalInvested").textContent = money(invested);
+    renderDashboard();
 
-    $("investmentCount").textContent =
-      approved.length.toLocaleString();
-
-    activityRecords = activityRecords.filter(
-      item => item.source !== "investment"
-    );
-
-    requests.forEach(item => {
-      activityRecords.push({
-        title: "Investment request",
-        amount: Number(item.amount || 0),
-        status: item.status || "pending",
-        createdAt: item.submittedAt || item.createdAt || 0,
-        source: "investment"
-      });
-    });
-
-    renderActivity();
   });
 
-  // Deposit history.
+  // 3. INVESTMENTS
+  // Correct path according to your Firebase rules.
+
+  listenTo(`investments/${uid}`, data => {
+
+    dashboardData.investments = data || {};
+
+    renderDashboard();
+
+  });
+
+  // 4. DEPOSITS
+  // Users can read their own deposit records.
+
   listenTo(`deposits/${uid}`, data => {
-    activityRecords = activityRecords.filter(
-      item => item.source !== "deposit"
-    );
 
-    objectValues(data).forEach(item => {
-      activityRecords.push({
-        title: "Deposit",
-        amount: Number(item.amount || 0),
-        status: item.status || "pending",
-        createdAt: item.createdAt || item.submittedAt || 0,
-        source: "deposit"
-      });
-    });
+    dashboardData.deposits = data || {};
 
-    renderActivity();
+    renderDashboard();
+
   });
 
-  // Withdrawal history.
-  listenTo(`financialAccounts/${uid}/withdrawals`, data => {
-    activityRecords = activityRecords.filter(
-      item => item.source !== "withdrawal"
-    );
+  // 5. WITHDRAWALS
+  // Correct path according to your Firebase rules.
 
-    objectValues(data).forEach(item => {
-      activityRecords.push({
-        title: "Withdrawal",
-        amount: Number(item.amount || 0),
-        status: item.status || "pending",
-        createdAt: item.createdAt || item.submittedAt || 0,
-        source: "withdrawal"
-      });
-    });
+  listenTo(`withdrawals/${uid}`, data => {
 
-    renderActivity();
+    dashboardData.withdrawals = data || {};
+
+    renderDashboard();
+
   });
 
-  // Referral records.
+  // 6. REFERRALS
+
   listenTo(`referrals/${uid}`, data => {
-    $("referralCount").textContent =
-      objectValues(data).length.toLocaleString();
+
+    dashboardData.referrals = data || {};
+
+    renderDashboard();
+
   });
+
 }
 
-// Welcome bonus: submits a pending claim, not a wallet credit.
-$("claimBonus").addEventListener("click", async () => {
-  if (!currentUser) {
-    toast("Please sign in first.");
-    return;
-  }
+/* =========================================
+   WELCOME BONUS BUTTON
+========================================= */
 
-  const button = $("claimBonus");
+// Your current Firebase rules prohibit client writes
+// to bonusClaims and other bonus-related records.
+//
+// Therefore, do not attempt to submit a claim directly
+// from this dashboard.
 
-  if (button.disabled) return;
+$("claimBonus").addEventListener("click", () => {
 
-  button.disabled = true;
-  button.textContent = "SENDING…";
+  toast(
+    "Welcome bonus claims are currently managed by the secure account system."
+  );
 
-  try {
-    const claimsRef = ref(
-      db,
-      `bonusClaims/${currentUser.uid}`
-    );
-
-    const claimRef = push(claimsRef);
-
-    await set(claimRef, {
-      claimId: claimRef.key,
-      uid: currentUser.uid,
-      amount: 3000,
-      currency: "UGX",
-      bonusType: "welcome_bonus",
-      status: "pending",
-      submittedAt: Date.now()
-    });
-
-    button.textContent = "CLAIM SENT";
-
-    toast(
-      "Your UGX 3,000 bonus claim was submitted for verification."
-    );
-
-  } catch (error) {
-    console.error("Bonus claim error:", error);
-
-    button.disabled = false;
-    button.textContent = "CLAIM";
-
-    toast(
-      "Bonus claim failed. Check your Firebase database rules."
-    );
-  }
 });
 
-// Authentication and startup.
+/* =========================================
+   AUTHENTICATION STATE
+========================================= */
+
 onAuthStateChanged(auth, user => {
+
   if (!user) {
+
+    currentUser = null;
+
+    // Stop old Firebase listeners.
+
+    unsubscribeListeners.forEach(unsubscribe => {
+      unsubscribe();
+    });
+
+    unsubscribeListeners = [];
+
+    listenersStarted = false;
+
     window.location.replace("login.html");
+
     return;
+
   }
 
   currentUser = user;
 
-  $("welcomeTitle").textContent =
-    "Welcome back, " + (user.displayName || "User");
+  // Start all Firebase listeners once.
 
-  $("profileEmail").textContent =
-    user.email || "Not available";
-
-  loadProfile(user);
   startLiveDashboard(user);
+
 });
+
+/* =========================================
+   FOOTER YEAR
+========================================= */
+
+console.log("SenteBot AI dashboard initialized.");
+
 </script>
 
 </body>
