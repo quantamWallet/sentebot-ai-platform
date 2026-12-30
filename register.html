@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -289,10 +290,15 @@ a:hover {text-decoration:underline}
       <label for="username">USERNAME *</label>
       <div class="input-wrap">
         <input id="username" type="text"
-          placeholder="Choose your username"
-          minlength="3" maxlength="24"
-          autocomplete="username" required>
+          placeholder="Exactly 6 lowercase letters"
+          minlength="6" maxlength="6"
+          pattern="[a-z]{6}"
+          autocomplete="username"
+          autocapitalize="none"
+          spellcheck="false"
+          required>
       </div>
+      <div class="password-hint">Use exactly 6 letters from a to z. Usernames must be unique.</div>
     </div>
 
     <div class="field">
@@ -309,7 +315,6 @@ a:hover {text-decoration:underline}
           <option value="+257">🇧🇮 Burundi +257</option>
           <option value="+243">🇨🇩 DR Congo +243</option>
         </select>
-
         <div class="input-wrap">
           <input id="phone" type="tel" inputmode="numeric"
             autocomplete="tel-national" placeholder="Phone number"
@@ -328,11 +333,23 @@ a:hover {text-decoration:underline}
     </div>
 
     <div class="field">
+      <label for="referralCode">REFERRAL CODE (OPTIONAL)</label>
+      <div class="input-wrap">
+        <input id="referralCode" type="text"
+          placeholder="Enter referral code if you have one"
+          maxlength="30"
+          autocapitalize="characters"
+          autocomplete="off"
+          spellcheck="false">
+      </div>
+    </div>
+
+    <div class="field">
       <label for="password">PASSWORD *</label>
       <div class="input-wrap password-wrap">
         <input id="password" type="password"
           placeholder="Create a password"
-          autocomplete="new-password" minlength="6" required>
+          autocomplete="new-password" minlength="8" required>
         <button type="button" class="eye-btn"
           data-target="password" aria-label="Show password">
           <svg viewBox="0 0 24 24" fill="none"
@@ -342,7 +359,7 @@ a:hover {text-decoration:underline}
           </svg>
         </button>
       </div>
-      <div class="password-hint">Use at least 6 characters.</div>
+      <div class="password-hint">Use at least 8 characters.</div>
     </div>
 
     <div class="field">
@@ -350,7 +367,7 @@ a:hover {text-decoration:underline}
       <div class="input-wrap password-wrap">
         <input id="confirmPassword" type="password"
           placeholder="Confirm your password"
-          autocomplete="new-password" minlength="6" required>
+          autocomplete="new-password" minlength="8" required>
         <button type="button" class="eye-btn"
           data-target="confirmPassword" aria-label="Show password">
           <svg viewBox="0 0 24 24" fill="none"
@@ -408,8 +425,9 @@ a:hover {text-decoration:underline}
   </div>
 </div>
 
-<!-- PART 2 GOES DIRECTLY BELOW THIS LINE -->
-  <script type="module">
+<!-- PART 2: JAVASCRIPT GOES BELOW THIS LINE -->
+  
+<script type="module">
 "use strict";
 
 const $ = id => document.getElementById(id);
@@ -419,6 +437,7 @@ const usernameInput = $("username");
 const phoneInput = $("phone");
 const countryCode = $("countryCode");
 const emailInput = $("email");
+const referralCodeInput = $("referralCode");
 const passwordInput = $("password");
 const confirmPasswordInput = $("confirmPassword");
 
@@ -436,33 +455,36 @@ let registering = false;
 let popupAction = null;
 let firebasePromise = null;
 
-/* Load Firebase only when needed.
-   This lets the page show an error if an import fails,
-   instead of silently leaving the registration button dead. */
-
 function loadFirebase() {
   if (!firebasePromise) {
     firebasePromise = Promise.all([
       import("./js/firebase.js"),
       import("https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js"),
-      import("https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js")
-    ]).then(([app, authModule, databaseModule]) => {
+      import("https://www.gstatic.com/firebasejs/11.10.0/firebase-functions.js")
+    ]).then(([app, authModule, functionsModule]) => {
       if (!app.auth || !app.db) {
         throw new Error(
-          "Your js/firebase.js file must export both auth and db."
+          "js/firebase.js must export both auth and db."
         );
       }
 
+      const functions = functionsModule.getFunctions(
+        app.auth.app,
+        "europe-west1"
+      );
+
       return {
         auth: app.auth,
-        db: app.db,
         createUserWithEmailAndPassword:
           authModule.createUserWithEmailAndPassword,
+        sendPasswordResetEmail:
+          authModule.sendPasswordResetEmail,
         updateProfile: authModule.updateProfile,
-        sendPasswordResetEmail: authModule.sendPasswordResetEmail,
-        ref: databaseModule.ref,
-        set: databaseModule.set,
-        serverTimestamp: databaseModule.serverTimestamp
+        completeRegistration:
+          functionsModule.httpsCallable(
+            functions,
+            "completeRegistration"
+          )
       };
     }).catch(error => {
       firebasePromise = null;
@@ -505,7 +527,6 @@ function showPopup({
 
   popupOverlay.classList.add("show");
   popupButton.focus();
-
   popupOverlay.dataset.focusTarget = focus ? focus.id : "";
 }
 
@@ -515,9 +536,7 @@ function closePopup() {
   const targetId = popupOverlay.dataset.focusTarget;
   popupOverlay.dataset.focusTarget = "";
 
-  if (targetId) {
-    $(targetId)?.focus();
-  }
+  if (targetId) $(targetId)?.focus();
 }
 
 popupButton.addEventListener("click", () => {
@@ -534,7 +553,7 @@ popupButton.addEventListener("click", () => {
 popupOverlay.addEventListener("click", event => {
   if (
     event.target === popupOverlay &&
-    popupIcon.classList.contains("success") === false
+    !popupIcon.classList.contains("success")
   ) {
     closePopup();
   }
@@ -550,7 +569,7 @@ document.addEventListener("keydown", event => {
   }
 });
 
-/* Validation helpers */
+/* Validation */
 
 function clearInvalid() {
   document.querySelectorAll("#registerForm input.invalid")
@@ -599,12 +618,12 @@ function validateRegistration() {
   clearInvalid();
 
   const username = usernameInput.value.trim();
-  const phone = phoneInput.value.trim();
   const email = emailInput.value.trim().toLowerCase();
   const password = passwordInput.value;
   const confirmPassword = confirmPasswordInput.value;
+  const referralCode = referralCodeInput.value.trim();
 
-  const fields = [
+  const requiredFields = [
     { input: usernameInput, label: "Username" },
     { input: phoneInput, label: "Phone number" },
     { input: emailInput, label: "Email address" },
@@ -612,7 +631,9 @@ function validateRegistration() {
     { input: confirmPasswordInput, label: "Confirm password" }
   ];
 
-  const missing = fields.filter(field => !field.input.value.trim());
+  const missing = requiredFields.filter(
+    field => !field.input.value.trim()
+  );
 
   if (missing.length) {
     missing.forEach(field => markInvalid(field.input));
@@ -620,23 +641,25 @@ function validateRegistration() {
     showPopup({
       title: "Missing information",
       text: "Please complete all required fields.",
-      items: missing.map(field => field.label + " is required."),
+      items: missing.map(
+        field => field.label + " is required."
+      ),
       focus: missing[0].input
     });
 
     return null;
   }
 
-  if (!/^[a-zA-Z0-9_.]{3,24}$/.test(username)) {
+  if (!/^[a-z]{6}$/.test(username)) {
     markInvalid(usernameInput);
 
     showPopup({
       title: "Invalid username",
-      text: "Your username must meet these requirements:",
+      text: "Your username must contain exactly six lowercase letters.",
       items: [
-        "At least 3 characters.",
-        "Maximum 24 characters.",
-        "Only letters, numbers, dots and underscores."
+        "Use letters a to z only.",
+        "Do not use numbers or symbols.",
+        "Your username must be unique."
       ],
       focus: usernameInput
     });
@@ -647,7 +670,7 @@ function validateRegistration() {
   let normalizedPhone;
 
   try {
-    normalizedPhone = normalizePhone(phone);
+    normalizedPhone = normalizePhone(phoneInput.value);
   } catch (error) {
     markInvalid(phoneInput);
 
@@ -672,12 +695,12 @@ function validateRegistration() {
     return null;
   }
 
-  if (password.length < 6) {
+  if (password.length < 8) {
     markInvalid(passwordInput);
 
     showPopup({
       title: "Password too short",
-      text: "Your password must contain at least 6 characters.",
+      text: "Your password must contain at least 8 characters.",
       focus: passwordInput
     });
 
@@ -696,15 +719,47 @@ function validateRegistration() {
     return null;
   }
 
+  if (referralCode.length > 30) {
+    markInvalid(referralCodeInput);
+
+    showPopup({
+      title: "Invalid referral code",
+      text: "Referral codes cannot exceed 30 characters.",
+      focus: referralCodeInput
+    });
+
+    return null;
+  }
+
   return {
     username,
     phone: normalizedPhone,
     email,
-    password
+    password,
+    referralCodeEntered: referralCode
   };
 }
 
-/* Clear errors as the user edits */
+/* Keep usernames lowercase and letters-only while typing. */
+
+usernameInput.addEventListener("input", () => {
+  usernameInput.value = usernameInput.value
+    .toLowerCase()
+    .replace(/[^a-z]/g, "")
+    .slice(0, 6);
+
+  usernameInput.classList.remove("invalid");
+});
+
+referralCodeInput.addEventListener("input", () => {
+  referralCodeInput.value = referralCodeInput.value
+    .trimStart()
+    .slice(0, 30);
+
+  referralCodeInput.classList.remove("invalid");
+});
+
+/* Clear field errors while editing. */
 
 document.querySelectorAll("#registerForm input").forEach(input => {
   input.addEventListener("input", () => {
@@ -712,7 +767,7 @@ document.querySelectorAll("#registerForm input").forEach(input => {
   });
 });
 
-/* Password visibility buttons */
+/* Password visibility. */
 
 document.querySelectorAll(".eye-btn").forEach(button => {
   button.addEventListener("click", () => {
@@ -744,7 +799,7 @@ document.querySelectorAll(".eye-btn").forEach(button => {
   });
 });
 
-/* Country selection */
+/* Country selection. */
 
 countryCode.addEventListener("change", () => {
   phoneInput.value = "";
@@ -756,7 +811,7 @@ phoneInput.addEventListener("input", () => {
   phoneInput.value = phoneInput.value.replace(/[^\d\s+]/g, "");
 });
 
-/* Forgot password */
+/* Forgot password. */
 
 $("forgotPassword").addEventListener("click", async event => {
   event.preventDefault();
@@ -805,7 +860,7 @@ $("forgotPassword").addEventListener("click", async event => {
   } catch (error) {
     console.error("Password reset error:", error);
 
-    let message = error.message || "Unable to send the reset email.";
+    let message = "Unable to send the reset email.";
 
     if (error.code === "auth/too-many-requests") {
       message = "Too many attempts. Please wait and try again.";
@@ -825,7 +880,47 @@ $("forgotPassword").addEventListener("click", async event => {
   }
 });
 
-/* Registration */
+/* Firebase error messages. */
+
+function registrationErrorMessage(error) {
+  const messages = {
+    "auth/email-already-in-use":
+      "This email is already registered. Please log in instead.",
+
+    "auth/invalid-email":
+      "The email address is invalid.",
+
+    "auth/weak-password":
+      "Choose a password with at least 8 characters.",
+
+    "auth/network-request-failed":
+      "Network error. Check your internet connection.",
+
+    "auth/too-many-requests":
+      "Too many attempts. Please wait before trying again.",
+
+    "auth/operation-not-allowed":
+      "Email and password registration is not enabled in Firebase Authentication.",
+
+    "functions/already-exists":
+      "That username is already taken. Please choose another six-letter username.",
+
+    "functions/invalid-argument":
+      "The referral code is invalid or the registration details were rejected.",
+
+    "functions/unauthenticated":
+      "Your registration session could not be verified. Please try again.",
+
+    "functions/unavailable":
+      "The registration service is temporarily unavailable. Please try again."
+  };
+
+  return messages[error.code] ||
+    error.message ||
+    "Registration failed. Please try again.";
+}
+
+/* Registration. */
 
 form.addEventListener("submit", async event => {
   event.preventDefault();
@@ -841,13 +936,15 @@ form.addEventListener("submit", async event => {
   registerText.textContent = "CONNECTING TO FIREBASE...";
 
   let createdUser = null;
+  let profileCompleted = false;
 
   try {
     const firebase = await loadFirebase();
 
+    /* Step 1: Create the Firebase Authentication account. */
+
     registerText.textContent = "CREATING ACCOUNT...";
 
-    // 1. Create Firebase Authentication account.
     const credential =
       await firebase.createUserWithEmailAndPassword(
         firebase.auth,
@@ -857,37 +954,46 @@ form.addEventListener("submit", async event => {
 
     createdUser = credential.user;
 
-    // 2. Update the Firebase Authentication display name.
-    await firebase.updateProfile(createdUser, {
-      displayName: data.username
+    /* Step 2: Ask the trusted backend to reserve the username,
+       validate the referral code, and create the profile. */
+
+    registerText.textContent = "SECURING YOUR PROFILE...";
+
+    const result = await firebase.completeRegistration({
+      username: data.username,
+      phone: data.phone,
+      referralCodeEntered: data.referralCodeEntered
     });
 
-    // 3. Save the user profile in Realtime Database.
-    registerText.textContent = "SAVING PROFILE...";
+    if (!result || !result.data || result.data.success !== true) {
+      throw new Error(
+        "The registration service did not confirm profile creation."
+      );
+    }
 
-    const profile = {
-      uid: createdUser.uid,
-      username: data.username,
-      usernameLower: data.username.toLowerCase(),
-      fullName: data.username,
-      phone: data.phone,
-      email: data.email,
-      status: "active",
-      createdAt: firebase.serverTimestamp()
-    };
+    profileCompleted = true;
 
-    await firebase.set(
-      firebase.ref(firebase.db, "users/" + createdUser.uid),
-      profile
-    );
+    /* Step 3: Set the Authentication display name.
+       This is supplementary; the backend profile is already saved. */
 
-    // 4. Redirect only after both Firebase operations succeed.
-    registering = false;
+    try {
+      await firebase.updateProfile(createdUser, {
+        displayName: data.username
+      });
+    } catch (profileError) {
+      console.warn(
+        "Display name update was unsuccessful:",
+        profileError
+      );
+    }
+
+    /* Step 4: Show success and redirect. */
+
     registerText.textContent = "ACCOUNT CREATED";
 
     showPopup({
       title: "Welcome to SenteBot AI!",
-      text: "Your account and registration profile have been successfully saved.",
+      text: "Your account, username and registration profile have been successfully created.",
       type: "success",
       button: "OPEN DASHBOARD",
       action: () => {
@@ -898,59 +1004,31 @@ form.addEventListener("submit", async event => {
   } catch (error) {
     console.error("SenteBot registration error:", error);
 
-    let message =
-      error.message || "Registration failed. Please try again.";
+    let message = registrationErrorMessage(error);
+    let title = "Registration unsuccessful";
 
-    if (createdUser) {
+    if (createdUser && !profileCompleted) {
+      title = "Profile setup needs attention";
+
       message =
-        "Your Firebase Authentication account was created, but the profile could not be saved to Realtime Database. Do not register again with another account. Check your database rules and complete the profile repair first.";
-    } else {
-      const errors = {
-        "auth/email-already-in-use":
-          "This email is already registered. Please log in instead.",
-
-        "auth/invalid-email":
-          "The email address is invalid.",
-
-        "auth/weak-password":
-          "Choose a stronger password.",
-
-        "auth/network-request-failed":
-          "Network error. Check your internet connection.",
-
-        "auth/too-many-requests":
-          "Too many attempts. Please wait before trying again.",
-
-        "auth/operation-not-allowed":
-          "Email and password registration is not enabled in Firebase Authentication."
-      };
-
-      message = errors[error.code] || message;
+        "Your Firebase Authentication account was created, but the secure profile setup did not finish. Do not register again with this email. The backend must check or repair this account before you retry.";
     }
 
-    registering = false;
-    registerBtn.disabled = false;
-    registerText.textContent = "CREATE ACCOUNT";
-
     showPopup({
-      title: "Registration unsuccessful",
+      title,
       text: message,
       button: "CLOSE"
     });
 
   } finally {
-    if (registering) {
-      registering = false;
-      registerBtn.disabled = false;
-      registerText.textContent = "CREATE ACCOUNT";
-    }
+    registering = false;
+    registerBtn.disabled = false;
+    registerText.textContent = "CREATE ACCOUNT";
   }
 });
 
-/* Confirm the page's controls have been connected. */
-
 console.log("SenteBot AI registration page initialized.");
-</script>
-
+    </script>
+  
 </body>
 </html>
