@@ -1,135 +1,260 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#080e1d">
-<title>Login | SenteBot AI</title>
+<meta name="description" content="Create your secure SenteBot AI account.">
+<title>Create Account | SenteBot AI</title>
 
 <style>
 :root {
   --bg:#080e1d;
-  --text:#f4f7ff;
-  --muted:#91a0b8;
-  --accent:#27d6a1;
-  --border:rgba(255,255,255,.09);
+  --surface:#111d32;
+  --text:#f5f8ff;
+  --muted:#8c9bb3;
+  --accent:#32e6ad;
+  --border:rgba(255,255,255,.085);
+  --danger:#ff879a;
 }
+
 * {box-sizing:border-box;margin:0;padding:0}
+
 body {
   min-height:100vh;
-  font-family:Inter,system-ui,-apple-system,Arial,sans-serif;
+  font-family:Inter,system-ui,-apple-system,sans-serif;
   color:var(--text);
   background:
-    radial-gradient(circle at 15% 15%,rgba(39,214,161,.13),transparent 35%),
-    radial-gradient(circle at 90% 85%,rgba(38,112,255,.13),transparent 35%),
-    var(--bg);
+    radial-gradient(ellipse at 10% 5%,rgba(39,214,161,.13),transparent 32%),
+    radial-gradient(ellipse at 95% 90%,rgba(64,112,255,.14),transparent 35%),
+    linear-gradient(145deg,#080e1d,#0b1426 55%,#080e1d);
   display:flex;
   justify-content:center;
   align-items:center;
-  padding:25px 16px;
+  padding:30px 16px;
 }
-.page {width:100%;max-width:440px}
-.brand {text-align:center;margin-bottom:27px}
-.logo {
-  width:65px;height:65px;margin:0 auto 13px;
-  border-radius:21px;display:flex;align-items:center;
-  justify-content:center;
-  background:linear-gradient(145deg,#32e4ae,#0b9d77);
-  box-shadow:0 12px 35px rgba(39,214,161,.24);
-  color:#06291f;font-size:35px;font-weight:900;
+
+.page {width:100%;max-width:465px}
+.brand {text-align:center;margin-bottom:25px}
+
+.brand-mark {
+  width:66px;height:66px;margin:0 auto 14px;
+  border-radius:21px;
+  display:grid;place-items:center;
+  background:linear-gradient(145deg,#173c3b,#102a36);
+  border:1px solid rgba(50,230,173,.35);
+  box-shadow:0 12px 38px rgba(39,214,161,.13);
 }
-.brand h1 {font-size:25px;letter-spacing:-.8px;font-weight:850}
+
+.brand-mark svg {width:43px;height:43px}
+.brand h1 {font-size:25px;font-weight:850;letter-spacing:-.8px}
 .brand h1 span {color:var(--accent)}
-.brand p {color:var(--muted);font-size:13px;margin-top:7px}
-.login-card {
-  background:linear-gradient(145deg,rgba(20,33,57,.97),rgba(12,23,42,.97));
+.brand p {font-size:12px;color:var(--muted);margin-top:7px}
+
+.register-card {
+  position:relative;
+  overflow:hidden;
+  padding:30px 27px 25px;
+  border-radius:25px;
+  background:linear-gradient(145deg,rgba(21,35,59,.97),rgba(12,23,41,.98));
   border:1px solid var(--border);
-  border-radius:25px;padding:30px 25px;
-  box-shadow:0 25px 80px rgba(0,0,0,.4);
+  box-shadow:0 28px 90px rgba(0,0,0,.42);
   backdrop-filter:blur(20px);
 }
-.card-heading {margin-bottom:26px}
-.card-heading h2 {font-size:23px;font-weight:800;margin-bottom:7px}
-.card-heading p {font-size:13px;color:var(--muted);line-height:1.6}
-.field {margin-bottom:19px}
-.field label {
-  display:block;font-size:12px;font-weight:700;
-  color:#cbd5e5;margin-bottom:9px;
+
+.register-card:before {
+  content:"";
+  position:absolute;
+  height:2px;top:0;left:12%;right:12%;
+  background:linear-gradient(90deg,transparent,var(--accent),#438dff,transparent);
 }
-.phone-wrap {display:flex;gap:9px}
-.country {
-  width:145px;flex-shrink:0;height:53px;
+
+.card-heading {margin-bottom:24px}
+.eyebrow {
+  color:var(--accent);
+  font-size:10px;font-weight:850;
+  letter-spacing:1.4px;text-transform:uppercase;
+  margin-bottom:11px;
+}
+
+.card-heading h2 {
+  font-size:25px;font-weight:820;
+  letter-spacing:-.8px;margin-bottom:8px;
+}
+
+.card-heading p {
+  font-size:12px;color:var(--muted);line-height:1.65;
+}
+
+.field {margin-bottom:17px}
+
+.field label {
+  display:block;font-size:10px;font-weight:800;
+  letter-spacing:1px;color:#c6d1e2;margin-bottom:8px;
+}
+
+.input-wrap {position:relative}
+
+.input-wrap input {
+  width:100%;height:52px;
   border:1px solid var(--border);
-  background:#0a1427;border-radius:13px;
-  color:white;padding:0 8px;font-size:13px;
+  background:rgba(5,14,29,.72);
+  color:white;border-radius:12px;
+  padding:0 15px;font-size:13px;
+  outline:none;transition:.2s;
+}
+
+.input-wrap input::placeholder {color:#61718b}
+
+.input-wrap input:focus {
+  border-color:rgba(50,230,173,.65);
+  background:#0a192b;
+  box-shadow:0 0 0 3px rgba(50,230,173,.085);
+}
+
+.input-wrap input.invalid {
+  border-color:var(--danger);
+  box-shadow:0 0 0 3px rgba(255,100,124,.08);
+}
+
+.phone-wrap {display:flex;gap:8px}
+
+.country {
+  width:151px;flex-shrink:0;height:52px;
+  border:1px solid var(--border);
+  background:#0b1629;border-radius:12px;
+  color:white;padding:0 9px;font-size:11px;
   font-weight:700;outline:none;
 }
-input {
-  width:100%;height:53px;border:1px solid var(--border);
-  background:#0a1427;color:white;border-radius:13px;
-  padding:0 15px;font-size:14px;outline:none;
-  transition:.2s;
-}
-input::placeholder {color:#65738c}
-input:focus,.country:focus {
-  border-color:var(--accent);
-  box-shadow:0 0 0 3px rgba(39,214,161,.10);
-}
-.phone-wrap input {min-width:0}
-.password-wrap {position:relative}
-.password-wrap input {padding-right:75px}
-.show-password {
-  position:absolute;right:13px;top:50%;
+
+.country:focus {border-color:var(--accent)}
+.phone-wrap .input-wrap {flex:1;min-width:0}
+.phone-wrap input {min-width:0;padding:0 11px}
+.password-wrap input {padding-right:52px}
+
+.eye-btn {
+  position:absolute;right:10px;top:50%;
   transform:translateY(-50%);
-  background:none;border:none;color:var(--accent);
-  font-size:12px;font-weight:800;cursor:pointer;
+  width:34px;height:34px;
+  display:grid;place-items:center;
+  border:0;border-radius:9px;
+  background:transparent;color:#8293ac;
+  cursor:pointer;
 }
-.options {
-  display:flex;align-items:center;justify-content:space-between;
-  gap:10px;margin:2px 0 23px;font-size:12px;
+
+.eye-btn:hover {color:var(--accent)}
+.eye-btn svg {width:19px;height:19px}
+
+.password-hint {
+  color:#71829b;font-size:10px;margin-top:7px;
 }
-.remember {
-  display:flex;align-items:center;gap:8px;color:var(--muted);
-}
-.remember input {width:15px;height:15px;accent-color:var(--accent)}
-a {color:var(--accent);text-decoration:none;font-weight:700}
-.login-btn {
-  width:100%;height:54px;border:0;border-radius:14px;
-  background:linear-gradient(135deg,#31e3aa,#10b98b);
-  color:#06291f;font-size:14px;font-weight:900;
-  letter-spacing:.4px;cursor:pointer;
-  box-shadow:0 10px 25px rgba(39,214,161,.18);
+
+.register-btn {
+  width:100%;height:55px;margin-top:5px;
+  border:0;border-radius:13px;
+  background:linear-gradient(110deg,#32e6ad,#13bd91);
+  color:#06251d;font-size:13px;
+  font-weight:900;letter-spacing:.8px;
+  cursor:pointer;
+  box-shadow:0 10px 28px rgba(39,214,161,.17);
   transition:.2s;
+  display:flex;align-items:center;justify-content:center;gap:10px;
 }
-.login-btn:active {transform:scale(.98)}
-.login-btn:disabled {opacity:.6;cursor:not-allowed}
-.message {
-  display:none;margin-top:17px;padding:12px 13px;
-  border-radius:11px;font-size:12px;line-height:1.5;
-  overflow-wrap:anywhere;
+
+.register-btn:hover {filter:brightness(1.07);transform:translateY(-1px)}
+.register-btn:disabled {opacity:.6;cursor:not-allowed;transform:none}
+.register-btn svg {width:17px;height:17px}
+
+.forgot-row {text-align:center;margin-top:19px;font-size:12px}
+a {color:var(--accent);text-decoration:none;font-weight:750}
+a:hover {text-decoration:underline}
+
+.login-link {
+  text-align:center;margin-top:22px;padding-top:19px;
+  border-top:1px solid var(--border);
+  font-size:12px;color:var(--muted);
 }
-.message.error {
-  display:block;background:rgba(255,100,124,.10);
-  border:1px solid rgba(255,100,124,.2);color:#ff9baa;
-}
-.message.success {
-  display:block;background:rgba(39,214,161,.10);
-  border:1px solid rgba(39,214,161,.2);color:#64e9bd;
-}
-.register {
-  text-align:center;margin-top:24px;
-  font-size:13px;color:var(--muted);
-}
+
 .security {
   display:flex;justify-content:center;align-items:center;
-  gap:7px;margin-top:25px;color:#75849c;font-size:11px;
+  gap:8px;margin-top:23px;color:#75849c;font-size:10px;
 }
-.security span {color:var(--accent)}
-.footer {text-align:center;margin-top:23px;font-size:10px;color:#59677f}
-@media(max-width:380px) {
-  .login-card {padding:25px 18px}
-  .country {width:125px}
+
+.security svg {width:15px;height:15px;color:var(--accent)}
+.footer {text-align:center;margin-top:18px;font-size:10px;color:#586780}
+
+.popup-overlay {
+  position:fixed;inset:0;
+  z-index:9999;
+  display:none;
+  align-items:center;justify-content:center;
+  padding:20px;
+  background:rgba(0,0,0,.72);
+  backdrop-filter:blur(7px);
+}
+
+.popup-overlay.show {display:flex}
+
+.popup {
+  width:100%;max-width:360px;
+  background:linear-gradient(145deg,#172740,#0d192c);
+  border:1px solid rgba(255,255,255,.12);
+  border-radius:20px;
+  padding:25px 22px;
+  box-shadow:0 25px 80px rgba(0,0,0,.5);
+  animation:popupIn .25s ease;
+}
+
+@keyframes popupIn {
+  from {opacity:0;transform:translateY(12px) scale(.97)}
+  to {opacity:1;transform:translateY(0) scale(1)}
+}
+
+.popup-icon {
+  width:46px;height:46px;
+  display:grid;place-items:center;
+  border-radius:15px;
+  background:rgba(255,135,154,.12);
+  color:var(--danger);
+  margin-bottom:16px;
+  font-size:22px;
+}
+
+.popup-icon.success {
+  background:rgba(50,230,173,.12);
+  color:var(--accent);
+}
+
+.popup h3 {font-size:19px;margin-bottom:8px}
+.popup p {font-size:12px;color:var(--muted);line-height:1.65}
+
+.popup-list {
+  margin:13px 0 17px;
+  padding-left:18px;
+  color:#ffb1bd;
+  font-size:12px;
+  line-height:1.9;
+}
+
+.popup-button {
+  width:100%;height:45px;
+  border:0;border-radius:11px;
+  background:var(--accent);
+  color:#06251d;
+  font-size:12px;font-weight:900;
+  cursor:pointer;
+}
+
+.popup-button:disabled {opacity:.6;cursor:not-allowed}
+
+@media(max-width:390px) {
+  .register-card {padding:25px 17px 22px}
+  .country {width:132px;font-size:10px}
+  .card-heading h2 {font-size:23px}
+}
+
+@media(prefers-reduced-motion:no-preference) {
+  .register-card {animation:popupIn .45s ease}
 }
 </style>
 </head>
@@ -137,118 +262,303 @@ a {color:var(--accent);text-decoration:none;font-weight:700}
 <body>
 <main class="page">
 
-  <header class="brand">
-    <div class="logo">S</div>
-    <h1>SenteBot <span>AI</span></h1>
-    <p>Your financial journey starts here.</p>
-  </header>
+<header class="brand">
+  <div class="brand-mark">
+    <svg viewBox="0 0 48 48" fill="none">
+      <path d="M9 32.5 17.5 15l6.5 12 6.5-12L39 32.5"
+        stroke="#32E6AD" stroke-width="3.4"
+        stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M13 36h22" stroke="#6BAEFF"
+        stroke-width="2.6" stroke-linecap="round"/>
+      <circle cx="24" cy="9" r="3" fill="#32E6AD"/>
+    </svg>
+  </div>
+  <h1>SenteBot <span>AI</span></h1>
+  <p>Intelligent finance. A smarter financial journey.</p>
+</header>
 
-  <section class="login-card">
-    <div class="card-heading">
-      <h2>Welcome back</h2>
-      <p>Sign in securely using your registered phone number and password.</p>
-    </div>
-
-    <form id="loginForm">
-      <div class="field">
-        <label for="phone">PHONE NUMBER</label>
-        <div class="phone-wrap">
-          <select id="countryCode" class="country" aria-label="Select country">
-            <option value="+256" selected>🇺🇬 Uganda +256</option>
-            <option value="+250">🇷🇼 Rwanda +250</option>
-            <option value="+211">🇸🇸 South Sudan +211</option>
-            <option value="+265">🇲🇼 Malawi +265</option>
-            <option value="+260">🇿🇲 Zambia +260</option>
-            <option value="+254">🇰🇪 Kenya +254</option>
-            <option value="+255">🇹🇿 Tanzania +255</option>
-            <option value="+257">🇧🇮 Burundi +257</option>
-            <option value="+243">🇨🇩 DR Congo +243</option>
-          </select>
-          <input
-            id="phone"
-            type="tel"
-            inputmode="numeric"
-            autocomplete="tel-national"
-            placeholder="Enter phone number"
-            maxlength="15"
-            required
-          >
-        </div>
-      </div>
-
-      <div class="field">
-        <label for="password">PASSWORD</label>
-        <div class="password-wrap">
-          <input
-            id="password"
-            type="password"
-            autocomplete="current-password"
-            placeholder="Enter your password"
-            required
-          >
-          <button type="button" class="show-password" id="togglePassword">SHOW</button>
-        </div>
-      </div>
-
-      <div class="options">
-        <label class="remember">
-          <input type="checkbox" id="rememberMe" checked>
-          Remember me
-        </label>
-        <a href="#" id="forgotPassword">Forgot password?</a>
-      </div>
-
-      <button type="submit" class="login-btn" id="loginBtn">LOG IN</button>
-      <div id="message" class="message" role="status" aria-live="polite"></div>
-    </form>
-
-    <div class="register">
-      Don't have an account?
-      <a href="register.html">Create account</a>
-    </div>
-  </section>
-
-  <div class="security">
-    <span>●</span>
-    Secure Firebase authentication
+<section class="register-card">
+  <div class="card-heading">
+    <div class="eyebrow">Get started</div>
+    <h2>Create your account</h2>
+    <p>Set up your secure account and start exploring the SenteBot AI platform.</p>
   </div>
 
-  <div class="footer">
-    © 2026 SenteBot AI. All rights reserved.
+  <form id="registerForm" novalidate>
+    <div class="field">
+      <label for="username">USERNAME *</label>
+      <div class="input-wrap">
+        <input id="username" type="text"
+          placeholder="Choose your username"
+          minlength="3" maxlength="24"
+          autocomplete="username" required>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="phone">PHONE NUMBER *</label>
+      <div class="phone-wrap">
+        <select id="countryCode" class="country" aria-label="Select country">
+          <option value="+256" selected>🇺🇬 Uganda +256</option>
+          <option value="+250">🇷🇼 Rwanda +250</option>
+          <option value="+211">🇸🇸 South Sudan +211</option>
+          <option value="+265">🇲🇼 Malawi +265</option>
+          <option value="+260">🇿🇲 Zambia +260</option>
+          <option value="+254">🇰🇪 Kenya +254</option>
+          <option value="+255">🇹🇿 Tanzania +255</option>
+          <option value="+257">🇧🇮 Burundi +257</option>
+          <option value="+243">🇨🇩 DR Congo +243</option>
+        </select>
+
+        <div class="input-wrap">
+          <input id="phone" type="tel" inputmode="numeric"
+            autocomplete="tel-national" placeholder="Phone number"
+            maxlength="15" required>
+        </div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="email">EMAIL ADDRESS *</label>
+      <div class="input-wrap">
+        <input id="email" type="email"
+          placeholder="name@example.com"
+          autocomplete="email" required>
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="password">PASSWORD *</label>
+      <div class="input-wrap password-wrap">
+        <input id="password" type="password"
+          placeholder="Create a password"
+          autocomplete="new-password" minlength="6" required>
+        <button type="button" class="eye-btn"
+          data-target="password" aria-label="Show password">
+          <svg viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="1.8">
+            <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+        </button>
+      </div>
+      <div class="password-hint">Use at least 6 characters.</div>
+    </div>
+
+    <div class="field">
+      <label for="confirmPassword">CONFIRM PASSWORD *</label>
+      <div class="input-wrap password-wrap">
+        <input id="confirmPassword" type="password"
+          placeholder="Confirm your password"
+          autocomplete="new-password" minlength="6" required>
+        <button type="button" class="eye-btn"
+          data-target="confirmPassword" aria-label="Show password">
+          <svg viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="1.8">
+            <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <button type="submit" class="register-btn" id="registerBtn">
+      <span id="registerText">CREATE ACCOUNT</span>
+      <svg viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" stroke-width="2"
+        stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 12h14M13 6l6 6-6 6"/>
+      </svg>
+    </button>
+  </form>
+
+  <div class="forgot-row">
+    <a href="#" id="forgotPassword">Forgot password?</a>
   </div>
+
+  <div class="login-link">
+    Already have an account?
+    <a href="login.html">Log in</a>
+  </div>
+</section>
+
+<div class="security">
+  <svg viewBox="0 0 24 24" fill="none"
+    stroke="currentColor" stroke-width="1.8">
+    <rect x="4" y="10" width="16" height="11" rx="2"/>
+    <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+    <path d="M12 14v3"/>
+  </svg>
+  Secure account registration
+</div>
+
+<div class="footer">© 2026 SenteBot AI. All rights reserved.</div>
 </main>
 
-<script type="module">
-import { auth, db } from "./js/firebase.js";
+<div class="popup-overlay" id="popupOverlay"
+  role="dialog" aria-modal="true" aria-labelledby="popupTitle">
+  <div class="popup">
+    <div class="popup-icon" id="popupIcon">!</div>
+    <h3 id="popupTitle">Check your details</h3>
+    <p id="popupText"></p>
+    <ul class="popup-list" id="popupList"></ul>
+    <button type="button" class="popup-button" id="popupButton">
+      OK, LET ME FIX IT
+    </button>
+  </div>
+</div>
 
-import {
-  signInWithEmailAndPassword,
-  setPersistence,
-  browserLocalPersistence,
-  browserSessionPersistence,
-  sendPasswordResetEmail
-} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-
-import {
-  ref,
-  query,
-  orderByChild,
-  equalTo,
-  get
-} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
+<!-- PART 2 GOES DIRECTLY BELOW THIS LINE -->
+  <script type="module">
+"use strict";
 
 const $ = id => document.getElementById(id);
 
-const form = $("loginForm");
+const form = $("registerForm");
+const usernameInput = $("username");
 const phoneInput = $("phone");
 const countryCode = $("countryCode");
+const emailInput = $("email");
 const passwordInput = $("password");
-const loginBtn = $("loginBtn");
-const message = $("message");
+const confirmPasswordInput = $("confirmPassword");
 
-function showMessage(text, type = "error") {
-  message.textContent = text;
-  message.className = "message " + type;
+const registerBtn = $("registerBtn");
+const registerText = $("registerText");
+
+const popupOverlay = $("popupOverlay");
+const popupIcon = $("popupIcon");
+const popupTitle = $("popupTitle");
+const popupText = $("popupText");
+const popupList = $("popupList");
+const popupButton = $("popupButton");
+
+let registering = false;
+let popupAction = null;
+let firebasePromise = null;
+
+/* Load Firebase only when needed.
+   This lets the page show an error if an import fails,
+   instead of silently leaving the registration button dead. */
+
+function loadFirebase() {
+  if (!firebasePromise) {
+    firebasePromise = Promise.all([
+      import("./js/firebase.js"),
+      import("https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js"),
+      import("https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js")
+    ]).then(([app, authModule, databaseModule]) => {
+      if (!app.auth || !app.db) {
+        throw new Error(
+          "Your js/firebase.js file must export both auth and db."
+        );
+      }
+
+      return {
+        auth: app.auth,
+        db: app.db,
+        createUserWithEmailAndPassword:
+          authModule.createUserWithEmailAndPassword,
+        updateProfile: authModule.updateProfile,
+        sendPasswordResetEmail: authModule.sendPasswordResetEmail,
+        ref: databaseModule.ref,
+        set: databaseModule.set,
+        serverTimestamp: databaseModule.serverTimestamp
+      };
+    }).catch(error => {
+      firebasePromise = null;
+      throw error;
+    });
+  }
+
+  return firebasePromise;
+}
+
+/* Popup system */
+
+function showPopup({
+  title = "Check your details",
+  text = "",
+  items = [],
+  type = "error",
+  focus = null,
+  button = "OK, LET ME FIX IT",
+  action = null
+} = {}) {
+  popupTitle.textContent = title;
+  popupText.textContent = text;
+  popupList.replaceChildren();
+
+  items.forEach(item => {
+    const li = document.createElement("li");
+    li.textContent = item;
+    popupList.appendChild(li);
+  });
+
+  popupList.style.display = items.length ? "block" : "none";
+
+  popupIcon.textContent = type === "success" ? "✓" : "!";
+  popupIcon.className =
+    "popup-icon" + (type === "success" ? " success" : "");
+
+  popupButton.textContent = button;
+  popupAction = action;
+
+  popupOverlay.classList.add("show");
+  popupButton.focus();
+
+  popupOverlay.dataset.focusTarget = focus ? focus.id : "";
+}
+
+function closePopup() {
+  popupOverlay.classList.remove("show");
+
+  const targetId = popupOverlay.dataset.focusTarget;
+  popupOverlay.dataset.focusTarget = "";
+
+  if (targetId) {
+    $(targetId)?.focus();
+  }
+}
+
+popupButton.addEventListener("click", () => {
+  const action = popupAction;
+  popupAction = null;
+
+  if (typeof action === "function") {
+    action();
+  } else {
+    closePopup();
+  }
+});
+
+popupOverlay.addEventListener("click", event => {
+  if (
+    event.target === popupOverlay &&
+    popupIcon.classList.contains("success") === false
+  ) {
+    closePopup();
+  }
+});
+
+document.addEventListener("keydown", event => {
+  if (
+    event.key === "Escape" &&
+    popupOverlay.classList.contains("show") &&
+    !popupIcon.classList.contains("success")
+  ) {
+    closePopup();
+  }
+});
+
+/* Validation helpers */
+
+function clearInvalid() {
+  document.querySelectorAll("#registerForm input.invalid")
+    .forEach(input => input.classList.remove("invalid"));
+}
+
+function markInvalid(input) {
+  input.classList.add("invalid");
 }
 
 function normalizePhone(value) {
@@ -256,8 +566,6 @@ function normalizePhone(value) {
   const code = countryCode.value;
   const codeDigits = code.slice(1);
 
-  // Accept either a national number or a number already
-  // entered with the selected international country code.
   if (digits.startsWith(codeDigits)) {
     digits = digits.slice(codeDigits.length);
   }
@@ -266,167 +574,383 @@ function normalizePhone(value) {
     digits = digits.slice(1);
   }
 
-  // Basic country-specific length checks.
   const lengths = {
-    "+256": [9],
-    "+250": [9],
-    "+211": [9],
-    "+265": [9],
-    "+260": [9],
-    "+254": [9],
-    "+255": [9],
-    "+257": [8],
-    "+243": [9]
+    "+256": 9,
+    "+250": 9,
+    "+211": 9,
+    "+265": 9,
+    "+260": 9,
+    "+254": 9,
+    "+255": 9,
+    "+257": 8,
+    "+243": 9
   };
 
-  if (!lengths[code]?.includes(digits.length)) {
-    throw new Error("Enter a valid phone number for the selected country.");
+  if (digits.length !== lengths[code]) {
+    throw new Error(
+      "Enter a valid phone number for the selected country."
+    );
   }
 
   return code + digits;
 }
 
-async function findAccountByPhone(phone) {
-  const usersQuery = query(
-    ref(db, "users"),
-    orderByChild("phone"),
-    equalTo(phone)
-  );
+function validateRegistration() {
+  clearInvalid();
 
-  const snapshot = await get(usersQuery);
+  const username = usernameInput.value.trim();
+  const phone = phoneInput.value.trim();
+  const email = emailInput.value.trim().toLowerCase();
+  const password = passwordInput.value;
+  const confirmPassword = confirmPasswordInput.value;
 
-  if (!snapshot.exists()) {
-    throw new Error("No account was found for this phone number.");
+  const fields = [
+    { input: usernameInput, label: "Username" },
+    { input: phoneInput, label: "Phone number" },
+    { input: emailInput, label: "Email address" },
+    { input: passwordInput, label: "Password" },
+    { input: confirmPasswordInput, label: "Confirm password" }
+  ];
+
+  const missing = fields.filter(field => !field.input.value.trim());
+
+  if (missing.length) {
+    missing.forEach(field => markInvalid(field.input));
+
+    showPopup({
+      title: "Missing information",
+      text: "Please complete all required fields.",
+      items: missing.map(field => field.label + " is required."),
+      focus: missing[0].input
+    });
+
+    return null;
   }
 
-  const matches = [];
+  if (!/^[a-zA-Z0-9_.]{3,24}$/.test(username)) {
+    markInvalid(usernameInput);
 
-  snapshot.forEach(child => {
-    const data = child.val();
-    if (data?.email) matches.push(data.email);
-  });
+    showPopup({
+      title: "Invalid username",
+      text: "Your username must meet these requirements:",
+      items: [
+        "At least 3 characters.",
+        "Maximum 24 characters.",
+        "Only letters, numbers, dots and underscores."
+      ],
+      focus: usernameInput
+    });
 
-  if (matches.length !== 1) {
-    throw new Error(
-      "This phone number is not uniquely linked to an account. Please contact support."
-    );
+    return null;
   }
 
-  return matches[0];
+  let normalizedPhone;
+
+  try {
+    normalizedPhone = normalizePhone(phone);
+  } catch (error) {
+    markInvalid(phoneInput);
+
+    showPopup({
+      title: "Invalid phone number",
+      text: error.message,
+      focus: phoneInput
+    });
+
+    return null;
+  }
+
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    markInvalid(emailInput);
+
+    showPopup({
+      title: "Invalid email address",
+      text: "Please enter a valid email address.",
+      focus: emailInput
+    });
+
+    return null;
+  }
+
+  if (password.length < 6) {
+    markInvalid(passwordInput);
+
+    showPopup({
+      title: "Password too short",
+      text: "Your password must contain at least 6 characters.",
+      focus: passwordInput
+    });
+
+    return null;
+  }
+
+  if (password !== confirmPassword) {
+    markInvalid(confirmPasswordInput);
+
+    showPopup({
+      title: "Passwords do not match",
+      text: "Both password fields must contain the same password.",
+      focus: confirmPasswordInput
+    });
+
+    return null;
+  }
+
+  return {
+    username,
+    phone: normalizedPhone,
+    email,
+    password
+  };
 }
 
-$("togglePassword").addEventListener("click", () => {
-  const isHidden = passwordInput.type === "password";
-  passwordInput.type = isHidden ? "text" : "password";
-  $("togglePassword").textContent = isHidden ? "HIDE" : "SHOW";
+/* Clear errors as the user edits */
+
+document.querySelectorAll("#registerForm input").forEach(input => {
+  input.addEventListener("input", () => {
+    input.classList.remove("invalid");
+  });
+});
+
+/* Password visibility buttons */
+
+document.querySelectorAll(".eye-btn").forEach(button => {
+  button.addEventListener("click", () => {
+    const input = $(button.dataset.target);
+    if (!input) return;
+
+    const showing = input.type === "password";
+    input.type = showing ? "text" : "password";
+
+    button.setAttribute("aria-pressed", String(showing));
+    button.setAttribute(
+      "aria-label",
+      showing ? "Hide password" : "Show password"
+    );
+
+    button.innerHTML = showing
+      ? `<svg viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="1.8">
+          <path d="m3 3 18 18"/>
+          <path d="M10.6 10.6a2 2 0 0 0 2.8 2.8"/>
+          <path d="M9.9 5.2A10.8 10.8 0 0 1 12 5c6.4 0 10 7 10 7a16 16 0 0 1-3.1 3.8"/>
+          <path d="M6.2 6.2C3.5 8.1 2 12 2 12s3.6 7 10 7a10.7 10.7 0 0 0 4.1-.8"/>
+        </svg>`
+      : `<svg viewBox="0 0 24 24" fill="none"
+          stroke="currentColor" stroke-width="1.8">
+          <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>`;
+  });
+});
+
+/* Country selection */
+
+countryCode.addEventListener("change", () => {
+  phoneInput.value = "";
+  phoneInput.classList.remove("invalid");
+  phoneInput.focus();
 });
 
 phoneInput.addEventListener("input", () => {
   phoneInput.value = phoneInput.value.replace(/[^\d\s+]/g, "");
 });
 
-countryCode.addEventListener("change", () => {
-  phoneInput.value = "";
-  phoneInput.placeholder = "Enter phone number";
-  phoneInput.focus();
-});
-
-form.addEventListener("submit", async event => {
-  event.preventDefault();
-
-  const password = passwordInput.value;
-
-  if (!password) {
-    showMessage("Please enter your password.");
-    return;
-  }
-
-  let phone;
-
-  try {
-    phone = normalizePhone(phoneInput.value);
-  } catch (error) {
-    showMessage(error.message);
-    return;
-  }
-
-  loginBtn.disabled = true;
-  loginBtn.textContent = "AUTHENTICATING...";
-  message.className = "message";
-
-  try {
-    const email = await findAccountByPhone(phone);
-
-    await setPersistence(
-      auth,
-      $("rememberMe").checked
-        ? browserLocalPersistence
-        : browserSessionPersistence
-    );
-
-    await signInWithEmailAndPassword(auth, email, password);
-
-    showMessage("Login successful. Opening your dashboard...", "success");
-    window.location.replace("dashboard.html");
-
-  } catch (error) {
-    console.error("Login error:", error);
-
-    let errorText = error.message || "Unable to log in.";
-
-    if (
-      error.code === "auth/invalid-credential" ||
-      error.code === "auth/wrong-password" ||
-      error.code === "auth/user-not-found"
-    ) {
-      errorText = "Incorrect phone number or password.";
-    } else if (error.code === "auth/too-many-requests") {
-      errorText = "Too many attempts. Please wait and try again.";
-    } else if (error.code === "auth/network-request-failed") {
-      errorText = "Network error. Check your internet connection.";
-    } else if (error.code === "PERMISSION_DENIED") {
-      errorText = "Unable to look up your phone number. Please contact support.";
-    }
-
-    showMessage(errorText);
-    loginBtn.disabled = false;
-    loginBtn.textContent = "LOG IN";
-  }
-});
+/* Forgot password */
 
 $("forgotPassword").addEventListener("click", async event => {
   event.preventDefault();
 
-  let phone;
+  const email = emailInput.value.trim().toLowerCase();
 
-  try {
-    phone = normalizePhone(phoneInput.value);
-  } catch (error) {
-    showMessage(error.message);
-    phoneInput.focus();
+  if (!email) {
+    showPopup({
+      title: "Email required",
+      text: "Enter the email address linked to your account first.",
+      focus: emailInput
+    });
     return;
   }
 
-  const resetLink = $("forgotPassword");
-  resetLink.style.pointerEvents = "none";
-  resetLink.style.opacity = ".5";
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    markInvalid(emailInput);
+
+    showPopup({
+      title: "Invalid email",
+      text: "Please enter a valid email address.",
+      focus: emailInput
+    });
+    return;
+  }
+
+  const link = $("forgotPassword");
+  link.style.pointerEvents = "none";
+  link.style.opacity = "0.5";
 
   try {
-    const email = await findAccountByPhone(phone);
-    await sendPasswordResetEmail(auth, email);
+    const firebase = await loadFirebase();
 
-    showMessage(
-      "Password reset instructions have been sent to the email registered with this account.",
-      "success"
+    await firebase.sendPasswordResetEmail(
+      firebase.auth,
+      email
     );
+
+    showPopup({
+      title: "Password reset email requested",
+      text: "If an account exists for this email, Firebase will send password reset instructions. Check your inbox and spam folder.",
+      type: "success",
+      button: "CONTINUE"
+    });
+
   } catch (error) {
     console.error("Password reset error:", error);
-    showMessage(error.message || "Unable to send password reset email.");
+
+    let message = error.message || "Unable to send the reset email.";
+
+    if (error.code === "auth/too-many-requests") {
+      message = "Too many attempts. Please wait and try again.";
+    } else if (error.code === "auth/network-request-failed") {
+      message = "Network error. Check your internet connection.";
+    }
+
+    showPopup({
+      title: "Password reset failed",
+      text: message,
+      button: "CLOSE"
+    });
+
   } finally {
-    resetLink.style.pointerEvents = "";
-    resetLink.style.opacity = "";
+    link.style.pointerEvents = "";
+    link.style.opacity = "";
   }
 });
+
+/* Registration */
+
+form.addEventListener("submit", async event => {
+  event.preventDefault();
+  event.stopPropagation();
+
+  if (registering) return;
+
+  const data = validateRegistration();
+  if (!data) return;
+
+  registering = true;
+  registerBtn.disabled = true;
+  registerText.textContent = "CONNECTING TO FIREBASE...";
+
+  let createdUser = null;
+
+  try {
+    const firebase = await loadFirebase();
+
+    registerText.textContent = "CREATING ACCOUNT...";
+
+    // 1. Create Firebase Authentication account.
+    const credential =
+      await firebase.createUserWithEmailAndPassword(
+        firebase.auth,
+        data.email,
+        data.password
+      );
+
+    createdUser = credential.user;
+
+    // 2. Update the Firebase Authentication display name.
+    await firebase.updateProfile(createdUser, {
+      displayName: data.username
+    });
+
+    // 3. Save the user profile in Realtime Database.
+    registerText.textContent = "SAVING PROFILE...";
+
+    const profile = {
+      uid: createdUser.uid,
+      username: data.username,
+      usernameLower: data.username.toLowerCase(),
+      fullName: data.username,
+      phone: data.phone,
+      email: data.email,
+      status: "active",
+      createdAt: firebase.serverTimestamp()
+    };
+
+    await firebase.set(
+      firebase.ref(firebase.db, "users/" + createdUser.uid),
+      profile
+    );
+
+    // 4. Redirect only after both Firebase operations succeed.
+    registering = false;
+    registerText.textContent = "ACCOUNT CREATED";
+
+    showPopup({
+      title: "Welcome to SenteBot AI!",
+      text: "Your account and registration profile have been successfully saved.",
+      type: "success",
+      button: "OPEN DASHBOARD",
+      action: () => {
+        window.location.replace("dashboard.html");
+      }
+    });
+
+  } catch (error) {
+    console.error("SenteBot registration error:", error);
+
+    let message =
+      error.message || "Registration failed. Please try again.";
+
+    if (createdUser) {
+      message =
+        "Your Firebase Authentication account was created, but the profile could not be saved to Realtime Database. Do not register again with another account. Check your database rules and complete the profile repair first.";
+    } else {
+      const errors = {
+        "auth/email-already-in-use":
+          "This email is already registered. Please log in instead.",
+
+        "auth/invalid-email":
+          "The email address is invalid.",
+
+        "auth/weak-password":
+          "Choose a stronger password.",
+
+        "auth/network-request-failed":
+          "Network error. Check your internet connection.",
+
+        "auth/too-many-requests":
+          "Too many attempts. Please wait before trying again.",
+
+        "auth/operation-not-allowed":
+          "Email and password registration is not enabled in Firebase Authentication."
+      };
+
+      message = errors[error.code] || message;
+    }
+
+    registering = false;
+    registerBtn.disabled = false;
+    registerText.textContent = "CREATE ACCOUNT";
+
+    showPopup({
+      title: "Registration unsuccessful",
+      text: message,
+      button: "CLOSE"
+    });
+
+  } finally {
+    if (registering) {
+      registering = false;
+      registerBtn.disabled = false;
+      registerText.textContent = "CREATE ACCOUNT";
+    }
+  }
+});
+
+/* Confirm the page's controls have been connected. */
+
+console.log("SenteBot AI registration page initialized.");
 </script>
+
 </body>
 </html>
