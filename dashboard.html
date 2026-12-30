@@ -1,1775 +1,785 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#0b1020">
+<meta name="theme-color" content="#08111f">
 <title>SenteBot AI | Dashboard</title>
-<link rel="stylesheet" href="css/style.css">
+
 <style>
 :root {
-  --bg:#090f1e;--surface:#111b30;--surface2:#17243c;--surface3:#1d2c48;
-  --text:#f4f7ff;--muted:#91a1bd;--border:rgba(151,174,215,.13);
-  --blue:#4385ff;--purple:#8964f5;--green:#29d6a0;--shadow:0 15px 40px rgba(0,0,0,.2);
+  --bg:#08111f;
+  --surface:#101c2e;
+  --surface2:#14243a;
+  --border:rgba(148,163,184,.14);
+  --text:#f4f8ff;
+  --muted:#91a3b9;
+  --green:#21d6a0;
+  --green-dark:#0da879;
+  --blue:#5c94ff;
+  --red:#fb7185;
+  --shadow:0 18px 50px rgba(0,0,0,.22);
 }
-body[data-theme="light"] {
-  --bg:#f3f6fc;--surface:#fff;--surface2:#edf2fa;--surface3:#e5ecf8;
-  --text:#17233c;--muted:#71809a;--border:rgba(33,56,95,.12);--shadow:0 12px 35px rgba(35,55,90,.08);
+*{box-sizing:border-box}
+body{
+  margin:0;
+  min-height:100vh;
+  padding-bottom:100px;
+  background:
+    radial-gradient(ellipse at 10% 0%,rgba(33,214,160,.08),transparent 35%),
+    var(--bg);
+  color:var(--text);
+  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
 }
-*{box-sizing:border-box}html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;transition:background .25s,color .25s;min-height:100vh}
-button,input,select{font:inherit}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
-.sb-header{height:72px;display:flex;align-items:center;justify-content:space-between;padding:0 5%;background:var(--bg);border-bottom:1px solid var(--border);position:sticky;top:0;z-index:30;backdrop-filter:blur(18px)}
-.sb-brand{display:flex;align-items:center;gap:10px;color:var(--text);text-decoration:none;font-size:21px;font-weight:850;letter-spacing:-.7px}
-.sb-logo{width:36px;height:36px;border-radius:12px;display:grid;place-items:center;color:white;background:linear-gradient(135deg,var(--blue),var(--purple));box-shadow:0 5px 18px #4385ff40;font-size:17px}
-.sb-brand span{color:#987dff}.sb-header-right{display:flex;align-items:center;gap:10px}
-.sb-icon-btn{width:40px;height:40px;display:grid;place-items:center;border:1px solid var(--border);background:var(--surface);color:var(--text);border-radius:13px;cursor:pointer;transition:.2s}
-.sb-icon-btn:hover{border-color:var(--blue);transform:translateY(-2px)}.sb-icon-btn svg{width:19px;height:19px}
-.sb-logout{width:auto;padding:0 14px;display:flex;gap:8px;font-size:12px;font-weight:700}
-.sb-container{max-width:1180px;margin:auto;padding:30px 22px 125px}
-.sb-page{display:none;animation:fadeIn .3s ease}.sb-page.active{display:block}
-@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
-.sb-welcome{display:flex;align-items:center;justify-content:space-between;gap:15px;margin:8px 0 26px;flex-wrap:wrap}
-.sb-welcome h1{font-size:27px;letter-spacing:-1px;margin:7px 0}.sb-welcome p{margin:0}
-.sb-eyebrow{color:var(--blue);font-size:10px;font-weight:800;letter-spacing:1.8px}.sb-muted{color:var(--muted)}
-.sb-account-tag{display:flex;align-items:center;gap:8px;border:1px solid var(--border);background:var(--surface);border-radius:30px;padding:9px 13px;font-size:11px;color:var(--muted)}
-.sb-online-dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
-.sb-wallet{position:relative;overflow:hidden;padding:27px;border-radius:24px;background:linear-gradient(120deg,#2457c5 0%,#4938ad 52%,#713fc4 100%);box-shadow:0 18px 45px rgba(55,75,190,.23);color:white;isolation:isolate}
-.sb-wallet:before,.sb-wallet:after{content:"";position:absolute;border-radius:50%;background:#ffffff0d;z-index:-1}
-.sb-wallet:before{width:260px;height:260px;right:-65px;top:-155px}.sb-wallet:after{width:190px;height:190px;right:80px;bottom:-145px}
-.sb-wallet-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.sb-wallet small{color:#dbe3ff;font-size:11px;letter-spacing:1.2px;font-weight:700}
-.sb-wallet-chip{border:1px solid #ffffff40;background:#ffffff16;padding:7px 11px;border-radius:30px;font-size:10px;color:white}
-.sb-balance{font-size:clamp(29px,5vw,39px);font-weight:850;letter-spacing:-1.5px;margin:14px 0 5px}
-.sb-wallet-bottom{display:flex;justify-content:space-between;align-items:end;gap:15px;margin-top:25px;flex-wrap:wrap}
-.sb-wallet-status{color:#e0e7ff;font-size:11px}.sb-wallet-actions{display:flex;gap:10px}
-.sb-action{border:0;border-radius:12px;padding:12px 18px;background:white;color:#243e87;font-weight:800;font-size:12px;cursor:pointer;transition:.2s}
-.sb-action:hover{transform:translateY(-2px)}.sb-action.secondary{background:#ffffff18;border:1px solid #ffffff65;color:white}
-.sb-section-heading{display:flex;justify-content:space-between;align-items:center;margin:30px 0 15px;gap:10px}
-.sb-section-heading h2{font-size:17px;margin:0;letter-spacing:-.3px}.sb-section-heading span{color:var(--muted);font-size:11px}
-.sb-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
-.sb-stat{position:relative;padding:17px;border:1px solid var(--border);border-radius:17px;background:var(--surface);min-width:0;transition:.2s}
-.sb-stat:hover{transform:translateY(-3px);border-color:#4385ff55}.sb-stat-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.sb-stat-icon{width:35px;height:35px;border-radius:11px;display:grid;place-items:center;background:#4385ff19;color:#6c9cff}
-.sb-stat-icon svg{width:18px;height:18px}.sb-stat:nth-child(2) .sb-stat-icon{background:#29d6a019;color:#29d6a0}
-.sb-stat:nth-child(3) .sb-stat-icon{background:#9874ff20;color:#a78bfa}.sb-stat:nth-child(4) .sb-stat-icon{background:#f4b64b1b;color:#f4b64b}
-.sb-stat small{display:block;color:var(--muted);font-size:11px;margin-top:14px}.sb-stat strong{display:block;font-size:19px;margin-top:7px;letter-spacing:-.5px}
-.sb-services{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.sb-service{min-width:0;min-height:108px;border:1px solid var(--border);background:var(--surface);border-radius:17px;padding:16px 8px;color:var(--text);cursor:pointer;text-align:center;transition:.2s}
-.sb-service:hover{transform:translateY(-4px);border-color:var(--blue);box-shadow:0 10px 25px rgba(40,100,230,.1)}
-.sb-service-icon{width:42px;height:42px;margin:0 auto 11px;border-radius:14px;display:grid;place-items:center;background:linear-gradient(135deg,#4385ff22,#8964f522);color:#82a9ff}
-.sb-service-icon svg{width:21px;height:21px}.sb-service strong{display:block;font-size:11px}
-.sb-card{background:var(--surface);border:1px solid var(--border);border-radius:19px;padding:20px;margin-bottom:15px;box-shadow:var(--shadow)}
-.sb-notice{background:#4385ff10;border:1px solid #4385ff35;color:var(--muted);padding:15px;border-radius:14px;font-size:12px;line-height:1.8}
-.sb-notice strong{color:var(--text)}.sb-plan{background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:20px;transition:.2s;min-width:0}
-.sb-plan:hover{border-color:#4385ff75}.sb-plan.selected{border:1px solid var(--blue);box-shadow:0 0 0 2px #4385ff22}
-.sb-plan h3{margin:0 0 9px;font-size:16px}.sb-plan p{color:var(--muted);font-size:12px;line-height:1.7;margin:8px 0}
-.sb-plan .amount{font-size:21px;font-weight:850;letter-spacing:-.6px;margin:12px 0}
-.sb-plan button,.sb-primary{width:100%;border:0;border-radius:12px;background:linear-gradient(110deg,var(--blue),var(--purple));color:white;padding:13px;font-size:12px;font-weight:800;margin-top:10px;cursor:pointer}
-.sb-plan button:disabled,.sb-primary:disabled{opacity:.55;cursor:not-allowed}
-.sb-plans{display:grid;grid-template-columns:1fr;gap:13px}
-.sb-field{display:grid;gap:8px;margin:15px 0}.sb-field label{font-size:12px;font-weight:750}
-.sb-field input,.sb-field select{width:100%;min-height:46px;border:1px solid var(--border);border-radius:12px;padding:11px 13px;background:var(--surface2);color:var(--text)}
-.sb-field input::placeholder{color:var(--muted)}
-.sb-summary{display:grid;gap:12px;background:var(--surface2);border:1px solid var(--border);border-radius:14px;padding:15px;margin-top:15px}
-.sb-summary-row{display:flex;justify-content:space-between;gap:12px;font-size:12px}.sb-summary-row span{color:var(--muted)}.sb-summary-row strong{text-align:right}
-.sb-profile-row{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:15px 0;border-bottom:1px solid var(--border)}
-.sb-profile-row:last-child{border:0}.sb-profile-row span{color:var(--muted);font-size:12px}
-.sb-profile-row strong{font-size:12px;text-align:right;overflow-wrap:anywhere}.sb-status{color:#e6b95e}
-.sb-page-heading{margin:5px 0 22px}.sb-page-heading h2{font-size:24px;margin:0 0 8px;letter-spacing:-.7px}
-.sb-page-heading p{font-size:12px;line-height:1.6;margin:0;color:var(--muted)}
-.sb-bottom-wrap{position:fixed;bottom:0;left:0;right:0;z-index:50;padding:12px 15px max(12px,env(safe-area-inset-bottom));display:flex;justify-content:center;pointer-events:none;background:linear-gradient(to top,var(--bg) 55%,transparent)}
-.sb-bottom{pointer-events:auto;width:min(520px,100%);display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:8px;border:1px solid var(--border);border-radius:22px;background:var(--surface);box-shadow:0 12px 40px rgba(0,0,0,.3);backdrop-filter:blur(20px)}
-.sb-nav-btn{position:relative;border:0;background:transparent;color:var(--muted);min-width:0;min-height:59px;border-radius:16px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;transition:all .22s ease}
-.sb-nav-btn svg{width:21px;height:21px;stroke-width:1.9;transition:.2s}.sb-nav-btn span{font-size:10px;font-weight:700;letter-spacing:.1px}
-.sb-nav-btn.active{color:white;background:linear-gradient(135deg,#397cff,#7755e9);box-shadow:0 5px 18px #4385ff40}
-.sb-nav-btn.active svg{transform:translateY(-1px)}.sb-nav-btn:not(.active):hover{color:var(--text);background:var(--surface2)}
-@media(min-width:700px){.sb-container{padding-top:38px}.sb-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.sb-services{grid-template-columns:repeat(5,minmax(0,1fr))}.sb-plans{grid-template-columns:repeat(3,minmax(0,1fr))}.sb-wallet{padding:32px}}
-@media(max-width:420px){.sb-container{padding-left:15px;padding-right:15px}.sb-header{padding:0 15px}.sb-brand{font-size:19px}.sb-welcome h1{font-size:23px}.sb-wallet{padding:21px}.sb-balance{font-size:29px}.sb-action{padding:11px 14px}.sb-stat{padding:14px}.sb-stat strong{font-size:17px}.sb-bottom-wrap{padding-left:10px;padding-right:10px}}
-@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}}
-</style>
-
-<style>
-
-#plansPage {
-  --bg:#080e1d;
-  --surface:#111a2e;
-  --surface2:#192641;
-  --border:rgba(255,255,255,.09);
-  --text:#f4f7ff;
-  --muted:#94a3bd;
-  --blue:#4385ff;
-  --purple:#925bff;
-  --green:#21d49a;
-  --gold:#ffc857;
-  --red:#ff7373;
-}
-
-#plansPage, #plansPage * {box-sizing:border-box;margin:0;padding:0}
-
-
-
-.ic-container {
-  width:min(100%,850px);
-  margin:auto;
-  padding:20px 16px 45px;
-}
-
-#plansPage header {
+button{font:inherit;cursor:pointer}
+button:disabled{opacity:.5;cursor:not-allowed}
+.app{max-width:1100px;margin:auto;padding:0 18px}
+header{
+  height:76px;
   display:flex;
   align-items:center;
   justify-content:space-between;
-  margin-bottom:25px;
+  border-bottom:1px solid var(--border);
 }
-
-.ic-brand {
-  display:flex;
-  align-items:center;
-  gap:10px;
+.brand{display:flex;align-items:center;gap:11px;font-weight:900;font-size:18px}
+.logo{
+  width:40px;height:40px;border-radius:13px;
+  display:grid;place-items:center;
+  background:linear-gradient(135deg,#38edb5,#0ba878);
+  color:#05251c;font-size:22px;font-weight:1000;
+  box-shadow:0 7px 22px rgba(33,214,160,.2);
 }
-
-.ic-logo {
-  width:43px;
-  height:43px;
-  border-radius:13px;
-  display:grid;
-  place-items:center;
-  background:linear-gradient(135deg,var(--blue),var(--purple));
-  font-size:20px;
-  font-weight:bold;
+.logout{
+  border:1px solid var(--border);background:var(--surface);
+  color:#dbe6f5;border-radius:10px;padding:10px 15px;
+  font-size:12px;font-weight:800;
 }
-
-.ic-brand h2{font-size:17px}
-.ic-brand p{color:var(--muted);font-size:11px;margin-top:4px}
-
-.ic-back {
-  color:white;
-  text-decoration:none;
-  background:var(--surface2);
-  border:1px solid var(--border);
-  padding:10px 14px;
-  border-radius:10px;
-  font-size:13px;
+main{padding-top:26px}
+.welcome{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:22px}
+.welcome h1{font-size:25px;letter-spacing:-.8px;margin:0 0 6px}
+.welcome p{font-size:12px;color:var(--muted);margin:0}
+.live{
+  display:flex;align-items:center;gap:7px;color:var(--green);
+  font-size:10px;font-weight:800;white-space:nowrap;
 }
-
-.ic-heading{margin:25px 0 18px}
-.ic-heading h1{font-size:27px;margin-bottom:8px}
-.ic-heading p{color:var(--muted);line-height:1.5;font-size:13px}
-
-.ic-banner {
-  padding:17px;
-  border:1px solid rgba(67,133,255,.3);
-  border-radius:16px;
-  background:linear-gradient(120deg,rgba(67,133,255,.15),rgba(146,91,255,.12));
-  margin-bottom:20px;
+.live:before{
+  content:"";width:7px;height:7px;border-radius:50%;
+  background:var(--green);box-shadow:0 0 10px var(--green);
 }
-
-.ic-banner strong{display:block;margin-bottom:6px;font-size:14px}
-.ic-banner p{color:#c0cce2;font-size:12px;line-height:1.6}
-
-.ic-panel {
-  background:rgba(17,26,46,.95);
-  border:1px solid var(--border);
-  border-radius:18px;
-  padding:19px;
-  margin-bottom:18px;
+.wallet{
+  position:relative;overflow:hidden;
+  padding:25px;border-radius:22px;
+  background:linear-gradient(120deg,#087d63,#0ca77c 55%,#126d75);
+  box-shadow:0 18px 40px rgba(5,160,117,.16);
+  margin-bottom:17px;
 }
-
-.ic-panel h3{font-size:16px;margin-bottom:16px}
-
-.ic-label {
-  display:block;
-  font-size:12px;
-  color:var(--muted);
-  margin-bottom:9px;
+.wallet:after{
+  content:"";position:absolute;width:230px;height:230px;
+  border:1px solid rgba(255,255,255,.12);border-radius:50%;
+  right:-70px;top:-115px;box-shadow:0 0 0 25px rgba(255,255,255,.035),0 0 0 55px rgba(255,255,255,.025);
 }
-
-.ic-amount-wrap {
-  display:flex;
-  align-items:center;
-  background:#0a1325;
-  border:1px solid #344663;
-  border-radius:12px;
-  padding:0 13px;
+.wallet-label{font-size:12px;color:#d1fae9;font-weight:700}
+.wallet-balance{font-size:clamp(29px,7vw,40px);font-weight:900;letter-spacing:-1px;margin:12px 0 5px}
+.wallet-sub{font-size:11px;color:#d1fae9}
+.wallet-bottom{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:24px;position:relative;z-index:1}
+.wallet-chip{
+  border:1px solid rgba(255,255,255,.28);
+  border-radius:9px;padding:8px 11px;
+  color:white;background:rgba(255,255,255,.1);
+  font-size:11px;font-weight:800;
 }
-
-.ic-currency{color:var(--green);font-weight:bold;font-size:13px}
-
-#plansPage input[type="number"] {
-  width:100%;
-  background:transparent;
-  border:0;
-  outline:none;
-  color:white;
-  font-size:20px;
-  padding:15px 10px;
+.quick-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:22px}
+.action{
+  border:1px solid var(--border);border-radius:15px;
+  min-height:65px;background:var(--surface);
+  color:var(--text);display:flex;align-items:center;
+  justify-content:center;gap:10px;font-weight:800;font-size:13px;
 }
-
-#plansPage input::placeholder{color:#64748b}
-
-.ic-hint {
-  font-size:11px;
-  color:var(--muted);
-  margin-top:8px;
-  line-height:1.6;
+.action.deposit{border-color:rgba(33,214,160,.25);color:var(--green)}
+.action.withdraw{color:#b6ccff}
+.action-icon{font-size:19px}
+.section-title{display:flex;justify-content:space-between;align-items:center;margin:25px 0 13px}
+.section-title h2{font-size:15px;margin:0;font-weight:900}
+.section-title span{font-size:10px;color:var(--muted)}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat{
+  border:1px solid var(--border);border-radius:16px;
+  padding:17px;background:linear-gradient(145deg,var(--surface),#0d1929);
 }
-
-.ic-quick-amounts {
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:9px;
-  margin-top:14px;
+.stat-label{color:var(--muted);font-size:11px}
+.stat-value{font-size:20px;font-weight:900;margin-top:10px;overflow-wrap:anywhere}
+.stat-icon{float:right;font-size:18px}
+.stat small{display:block;color:var(--muted);font-size:10px;margin-top:7px}
+.services{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.service{
+  min-height:94px;text-align:left;
+  padding:16px;border:1px solid var(--border);
+  border-radius:15px;background:var(--surface);color:var(--text);
 }
-
-.ic-quick-amounts button {
-  background:#1b2942;
-  color:#dce7ff;
-  border:1px solid var(--border);
-  border-radius:9px;
-  padding:12px 5px;
-  font-size:11px;
-  cursor:pointer;
+.service-icon{font-size:21px;display:block;margin-bottom:10px}
+.service strong{display:block;font-size:12px}
+.service small{display:block;color:var(--muted);font-size:10px;margin-top:5px}
+.service.jackpot{border-color:rgba(245,190,80,.25)}
+.service.bonus{
+  grid-column:1/-1;
+  display:flex;align-items:center;justify-content:space-between;gap:15px;
+  background:linear-gradient(110deg,rgba(33,214,160,.13),rgba(20,36,58,.95));
+  border-color:rgba(33,214,160,.28);
 }
-
-.ic-quick-amounts button.ic-active {
-  border-color:var(--blue);
-  background:#203967;
+.bonus-copy{display:flex;align-items:center;gap:12px}
+.bonus-copy .service-icon{margin:0;font-size:27px}
+.bonus-copy small{line-height:1.5}
+.claim{
+  border:0;border-radius:10px;padding:11px 13px;
+  background:var(--green);color:#04251b;
+  font-size:11px;font-weight:900;white-space:nowrap;
 }
-
-.ic-duration-grid {
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:10px;
+.activity{
+  border:1px solid var(--border);border-radius:16px;
+  background:var(--surface);overflow:hidden;
 }
-
-.ic-duration {
-  background:#0c1528;
-  border:1px solid var(--border);
-  color:white;
-  padding:15px 8px;
-  border-radius:13px;
-  cursor:pointer;
-  text-align:center;
+.activity-row{
+  padding:14px;display:flex;justify-content:space-between;gap:12px;
+  border-bottom:1px solid var(--border);font-size:11px;
 }
-
-.ic-duration.ic-active {
-  border-color:var(--blue);
-  background:linear-gradient(145deg,rgba(67,133,255,.22),rgba(146,91,255,.17));
+.activity-row:last-child{border-bottom:0}
+.activity-name{font-weight:800}
+.activity-meta{color:var(--muted);font-size:10px;margin-top:5px}
+.status{font-size:10px;font-weight:900;color:#fbbf24}
+.empty{padding:24px;text-align:center;color:var(--muted);font-size:12px}
+.page{display:none}
+.page.active{display:block}
+.profile-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:16px;padding:18px;
 }
-
-.ic-duration strong{display:block;font-size:15px;margin-bottom:6px}
-.ic-duration span{color:var(--muted);font-size:11px}
-
-.ic-rate {
-  display:inline-block;
-  margin-top:9px;
-  color:var(--green);
-  font-weight:bold;
-  font-size:13px;
+.profile-row{padding:13px 0;border-bottom:1px solid var(--border)}
+.profile-row:last-child{border:0}
+.profile-row span{display:block;color:var(--muted);font-size:10px;margin-bottom:6px}
+.profile-row strong{font-size:13px;overflow-wrap:anywhere}
+.bottom-nav{
+  position:fixed;z-index:50;bottom:0;left:0;right:0;
+  display:grid;grid-template-columns:repeat(4,1fr);
+  padding:10px max(12px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom));
+  background:rgba(9,19,33,.96);
+  border-top:1px solid var(--border);
+  backdrop-filter:blur(18px);
 }
-
-.ic-summary{background:linear-gradient(145deg,#17284b,#211c43)}
-
-.ic-summary-row {
-  display:flex;
-  justify-content:space-between;
-  gap:12px;
-  margin:15px 0;
-  font-size:13px;
+.nav-btn{
+  border:0;background:transparent;color:#8495aa;
+  display:flex;flex-direction:column;align-items:center;gap:5px;
+  font-size:10px;font-weight:800;padding:5px;
 }
-
-.ic-summary-row span:first-child{color:#b5c2da}
-.ic-summary-row strong{text-align:right}
-
-.ic-total {
-  border-top:1px solid rgba(255,255,255,.15);
-  padding-top:17px;
-  margin-top:18px;
+.nav-btn .nav-icon{font-size:19px}
+.nav-btn.active{color:var(--green)}
+.notice{
+  margin-top:15px;padding:13px;border-radius:12px;
+  border:1px solid var(--border);background:var(--surface);
+  color:var(--muted);font-size:11px;line-height:1.6;
 }
-
-.ic-total strong{color:var(--green);font-size:22px}
-.ic-profit{color:var(--green)}
-
-.ic-notice {
-  background:rgba(255,200,87,.08);
-  border:1px solid rgba(255,200,87,.25);
-  color:#ffda8a;
-  padding:13px;
-  border-radius:11px;
-  font-size:11px;
-  line-height:1.6;
-  margin-top:15px;
+.toast{
+  position:fixed;z-index:100;left:50%;bottom:90px;
+  transform:translateX(-50%);width:min(90%,430px);
+  padding:13px 15px;border-radius:12px;
+  background:#182b40;border:1px solid var(--border);
+  color:var(--text);font-size:12px;display:none;
+  box-shadow:var(--shadow);
 }
-
-.ic-primary {
-  width:100%;
-  border:0;
-  border-radius:12px;
-  padding:16px;
-  margin-top:17px;
-  color:white;
-  font-size:14px;
-  font-weight:bold;
-  cursor:pointer;
-  background:linear-gradient(100deg,var(--blue),var(--purple));
+.toast.show{display:block}
+@media(min-width:700px){
+  .stats{grid-template-columns:repeat(4,1fr)}
+  .services{grid-template-columns:repeat(3,1fr)}
+  .service.bonus{grid-column:span 2}
+  .quick-actions{max-width:460px}
 }
-
-.ic-primary:disabled{opacity:.45;cursor:not-allowed}
-
-.ic-secondary {
-  width:100%;
-  border:1px solid var(--border);
-  border-radius:12px;
-  padding:14px;
-  margin-top:10px;
-  color:white;
-  background:#1b2942;
-  cursor:pointer;
-}
-
-.ic-message {
-  display:none;
-  margin-top:12px;
-  padding:12px;
-  border-radius:10px;
-  font-size:12px;
-  line-height:1.6;
-  background:rgba(255,200,87,.1);
-  color:#ffda8a;
-  overflow-wrap:anywhere;
-}
-
-.ic-message.ic-success {
-  background:rgba(33,212,154,.1);
-  color:#7cf0c2;
-}
-
-.ic-message.ic-error {
-  background:rgba(255,115,115,.1);
-  color:#ffaaaa;
-}
-
-#plansPage #confirmation{display:none}
-
-.ic-footer {
-  text-align:center;
-  color:#64748b;
-  font-size:11px;
-  line-height:1.7;
-  padding:15px 5px;
-}
-
-.ic-terms {
-  display:flex;
-  gap:10px;
-  align-items:flex-start;
-  color:#c5d0e3;
-  font-size:12px;
-  line-height:1.6;
-  margin-top:17px;
-}
-
-.ic-terms input {
-  width:17px;
-  height:17px;
-  flex-shrink:0;
-  margin-top:2px;
-}
-
-@media(max-width:430px) {
-  .ic-duration-grid{grid-template-columns:repeat(2,1fr)}
-  .ic-quick-amounts{grid-template-columns:repeat(2,1fr)}
-  .ic-heading h1{font-size:24px}
-}
-
 </style>
 </head>
+
 <body>
-<header class="sb-header">
-  <a href="dashboard.html" class="sb-brand"><span class="sb-logo">S</span>SenteBot <span>AI</span></a>
-  <div class="sb-header-right">
-    <button class="sb-icon-btn" id="themeButton" aria-label="Toggle theme">
-      <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/></svg>
-    </button>
-    <button class="sb-icon-btn sb-logout" id="logoutButton">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="17" height="17"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg>Logout
-    </button>
-  </div>
-</header>
-
-<main class="sb-container">
-<section class="sb-page active" id="homePage">
-  <div class="sb-welcome">
-    <div><p class="sb-eyebrow">YOUR FINANCIAL DASHBOARD</p><h1>Welcome back, <span id="welcomeName">User</span></h1><p class="sb-muted" id="welcomeEmail">Loading account...</p></div>
-    <div class="sb-account-tag"><span class="sb-online-dot"></span>Account connected</div>
-  </div>
-  <div class="sb-wallet">
-    <div class="sb-wallet-top"><small>AVAILABLE WALLET BALANCE</small><span class="sb-wallet-chip">UGX WALLET</span></div>
-    <div class="sb-balance">UGX —</div>
-    <div class="sb-wallet-bottom"><span class="sb-wallet-status">Wallet connection pending</span><div class="sb-wallet-actions">
-      <button class="sb-action" onclick="showPage('depositPage')">Deposit +</button><button class="sb-action secondary" onclick="showPage('withdrawPage')">Withdraw</button>
-    </div></div>
-  </div>
-  <div class="sb-section-heading"><h2>Account overview</h2><span>Financial summary</span></div>
-  <div class="sb-grid">
-    <div class="sb-stat"><div class="sb-stat-top"><small>Total invested</small><span class="sb-stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 17l6-6 4 4 8-9"/><path d="M15 6h6v6"/></svg></span></div><strong>UGX —</strong></div>
-    <div class="sb-stat"><div class="sb-stat-top"><small>Total earnings</small><span class="sb-stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 2v20m5-15H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span></div><strong>UGX —</strong></div>
-    <div class="sb-stat"><div class="sb-stat-top"><small>Active investments</small><span class="sb-stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="16" rx="3"/><path d="M7 9h10M7 13h6"/></svg></span></div><strong>—</strong></div>
-    <div class="sb-stat"><div class="sb-stat-top"><small>Pending requests</small><span class="sb-stat-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span></div><strong>—</strong></div>
-  </div>
-  <div class="sb-section-heading"><h2>Explore services</h2><span>Quick access</span></div>
-  <div class="sb-services">
-    <button class="sb-service" onclick="showPage('plansPage',this)"><span class="sb-service-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 17l6-6 4 4 8-9"/><path d="M15 6h6v6"/></svg></span><strong>Investments</strong></button>
-    <button class="sb-service" onclick="showPage('depositPage')"><span class="sb-service-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="5" width="20" height="15" rx="3"/><path d="M2 10h20m-6 5h2"/></svg></span><strong>Deposits</strong></button>
-    <button class="sb-service" onclick="showPage('withdrawPage')"><span class="sb-service-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v13m-5-5 5 5 5-5"/><path d="M4 19h16"/></svg></span><strong>Withdrawals</strong></button>
-    <button class="sb-service" onclick="showPage('historyPage')"><span class="sb-service-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg></span><strong>Transactions</strong></button>
-    <button class="sb-service" onclick="showPage('referralPage')"><span class="sb-service-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2"/><path d="M3 20a6 6 0 0 1 12 0m1-5a5 5 0 0 1 5 5"/></svg></span><strong>Referrals</strong></button>
-  </div>
-  <div class="sb-section-heading"><h2>Platform information</h2></div>
-  <div class="sb-notice">Your wallet and financial records are being prepared. No investment, deposit or withdrawal has been processed yet. Financial operations will become available after secure backend verification is implemented.</div>
-</section>
-
-<section class="sb-page" id="plansPage">
-<div class="ic-container">
-
+<div class="app">
 <header>
-  <div class="ic-brand">
-    <div class="ic-logo">S</div>
-    <div>
-      <h2>SenteBot AI</h2>
-      <p>Investment Centre</p>
-    </div>
+  <div class="brand">
+    <div class="logo">S</div>
+    <span>SenteBot AI</span>
   </div>
-  <button class="ic-back" type="button" onclick="showPage('homePage')">← Dashboard</button>
+  <button class="logout" id="logoutButton" type="button">LOG OUT ↗</button>
 </header>
 
-<section class="ic-heading">
-  <h1>Investment Centre</h1>
-  <p>Select an amount and duration to review the proposed investment terms.</p>
-</section>
-
-<div class="ic-banner">
-  <strong>Choose your investment</strong>
-  <p>Choose one of the available amounts or enter a custom amount of UGX 91,000 or more. UGX 10,000, UGX 20,000 and UGX 100,000 are limited to one successful investment per user.</p>
-</div>
-
-<section class="ic-panel">
-  <h3>01. Select investment amount</h3>
-
-  <label class="ic-label" for="amount">Investment amount</label>
-
-  <div class="ic-amount-wrap">
-    <span class="ic-currency">UGX</span>
-    <input id="amount" type="number"
-      inputmode="numeric"
-      placeholder="Enter amount"
-      autocomplete="off">
-  </div>
-
-  <p class="ic-hint">
-    UGX 10,000 and UGX 20,000 are preset-only options.
-    Manual entry starts at UGX 91,000.
-    Amounts from UGX 21,000 to UGX 90,000 are not accepted.
-    UGX 10,000, UGX 20,000 and UGX 100,000 may each be invested only once per user.
-  </p>
-
-  <div class="ic-quick-amounts">
-    <button type="button" data-amount="10000">UGX 10,000</button>
-    <button type="button" data-amount="20000">UGX 20,000</button>
-    <button type="button" data-amount="100000">UGX 100,000</button>
-    <button type="button" data-amount="250000">UGX 250,000</button>
-    <button type="button" data-amount="500000">UGX 500,000</button>
-    <button type="button" data-amount="750000">UGX 750,000</button>
-    <button type="button" data-amount="1000000">UGX 1,000,000</button>
-    <button type="button" data-amount="1500000">UGX 1,500,000</button>
-    <button type="button" data-amount="2000000">UGX 2,000,000</button>
-    <button type="button" data-amount="3000000">UGX 3,000,000</button>
-    <button type="button" data-amount="4000000">UGX 4,000,000</button>
-  </div>
-
-  <div class="ic-message" id="amountMessage"></div>
-</section>
-
-<section class="ic-panel">
-  <h3>02. Choose investment duration</h3>
-
-  <div class="ic-duration-grid">
-    <button class="ic-duration ic-active" type="button" data-duration="4h">
-      <strong>4 Hours</strong>
-      <span>Short duration</span>
-      <b class="ic-rate" id="rate-4h">30%</b>
-    </button>
-
-    <button class="ic-duration" type="button" data-duration="1d">
-      <strong>1 Day</strong>
-      <span>Daily duration</span>
-      <b class="ic-rate" id="rate-1d">53%</b>
-    </button>
-
-    <button class="ic-duration" type="button" data-duration="7d">
-      <strong>7 Days</strong>
-      <span>Weekly duration</span>
-      <b class="ic-rate" id="rate-7d">53%</b>
-    </button>
-
-    <button class="ic-duration" type="button" data-duration="14d">
-      <strong>14 Days</strong>
-      <span>Two weeks</span>
-      <b class="ic-rate" id="rate-14d">53%</b>
-    </button>
-
-    <button class="ic-duration" type="button" data-duration="30d">
-      <strong>30 Days</strong>
-      <span>Monthly duration</span>
-      <b class="ic-rate" id="rate-30d">53%</b>
-    </button>
-
-    <button class="ic-duration" type="button" data-duration="60d">
-      <strong>60 Days</strong>
-      <span>Extended duration</span>
-      <b class="ic-rate" id="rate-60d">53%</b>
-    </button>
-  </div>
-</section>
-
-<section class="ic-panel ic-summary">
-  <h3>03. Investment projection</h3>
-
-  <div class="ic-summary-row">
-    <span>Investment amount</span>
-    <strong id="displayAmount">—</strong>
-  </div>
-
-  <div class="ic-summary-row">
-    <span>Duration</span>
-    <strong id="displayDuration">4 Hours</strong>
-  </div>
-
-  <div class="ic-summary-row">
-    <span>Proposed percentage</span>
-    <strong id="displayRate">—</strong>
-  </div>
-
-  <div class="ic-summary-row">
-    <span>Projected profit</span>
-    <strong class="ic-profit" id="displayProfit">—</strong>
-  </div>
-
-  <div class="ic-summary-row ic-total">
-    <span>Projected total payout</span>
-    <strong id="displayTotal">—</strong>
-  </div>
-
-  <div class="ic-notice">
-    These are proposed projections, not guaranteed returns. Actual investment
-    performance may differ and you may lose some or all of your investment.
-    No balance is deducted by this calculator.
-  </div>
-
-  <button class="ic-primary" id="reviewButton" type="button">
-    REVIEW INVESTMENT
-  </button>
-
-  <div class="ic-message" id="mainMessage"></div>
-</section>
-
-<section class="ic-panel" id="confirmation">
-  <h3>04. Confirm investment request</h3>
-
-  <p class="ic-hint">Review the details before submitting your request.</p>
-
-  <div class="ic-summary-row">
-    <span>Investment amount</span>
-    <strong id="confirmAmount"></strong>
-  </div>
-
-  <div class="ic-summary-row">
-    <span>Duration</span>
-    <strong id="confirmDuration"></strong>
-  </div>
-
-  <div class="ic-summary-row">
-    <span>Proposed percentage</span>
-    <strong id="confirmRate"></strong>
-  </div>
-
-  <div class="ic-summary-row">
-    <span>Projected profit</span>
-    <strong id="confirmProfit"></strong>
-  </div>
-
-  <div class="ic-summary-row ic-total">
-    <span>Projected total payout</span>
-    <strong id="confirmTotal"></strong>
-  </div>
-
-  <label class="ic-terms">
-    <input id="acceptTerms" type="checkbox">
-    <span>I have reviewed the proposed terms and understand that projected returns are not guaranteed.</span>
-  </label>
-
-  <button class="ic-primary" id="submitButton" type="button">
-    SUBMIT NOW
-  </button>
-
-  <button class="ic-secondary" id="cancelButton" type="button">
-    GO BACK AND EDIT
-  </button>
-
-  <div class="ic-message" id="submitMessage"></div>
-</section>
-
-<div class="ic-footer">
-  SenteBot AI · Investment Centre<br>
-  Submitted requests remain pending until reviewed by an authorized administrator.
-</div>
-
-</div>
-</section>
-
-
-
-<section class="sb-page" id="depositPage">
-  <style>
-    #depositPage .momo-shell{max-width:650px;margin:0 auto}
-    #depositPage .momo-hero{
-      position:relative;overflow:hidden;padding:23px;border-radius:23px;
-      background:linear-gradient(135deg,#071c46,#123e82 65%,#1764a9);
-      color:#fff;box-shadow:0 15px 38px #061a4028
-    }
-    #depositPage .momo-hero:after{
-      content:"";position:absolute;width:190px;height:190px;
-      border:35px solid #ffffff12;border-radius:50%;
-      right:-75px;top:-85px
-    }
-    #depositPage .momo-brand{
-      display:flex;align-items:center;justify-content:space-between;
-      gap:12px;position:relative;z-index:1
-    }
-    #depositPage .momo-brand img{
-      width:125px;height:58px;object-fit:contain;
-      background:#fff;border-radius:10px;padding:7px
-    }
-    #depositPage .momo-hero h2{font-size:23px;margin:22px 0 7px;color:#fff}
-    #depositPage .momo-hero p{color:#dbe9ff;font-size:13px;margin:0}
-    #depositPage .momo-minimum{
-      display:flex;justify-content:space-between;align-items:center;
-      margin-top:22px;padding:14px;border-radius:15px;
-      background:#ffffff13;border:1px solid #ffffff25
-    }
-    #depositPage .momo-minimum strong{font-size:19px;color:#ffdc48}
-    #depositPage .momo-steps{
-      display:flex;align-items:center;gap:8px;margin:19px 0
-    }
-    #depositPage .momo-step{
-      flex:1;height:5px;border-radius:10px;background:var(--surface3)
-    }
-    #depositPage .momo-step.active{background:#ffcc00}
-    #depositPage .momo-card{
-      background:var(--surface);border:1px solid var(--border);
-      border-radius:21px;padding:20px;margin-bottom:15px;
-      box-shadow:var(--shadow)
-    }
-    #depositPage .momo-label{
-      color:var(--muted);font-size:11px;font-weight:800;
-      letter-spacing:1px;text-transform:uppercase
-    }
-    #depositPage .momo-agent{
-      display:flex;align-items:center;justify-content:space-between;
-      gap:12px;padding:16px;margin-top:10px;
-      background:var(--surface2);border:1px solid var(--border);
-      border-radius:15px
-    }
-    #depositPage .momo-number{
-      font-size:23px;font-weight:850;letter-spacing:.5px;
-      color:var(--text);display:block;margin-top:5px
-    }
-    #depositPage .momo-copy{
-      border:0;border-radius:12px;padding:12px 14px;
-      background:#ffcc00;color:#17233c;font-weight:850;
-      cursor:pointer;white-space:nowrap
-    }
-    #depositPage .momo-primary{
-      width:100%;border:0;border-radius:14px;padding:16px;
-      background:#ffcc00;color:#17233c;font-weight:850;
-      font-size:15px;cursor:pointer;margin-top:17px;
-      box-shadow:0 7px 18px #ffcc0030
-    }
-    #depositPage .momo-primary:disabled{opacity:.55;cursor:not-allowed}
-    #depositPage .momo-field{
-      display:block;width:100%;padding:15px;margin-top:8px;
-      border:1px solid var(--border);border-radius:13px;
-      background:var(--surface2);color:var(--text);
-      font-size:15px;outline:none
-    }
-    #depositPage .momo-field:focus{border-color:#2876d5}
-    #depositPage .momo-info{
-      padding:14px;border-radius:13px;background:#ffcc0012;
-      border:1px solid #ffcc0040;color:var(--text);
-      font-size:12px;line-height:1.6;margin-top:15px
-    }
-    #depositPage .momo-back{
-      background:transparent;border:0;color:var(--muted);
-      font-weight:700;padding:5px 0 15px;cursor:pointer
-    }
-    #depositPage .momo-security{
-      display:flex;gap:9px;align-items:flex-start;
-      color:var(--muted);font-size:11px;line-height:1.6;margin-top:15px
-    }
-    #depositPage [hidden]{display:none!important}
-  </style>
-
-  <div class="momo-shell">
-    <div class="sb-page-heading">
-      <h2>Deposit funds</h2>
-      <p>Securely submit your wallet deposit request.</p>
+<main>
+  <!-- HOME -->
+  <section class="page active" id="homePage">
+    <div class="welcome">
+      <div>
+        <h1 id="welcomeTitle">Welcome back</h1>
+        <p>Your financial overview at a glance.</p>
+      </div>
+      <div class="live">LIVE ACCOUNT</div>
     </div>
 
-    <!-- PAYMENT SCREEN -->
-    <div id="depositPaymentStep">
-      <div class="momo-hero">
-        <div class="momo-brand">
+    <div class="wallet">
+      <div class="wallet-label">AVAILABLE WALLET BALANCE</div>
+      <div class="wallet-balance" id="balance">UGX —</div>
+      <div class="wallet-sub">Reserved: <span id="reservedBalance">UGX —</span></div>
+      <div class="wallet-bottom">
+        <span class="wallet-chip">UGX WALLET</span>
+        <span class="wallet-chip">● Connected</span>
+      </div>
+    </div>
+
+    <div class="quick-actions">
+      <button class="action deposit" id="depositButton" type="button">
+        <span class="action-icon">＋</span> Deposit
+      </button>
+      <button class="action withdraw" id="withdrawButton" type="button">
+        <span class="action-icon">↗</span> Withdraw
+      </button>
+    </div>
+
+    <div class="section-title">
+      <h2>Financial overview</h2>
+      <span>Account summary</span>
+    </div>
+
+    <div class="stats">
+      <div class="stat">
+        <span class="stat-icon">📈</span>
+        <div class="stat-label">Total invested</div>
+        <div class="stat-value" id="totalInvested">UGX —</div>
+        <small>Approved investments</small>
+      </div>
+      <div class="stat">
+        <span class="stat-icon">💹</span>
+        <div class="stat-label">Total earnings</div>
+        <div class="stat-value" id="totalEarnings">UGX —</div>
+        <small>Recorded earnings</small>
+      </div>
+      <div class="stat">
+        <span class="stat-icon">💼</span>
+        <div class="stat-label">Investments</div>
+        <div class="stat-value" id="investmentCount">—</div>
+        <small>Approved requests</small>
+      </div>
+      <div class="stat">
+        <span class="stat-icon">👥</span>
+        <div class="stat-label">Referrals</div>
+        <div class="stat-value" id="referralCount">—</div>
+        <small>Referral records</small>
+      </div>
+    </div>
+
+    <div class="section-title">
+      <h2>Explore services</h2>
+      <span>SenteBot AI</span>
+    </div>
+
+    <div class="services">
+      <button class="service" id="investService" type="button">
+        <span class="service-icon">📊</span>
+        <strong>Investments</strong>
+        <small>Explore investment plans</small>
+      </button>
+
+      <button class="service" id="referralService" type="button">
+        <span class="service-icon">🤝</span>
+        <strong>Referrals</strong>
+        <small>View your referral activity</small>
+      </button>
+
+      <button class="service jackpot" id="jackpotButton" type="button">
+        <span class="service-icon">🏆</span>
+        <strong>Jackpot</strong>
+        <small>Rewards programme</small>
+      </button>
+
+      <div class="service bonus">
+        <div class="bonus-copy">
+          <span class="service-icon">🎁</span>
           <div>
-            <div style="font-size:10px;letter-spacing:2px;color:#ffdc48;font-weight:800">
-              PAYMENT PARTNER
-            </div>
-            <div style="font-size:17px;font-weight:850;margin-top:5px">MTN MoMo Uganda</div>
-          </div>
-          <img
-            src="https://momodeveloper.mtn.com/content/momo_mtnb.png"
-            alt="MoMo from MTN"
-            onerror="this.style.display='none';this.nextElementSibling.style.display='block'">
-          <strong style="display:none;background:#fff;color:#123e82;padding:10px;border-radius:9px">
-            MoMo<br><small>from MTN</small>
-          </strong>
-        </div>
-
-        <h2>Fund your SenteBot wallet</h2>
-        <p>Pay using MTN MoMo Uganda, then submit your transaction details.</p>
-
-        <div class="momo-minimum">
-          <div>
-            <div style="font-size:10px;color:#dbe9ff;font-weight:800">MINIMUM DEPOSIT</div>
-            <strong>UGX 25,000</strong>
-          </div>
-          <div style="font-size:27px">UGX</div>
-        </div>
-      </div>
-
-      <div class="momo-steps">
-        <div class="momo-step active"></div>
-        <div class="momo-step"></div>
-        <div class="momo-step"></div>
-      </div>
-
-      <div class="momo-card">
-        <div class="momo-label">Step 1 · Send payment</div>
-        <h3 style="margin:8px 0 5px">Payment agent details</h3>
-        <p class="sb-muted" style="font-size:12px;margin:0">
-          Send your deposit to the following agent.
-        </p>
-
-        <div class="momo-agent">
-          <div>
-            <div class="momo-label">Agent name</div>
-            <strong style="display:block;margin-top:5px">HANIFA NAMUNGHOLO</strong>
+            <strong>Welcome bonus</strong>
+            <small>One-time UGX 3,000 bonus claim</small>
           </div>
         </div>
-
-        <div class="momo-agent">
-          <div style="min-width:0">
-            <div class="momo-label">MoMo number</div>
-            <strong class="momo-number">0767326443</strong>
-          </div>
-          <button class="momo-copy" type="button"
-            onclick="copyMomoAndContinue()">Copy</button>
-        </div>
-
-        <div class="momo-info">
-          <strong>Before you continue</strong><br>
-          Complete the payment on your MoMo account first. Keep the transaction ID from your payment confirmation.
-        </div>
-
-        <button type="button" class="momo-primary"
-          onclick="copyMomoAndContinue()">
-          I've paid · Continue →
-        </button>
-
-        <div class="momo-security">
-          <span>🔒</span>
-          <span>Never share your MoMo PIN or OTP with anyone. SenteBot will not ask you for either.</span>
-        </div>
+        <button class="claim" id="claimBonus" type="button">CLAIM</button>
       </div>
     </div>
 
-    <!-- SUBMISSION SCREEN -->
-    <div id="depositDetailsStep" hidden>
-      <div class="momo-hero">
-        <div class="momo-label" style="color:#ffdc48">STEP 2 · PAYMENT CONFIRMATION</div>
-        <h2 style="margin-top:12px">Enter payment details</h2>
-        <p>Provide the exact amount and transaction ID from your MoMo receipt.</p>
-      </div>
-
-      <div class="momo-steps">
-        <div class="momo-step active"></div>
-        <div class="momo-step active"></div>
-        <div class="momo-step"></div>
-      </div>
-
-      <div class="momo-card">
-        <button type="button" class="momo-back"
-          onclick="showDepositPaymentStep()">← Back to payment details</button>
-
-        <form id="depositForm">
-          <label for="depositAmount" class="momo-label">Amount sent (UGX)</label>
-          <input class="momo-field" id="depositAmount" type="number"
-            min="25000" step="1" placeholder="e.g. 100000" required>
-
-          <label for="depositReference" class="momo-label"
-            style="display:block;margin-top:20px">MoMo transaction ID</label>
-          <input class="momo-field" id="depositReference" type="text"
-            maxlength="80" placeholder="Enter transaction reference"
-            autocomplete="off" required>
-
-          <label style="display:flex;gap:11px;align-items:flex-start;margin:20px 0 5px">
-            <input id="depositConfirmation" type="checkbox" required style="margin-top:4px">
-            <span class="sb-muted" style="font-size:12px;line-height:1.6">
-              I confirm that I have completed this payment and the details above are accurate.
-            </span>
-          </label>
-
-          <button id="depositSubmitButton" type="submit" class="momo-primary">
-            Submit deposit request →
-          </button>
-        </form>
-
-        <div id="depositMessage" class="sb-notice"
-          style="display:none;margin-top:15px;overflow-wrap:anywhere"></div>
-      </div>
+    <div class="section-title">
+      <h2>Recent activity</h2>
+      <span>Live records</span>
     </div>
-  </div>
-</section>
-<section class="sb-page" id="withdrawPage"><div class="sb-page-heading"><h2>Withdraw funds</h2><p>Review withdrawal requirements.</p></div><div class="sb-card"><h3>Withdrawal requirements</h3><p class="sb-muted">Minimum withdrawal: UGX 10,000</p><p class="sb-muted">Available balance verification is required.</p><div class="sb-notice">Withdrawal submission is not yet enabled.</div></div></section>
-
-
-<section class="sb-page" id="historyPage">
-  <style>
-    #historyPage .th-wrap{max-width:760px;margin:0 auto}
-    #historyPage .th-summary{
-      display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
-      gap:10px;margin:17px 0
-    }
-    #historyPage .th-stat{
-      padding:15px 11px;border:1px solid var(--border);
-      border-radius:16px;background:var(--surface);
-      min-width:0
-    }
-    #historyPage .th-stat span{
-      display:block;font-size:11px;color:var(--muted);
-      font-weight:750
-    }
-    #historyPage .th-stat strong{
-      display:block;font-size:23px;margin-top:7px
-    }
-    #historyPage .th-tools{
-      display:grid;grid-template-columns:1fr 145px;
-      gap:10px;margin:17px 0
-    }
-    #historyPage .th-input{
-      width:100%;min-width:0;padding:13px;
-      border:1px solid var(--border);border-radius:12px;
-      background:var(--surface2);color:var(--text);
-      outline:none;font-size:13px
-    }
-    #historyPage .th-input:focus{border-color:#2876d5}
-    #historyPage .th-card{
-      padding:16px;margin:12px 0;
-      border:1px solid var(--border);border-radius:16px;
-      background:var(--surface2)
-    }
-    #historyPage .th-card-top{
-      display:flex;justify-content:space-between;
-      align-items:center;gap:10px;flex-wrap:wrap
-    }
-    #historyPage .th-amount{font-size:19px;font-weight:850}
-    #historyPage .th-status{
-      font-size:11px;font-weight:850;
-      padding:7px 11px;border-radius:20px
-    }
-    #historyPage .th-detail{
-      font-size:12px;color:var(--muted);
-      margin:10px 0 0;overflow-wrap:anywhere;
-      line-height:1.5
-    }
-    #historyPage .th-note{
-      margin-top:13px;padding:11px;border-radius:11px;
-      font-size:12px;line-height:1.5
-    }
-    #historyPage .th-empty{
-      text-align:center;padding:30px 15px;
-      color:var(--muted);font-size:13px
-    }
-    @media(max-width:420px){
-      #historyPage .th-summary{gap:7px}
-      #historyPage .th-stat{padding:12px 8px}
-      #historyPage .th-stat strong{font-size:19px}
-      #historyPage .th-tools{grid-template-columns:1fr}
-    }
-  </style>
-
-  <div class="th-wrap">
-    <div class="sb-page-heading">
-      <h2>Transaction history</h2>
-      <p>Monitor your deposits and payment verification.</p>
+    <div class="activity" id="recentActivity">
+      <div class="empty">Loading your account activity…</div>
     </div>
+  </section>
 
-    <div id="depositHistoryNotice" class="sb-notice"
-      style="display:none;margin-bottom:15px;overflow-wrap:anywhere"></div>
-
-    <div class="th-summary">
-      <div class="th-stat">
-        <span>Pending</span>
-        <strong id="thPending">0</strong>
-      </div>
-      <div class="th-stat">
-        <span>Approved</span>
-        <strong id="thApproved">0</strong>
-      </div>
-      <div class="th-stat">
-        <span>Rejected</span>
-        <strong id="thRejected">0</strong>
-      </div>
+  <!-- INVEST -->
+  <section class="page" id="investPage">
+    <div class="section-title"><h2>Investment centre</h2></div>
+    <div class="profile-card">
+      <p>Explore investment plans and submit an investment request.</p>
+      <button class="action deposit" id="openInvestPage" type="button" style="width:100%">
+        Open Investment Centre →
+      </button>
     </div>
+  </section>
 
-    <div class="sb-card" style="padding:17px">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap">
-        <h3 style="margin:0">My deposits</h3>
-        <span class="sb-muted" style="font-size:11px">● Live updates</span>
-      </div>
-
-      <div class="th-tools">
-        <input id="thSearch" class="th-input" type="search"
-          placeholder="Search transaction or request ID">
-        <select id="thFilter" class="th-input">
-          <option value="all">All statuses</option>
-          <option value="pending">Pending</option>
-          <option value="approved">Approved</option>
-          <option value="rejected">Rejected</option>
-        </select>
-      </div>
-
-      <div id="thResultCount" class="sb-muted"
-        style="font-size:11px;margin-bottom:10px">Loading transactions...</div>
-
-      <div id="depositHistoryList">
-        <div class="th-empty">Loading your deposit history...</div>
-      </div>
+  <!-- HISTORY -->
+  <section class="page" id="historyPage">
+    <div class="section-title"><h2>Transaction history</h2></div>
+    <div class="activity" id="fullActivity">
+      <div class="empty">Loading your transactions…</div>
     </div>
+  </section>
 
-    <div class="sb-muted" style="font-size:11px;line-height:1.6;margin-top:14px">
-      Deposit requests remain pending until an authorized administrator
-      verifies the payment. Never share your MoMo PIN or OTP.
+  <!-- PROFILE -->
+  <section class="page" id="profilePage">
+    <div class="section-title"><h2>My profile</h2></div>
+    <div class="profile-card">
+      <div class="profile-row"><span>Full name</span><strong id="profileName">Loading…</strong></div>
+      <div class="profile-row"><span>Phone number</span><strong id="profilePhone">Loading…</strong></div>
+      <div class="profile-row"><span>Email address</span><strong id="profileEmail">Loading…</strong></div>
+      <div class="profile-row"><span>Username</span><strong id="profileUsername">Loading…</strong></div>
+      <div class="profile-row"><span>Account status</span><strong id="profileStatus">Loading…</strong></div>
     </div>
-  </div>
-</section>
-
-
-<section class="sb-page" id="profilePage">
-  <div class="sb-page-heading">
-    <h2>My profile</h2>
-    <p>Your personal account information.</p>
-  </div>
-
-  <div class="sb-card">
-    <div class="sb-profile-row">
-      <span>Full name</span>
-      <strong id="profileName">Loading...</strong>
-    </div>
-
-    <div class="sb-profile-row">
-      <span>Email</span>
-      <strong id="profileEmail">Loading...</strong>
-    </div>
-
-    <div class="sb-profile-row">
-      <span>Username</span>
-      <strong id="profileUsername">Loading...</strong>
-    </div>
-
-    <div class="sb-profile-row">
-      <span>Account status</span>
-      <strong class="sb-status" id="profileStatus">Checking...</strong>
-    </div>
-  </div>
-</section>
-<section class="sb-page" id="referralPage"><div class="sb-page-heading"><h2>My referrals</h2><p>Track your referral activity.</p></div><div class="sb-card"><p class="sb-muted">Your referral programme is not yet activated.</p><div class="sb-notice">Referral tracking and rewards will require server-side verification before activation.</div></div></section>
+  </section>
 </main>
+</div>
 
-<div class="sb-bottom-wrap"><nav class="sb-bottom">
-  <button class="sb-nav-btn active" data-page="homePage" onclick="showPage('homePage',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-6v-7h-4v7H4a1 1 0 0 1-1-1z"/></svg><span>Home</span></button>
-  <button class="sb-nav-btn" data-page="plansPage" onclick="showPage('plansPage',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-9"/><path d="M15 6h6v6"/></svg><span>Invest</span></button>
-  <button class="sb-nav-btn" data-page="historyPage" onclick="showPage('historyPage',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg><span>History</span></button>
-  <button class="sb-nav-btn" data-page="profilePage" onclick="showPage('profilePage',this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Profile</span></button>
-</nav></div>
+<nav class="bottom-nav">
+  <button class="nav-btn active" type="button" data-page="homePage">
+    <span class="nav-icon">⌂</span>Home
+  </button>
+  <button class="nav-btn" type="button" data-page="investPage">
+    <span class="nav-icon">▥</span>Invest
+  </button>
+  <button class="nav-btn" type="button" data-page="historyPage">
+    <span class="nav-icon">◷</span>History
+  </button>
+  <button class="nav-btn" type="button" data-page="profilePage">
+    <span class="nav-icon">♙</span>Profile
+  </button>
+</nav>
 
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- PART 2 STARTS HERE: paste the JavaScript below this line -->
+  
 <script type="module">
 import { auth, db } from "./js/firebase.js";
-import { onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-import { ref, get, push, set, onValue } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
+
+import {
+  onAuthStateChanged,
+  signOut
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+import {
+  ref,
+  onValue,
+  push,
+  set
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
+
 const $ = id => document.getElementById(id);
 
-onAuthStateChanged(auth, async user => {
-  if (!user) {
-    location.href = "login.html";
-    return;
-  }
+let currentUser = null;
+let activityRecords = [];
+let listenersStarted = false;
+let toastTimer = null;
 
-  const email = user.email || "Not available";
+const money = value =>
+  "UGX " + Number(value || 0).toLocaleString("en-US");
 
-  $("welcomeEmail").textContent = email;
-  $("profileEmail").textContent = email;
+function toast(message) {
+  const element = $("toast");
+  element.textContent = message;
+  element.classList.add("show");
 
-  let fullName = user.displayName || "";
-  let username = "";
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => {
+    element.classList.remove("show");
+  }, 3500);
+}
 
-  try {
-    const snapshot = await get(ref(db, "users/" + user.uid));
+function showPage(pageId) {
+  document.querySelectorAll(".page").forEach(page => {
+    page.classList.toggle("active", page.id === pageId);
+  });
 
-    if (snapshot.exists()) {
-      const profile = snapshot.val() || {};
+  document.querySelectorAll(".nav-btn").forEach(button => {
+    button.classList.toggle("active", button.dataset.page === pageId);
+  });
 
-      fullName = profile.fullName || profile.name || fullName;
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
 
-      username = profile.username || "";
-    }
-  } catch (error) {
-    console.error("Profile loading error:", error);
-  }
-
-  fullName = fullName.trim();
-
-  if (!fullName) {
-    fullName = "User";
-  }
-
-  // Generate a display username when none was entered.
-  if (!username.trim()) {
-    username = fullName
-      .normalize("NFKD")
-      .replace(/[\\u0300-\\u036f]/g, "")
-      .toLowerCase()
-      .replace(/[^a-z0-9]+/g, "_")
-      .replace(/^_+|_+$/g, "");
-
-    if (!username) username = "user";
-  }
-
-  $("welcomeName").textContent = fullName;
-  $("profileName").textContent = fullName;
-  $("profileUsername").textContent = "@" + username;
-  $("profileStatus").textContent = "Verified";
-  $("profileStatus").classList.add("verified");
+// Bottom navigation.
+document.querySelectorAll(".nav-btn").forEach(button => {
+  button.addEventListener("click", () => {
+    showPage(button.dataset.page);
+  });
 });
 
+// Page navigation.
+function openLocalPage(file) {
+  window.location.assign(new URL(file, window.location.href).href);
+}
+
+$("depositButton").addEventListener("click", () => {
+  openLocalPage("deposit.html");
+});
+
+$("withdrawButton").addEventListener("click", () => {
+  openLocalPage("withdraw.html");
+});
+
+$("investService").addEventListener("click", () => {
+  openLocalPage("invest.html");
+});
+
+$("openInvestPage").addEventListener("click", () => {
+  openLocalPage("invest.html");
+});
+
+// These two services are not connected to a feature page yet.
+$("referralService").addEventListener("click", () => {
+  toast("Referral programme is not connected yet.");
+});
+
+$("jackpotButton").addEventListener("click", () => {
+  toast("Jackpot programme is not activated yet.");
+});
+
+// Logout.
 $("logoutButton").addEventListener("click", async () => {
-  const button = $("logoutButton"); button.disabled = true;
-  try { await signOut(auth); location.href = "login.html"; }
-  catch (error) { console.error("Logout error:", error); button.disabled = false; alert("Unable to sign out. Please try again."); }
-});
-
-window.showPage = function(pageId) {
-  document.querySelectorAll(".sb-page").forEach(page => page.classList.remove("active"));
-  const page = $(pageId); if (!page) return;
-  page.classList.add("active");
-  document.querySelectorAll(".sb-nav-btn").forEach(btn => btn.classList.remove("active"));
-  const navPage = {homePage:"homePage",plansPage:"plansPage",historyPage:"historyPage",profilePage:"profilePage"}[pageId] || "homePage";
-  const activeButton = document.querySelector('.sb-nav-btn[data-page="' + navPage + '"]');
-  if (activeButton) activeButton.classList.add("active");
-  window.scrollTo({top:0,behavior:"smooth"});
-};
-
-const themeButton = $("themeButton"), themeIcon = $("themeIcon");
-function updateThemeIcon() {
-  const light = document.body.dataset.theme === "light";
-  themeIcon.innerHTML = light
-    ? '<path d="M20.5 15.5A8.5 8.5 0 0 1 8.5 3.5a8.5 8.5 0 1 0 12 12z"/>'
-    : '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42"/>';
-}
-themeButton.addEventListener("click", () => {
-  document.body.dataset.theme = document.body.dataset.theme === "light" ? "dark" : "light";
-  updateThemeIcon();
-});
-updateThemeIcon();
-
-(() => {
-  "use strict";
-
-  const amountInput = document.getElementById("amount");
-  const reviewButton = document.getElementById("reviewButton");
-  const confirmation = document.getElementById("confirmation");
-  const mainMessage = document.getElementById("mainMessage");
-  const submitMessage = document.getElementById("submitMessage");
-  const submitButton = document.getElementById("submitButton");
-  const acceptTerms = document.getElementById("acceptTerms");
-
-  const plans = {
-    "4h":  {label:"4 Hours", low:30, middle:50, high:60},
-    "1d":  {label:"1 Day", low:53, middle:53, high:60},
-    "7d":  {label:"7 Days", low:53, middle:53, high:120},
-    "14d": {label:"14 Days", low:53, middle:53, high:160},
-    "30d": {label:"30 Days", low:53, middle:53, high:300},
-    "60d": {label:"60 Days", low:53, middle:53, high:500}
-  };
-
-  // These exact amounts are intended to be one-time investments per user.
-  const oneTimeAmounts = [10000, 20000, 100000];
-
-  let selectedDuration = "4h";
-  let selectedPreset = false;
-  let reviewedRequest = null;
-  let submitting = false;
-  let submitted = false;
-
-  const money = value =>
-    "UGX " + Math.round(value).toLocaleString("en-US");
-
-  function getRate(amount, plan) {
-    if (amount < 250000) return plan.low;
-    if (amount < 500000) return plan.middle;
-    return plan.high;
-  }
-
-  function isOneTimeAmount(amount) {
-    return oneTimeAmounts.includes(amount);
-  }
-
-  function showMessage(element, message, type="") {
-    element.textContent = message;
-    element.className = "message" + (type ? " " + type : "");
-    element.style.display = "block";
-  }
-
-  function hideMessage(element) {
-    element.style.display = "none";
-    element.textContent = "";
-  }
-
-  function validateAmount() {
-    const raw = amountInput.value.trim();
-    const amount = Number(raw);
-
-    if (!raw || !Number.isSafeInteger(amount) || amount <= 0) {
-      return {
-        ok:false,
-        message:"Please enter or select a valid whole-number amount."
-      };
-    }
-
-    if (selectedPreset && (amount === 10000 || amount === 20000)) {
-      return {ok:true, amount};
-    }
-
-    if (amount >= 21000 && amount <= 90000) {
-      return {
-        ok:false,
-        message:"UGX 21,000 to UGX 90,000 is not accepted. Select UGX 10,000 or UGX 20,000, or enter UGX 91,000 and above."
-      };
-    }
-
-    if (amount < 91000) {
-      return {
-        ok:false,
-        message:"Manual investment must be at least UGX 91,000. UGX 10,000 and UGX 20,000 are preset-only."
-      };
-    }
-
-    return {ok:true, amount};
-  }
-
-  function calculate() {
-    const validation = validateAmount();
-
-    if (!validation.ok) {
-      document.getElementById("displayAmount").textContent = "—";
-      document.getElementById("displayRate").textContent = "—";
-      document.getElementById("displayProfit").textContent = "—";
-      document.getElementById("displayTotal").textContent = "—";
-      reviewButton.disabled = true;
-
-      Object.keys(plans).forEach(key => {
-        document.getElementById("rate-" + key).textContent = "—";
-      });
-
-      return null;
-    }
-
-    const amount = validation.amount;
-    const plan = plans[selectedDuration];
-    const rate = getRate(amount, plan);
-    const profit = amount * rate / 100;
-    const total = amount + profit;
-
-    document.getElementById("displayAmount").textContent = money(amount);
-    document.getElementById("displayDuration").textContent = plan.label;
-    document.getElementById("displayRate").textContent = rate + "%";
-    document.getElementById("displayProfit").textContent = money(profit);
-    document.getElementById("displayTotal").textContent = money(total);
-
-    Object.keys(plans).forEach(key => {
-      document.getElementById("rate-" + key).textContent =
-        getRate(amount, plans[key]) + "%";
-    });
-
-    reviewButton.disabled = false;
-
-    return {
-      amount,
-      duration:selectedDuration,
-      durationLabel:plan.label,
-      rate,
-      profit,
-      total,
-      oneTimeAmount:isOneTimeAmount(amount)
-    };
-  }
-
-  document.querySelectorAll("#plansPage [data-amount]").forEach(button => {
-    button.addEventListener("click", () => {
-      amountInput.value = button.dataset.amount;
-      selectedPreset = true;
-
-      document.querySelectorAll("#plansPage [data-amount]").forEach(item => {
-        item.classList.remove("active");
-      });
-
-      button.classList.add("active");
-
-      confirmation.style.display = "none";
-      reviewedRequest = null;
-      submitted = false;
-
-      hideMessage(mainMessage);
-      hideMessage(submitMessage);
-
-      submitButton.disabled = false;
-      submitButton.textContent = "SUBMIT NOW";
-
-      calculate();
-    });
-  });
-
-  amountInput.addEventListener("input", () => {
-    selectedPreset = false;
-    reviewedRequest = null;
-    submitted = false;
-
-    document.querySelectorAll("#plansPage [data-amount]").forEach(item => {
-      item.classList.remove("active");
-    });
-
-    confirmation.style.display = "none";
-
-    submitButton.disabled = false;
-    submitButton.textContent = "SUBMIT NOW";
-
-    hideMessage(mainMessage);
-    hideMessage(submitMessage);
-
-    calculate();
-  });
-
-  document.querySelectorAll("#plansPage .duration").forEach(button => {
-    button.addEventListener("click", () => {
-      document.querySelectorAll("#plansPage .duration").forEach(item => {
-        item.classList.remove("active");
-      });
-
-      button.classList.add("active");
-      selectedDuration = button.dataset.duration;
-      reviewedRequest = null;
-      submitted = false;
-
-      confirmation.style.display = "none";
-      submitButton.disabled = false;
-      submitButton.textContent = "SUBMIT NOW";
-
-      hideMessage(mainMessage);
-      hideMessage(submitMessage);
-
-      calculate();
-    });
-  });
-
-  reviewButton.addEventListener("click", () => {
-    hideMessage(mainMessage);
-
-    const result = calculate();
-
-    if (!result) {
-      const validation = validateAmount();
-      showMessage(mainMessage, validation.message, "error");
-      return;
-    }
-
-    reviewedRequest = {...result};
-
-    document.getElementById("confirmAmount").textContent =
-      money(result.amount);
-
-    document.getElementById("confirmDuration").textContent =
-      result.durationLabel;
-
-    document.getElementById("confirmRate").textContent =
-      result.rate + "%";
-
-    document.getElementById("confirmProfit").textContent =
-      money(result.profit);
-
-    document.getElementById("confirmTotal").textContent =
-      money(result.total);
-
-    acceptTerms.checked = false;
-
-    submitButton.disabled = false;
-    submitButton.textContent = "SUBMIT NOW";
-
-    hideMessage(submitMessage);
-
-    confirmation.style.display = "block";
-    confirmation.scrollIntoView({
-      behavior:"smooth",
-      block:"start"
-    });
-  });
-
-  document.getElementById("cancelButton").addEventListener("click", () => {
-    confirmation.style.display = "none";
-  });
-
-  submitButton.addEventListener("click", async () => {
-    if (submitting || submitted) return;
-
-    hideMessage(submitMessage);
-
-    if (!acceptTerms.checked) {
-      showMessage(
-        submitMessage,
-        "Please confirm that you have reviewed the proposed terms.",
-        "error"
-      );
-      return;
-    }
-
-    const latest = calculate();
-
-    if (
-      !latest ||
-      !reviewedRequest ||
-      latest.amount !== reviewedRequest.amount ||
-      latest.duration !== reviewedRequest.duration ||
-      latest.rate !== reviewedRequest.rate
-    ) {
-      showMessage(
-        submitMessage,
-        "Your investment details have changed. Please review them again.",
-        "error"
-      );
-      return;
-    }
-
-    submitting = true;
-    submitButton.disabled = true;
-    submitButton.textContent = "CHECKING ACCOUNT...";
-
-    try {
-      if (typeof auth.authStateReady === "function") {
-        await auth.authStateReady();
-      }
-
-      const user = auth.currentUser;
-
-      if (!user) {
-        showMessage(
-          submitMessage,
-          "Please sign in to your SenteBot AI account before submitting.",
-          "error"
-        );
-        submitButton.disabled = false;
-        submitButton.textContent = "SUBMIT NOW";
-        submitting = false;
-        return;
-      }
-
-      submitButton.textContent = "SUBMITTING REQUEST...";
-
-      const requestRef = push(
-        ref(db, "investmentRequests/" + user.uid)
-      );
-
-      const request = {
-        requestId:requestRef.key,
-        uid:user.uid,
-        email:user.email || "",
-
-        amount:latest.amount,
-        currency:"UGX",
-
-        duration:latest.duration,
-        durationLabel:latest.durationLabel,
-
-        proposedRate:latest.rate,
-        projectedProfit:latest.profit,
-        projectedTotal:latest.total,
-
-        // Backend must enforce this flag for the three restricted amounts.
-        oneTimeAmount:latest.oneTimeAmount,
-        oneTimeAmountKey:latest.oneTimeAmount
-          ? String(latest.amount)
-          : null,
-
-        status:"pending",
-        submittedAt:Date.now()
-      };
-
-      await set(requestRef, request);
-
-      submitted = true;
-
-      showMessage(
-        submitMessage,
-        "Your investment request has been recorded and is pending administrator review. No balance has been deducted and no investment has been activated. Request ID: " + requestRef.key,
-        "success"
-      );
-
-      submitButton.textContent = "REQUEST SUBMITTED";
-
-    } catch (error) {
-      console.error("Investment submission error:", error);
-
-      let message = "Submission failed. Please try again.";
-
-      if (error.code === "PERMISSION_DENIED") {
-        message =
-          "Firebase rejected the request. Secure database permissions and the investment request backend must be configured before requests can be recorded.";
-
-      } else if (
-        error.message &&
-        (
-          error.message.includes("Failed to fetch") ||
-          error.message.includes("Importing a module")
-        )
-      ) {
-        message =
-          "Firebase could not load. Open this page through your Termux local server or deployed website, not the ChatGPT preview.";
-
-      } else if (error.message) {
-        message = error.message;
-      }
-
-      showMessage(submitMessage, message, "error");
-
-      submitButton.disabled = false;
-      submitButton.textContent = "SUBMIT NOW";
-
-    } finally {
-      submitting = false;
-    }
-  });
-
-  calculate();
-
-})();
-
-
-// SenteBot AI MoMo deposit flow
-
-window.copyMomoAndContinue = async function() {
-  let copied = false;
+  const button = $("logoutButton");
+  button.disabled = true;
+  button.textContent = "LOGGING OUT…";
 
   try {
-    await navigator.clipboard.writeText("0767326443");
-    copied = true;
+    await signOut(auth);
+    window.location.replace("login.html");
   } catch (error) {
-    console.warn("Clipboard unavailable. User can copy manually.", error);
+    console.error("Logout error:", error);
+    button.disabled = false;
+    button.textContent = "LOG OUT ↗";
+    toast("Unable to log out. Please try again.");
   }
+});
 
-  document.getElementById("depositPaymentStep").hidden = true;
-  document.getElementById("depositDetailsStep").hidden = false;
-
-  const message = document.getElementById("depositMessage");
-  if (!copied) {
-    message.textContent = "Clipboard unavailable. The agent number is 0767326443. You can copy it manually.";
-    message.style.display = "block";
-  }
-
-  document.getElementById("depositDetailsStep").scrollIntoView({
-    behavior: "smooth",
-    block: "start"
-  });
-};
-
-window.showDepositPaymentStep = function() {
-  document.getElementById("depositDetailsStep").hidden = true;
-  document.getElementById("depositPaymentStep").hidden = false;
-  document.getElementById("depositPage").scrollIntoView({
-    behavior: "smooth",
-    block: "start"
-  });
-};
-
-// Submit deposit request
-const depositForm = document.getElementById("depositForm");
-
-if (depositForm) {
-  depositForm.addEventListener("submit", async event => {
-    event.preventDefault();
-
-    const user = auth.currentUser;
-    const amount = Number(document.getElementById("depositAmount").value);
-    const transactionReference = document.getElementById("depositReference").value.trim();
-    const message = document.getElementById("depositMessage");
-    const button = document.getElementById("depositSubmitButton");
-
-    message.style.display = "block";
-
-    if (!user) {
-      message.textContent = "Your session has expired. Please sign in again.";
-      return;
-    }
-
-    if (!Number.isSafeInteger(amount) || amount < 25000) {
-      message.textContent = "Minimum deposit is UGX 25,000.";
-      return;
-    }
-
-    if (!transactionReference) {
-      message.textContent = "Enter your MoMo transaction reference.";
-      return;
-    }
-
-    if (!document.getElementById("depositConfirmation").checked) {
-      message.textContent = "Please confirm that you have made the payment.";
-      return;
-    }
-
-    button.disabled = true;
-    button.textContent = "Submitting...";
-
-    try {
-      const requestRef = push(ref(db, "deposits/" + user.uid));
-
-      await set(requestRef, {
-        uid: user.uid,
-        amount: amount,
-        currency: "UGX",
-        method: "MTN Uganda Mobile Money",
-        agentNumber: "0767326443",
-        agentName: "HANIFA NAMUNGHOLO",
-        transactionReference: transactionReference,
-        status: "pending",
-        createdAt: Date.now()
-      });
-
-      depositForm.reset();
-
-      const notice = document.getElementById("depositHistoryNotice");
-      notice.textContent = "Deposit request submitted successfully. Your payment is awaiting verification. Request: " + requestRef.key;
-      notice.style.display = "block";
-
-      window.showPage("historyPage");
-
-    } catch (error) {
-      console.error("Deposit submission error:", error);
-      message.textContent =
-        error.code === "PERMISSION_DENIED"
-          ? "Firebase blocked this request. Your payment has not been recorded. Please contact support."
-          : "Unable to submit your request. Please try again.";
-    } finally {
-      button.disabled = false;
-      button.textContent = "Submit deposit";
-    }
-  });
+// Safe HTML output for activity records.
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  })[char]);
 }
 
-// Live deposit history for the signed-in user
-let stopDepositHistory = null;
-let depositHistoryRecords = [];
+function objectValues(value) {
+  if (!value || typeof value !== "object") return [];
 
-const historySearch = document.getElementById("thSearch");
-const historyFilter = document.getElementById("thFilter");
-
-function renderDepositHistory() {
-  const list = document.getElementById("depositHistoryList");
-  const resultCount = document.getElementById("thResultCount");
-  if (!list) return;
-
-  const search = (historySearch?.value || "").trim().toLowerCase();
-  const filter = historyFilter?.value || "all";
-
-  const counts = {pending:0, approved:0, rejected:0};
-
-  depositHistoryRecords.forEach(record => {
-    const state = String(record.status || "pending").toLowerCase();
-    if (Object.prototype.hasOwnProperty.call(counts, state)) {
-      counts[state]++;
-    }
-  });
-
-  document.getElementById("thPending").textContent = counts.pending;
-  document.getElementById("thApproved").textContent = counts.approved;
-  document.getElementById("thRejected").textContent = counts.rejected;
-
-  const filtered = depositHistoryRecords.filter(record => {
-    const state = String(record.status || "pending").toLowerCase();
-    const matchesFilter = filter === "all" || state === filter;
-    const reference = String(record.transactionReference || "").toLowerCase();
-    const requestId = String(record.id || "").toLowerCase();
-    return matchesFilter && (!search ||
-      reference.includes(search) || requestId.includes(search));
-  });
-
-  list.replaceChildren();
-
-  resultCount.textContent =
-    "Showing " + filtered.length + " of " +
-    depositHistoryRecords.length + " transactions";
-
-  if (!filtered.length) {
-    const empty = document.createElement("div");
-    empty.className = "th-empty";
-    empty.textContent = depositHistoryRecords.length
-      ? "No transactions match your search or filter."
-      : "No deposit requests yet. Your submitted deposits will appear here.";
-    list.appendChild(empty);
-    return;
-  }
-
-  filtered.forEach(record => {
-    const card = document.createElement("div");
-    card.className = "th-card";
-
-    const top = document.createElement("div");
-    top.className = "th-card-top";
-
-    const amount = document.createElement("strong");
-    amount.className = "th-amount";
-    amount.textContent =
-      "UGX " + Number(record.amount || 0).toLocaleString("en-UG");
-
-    const status = document.createElement("span");
-    status.className = "th-status";
-
-    const state = String(record.status || "pending").toLowerCase();
-    const knownStates = ["pending","approved","rejected"];
-    const safeState = knownStates.includes(state) ? state : "pending";
-
-    status.textContent =
-      state.charAt(0).toUpperCase() + state.slice(1);
-
-    const colors = {
-      pending: ["#f0b42922","#eab84d"],
-      approved: ["#29d6a022","#29d6a0"],
-      rejected: ["#ff5c5c22","#ff7777"]
-    };
-
-    status.style.background = colors[safeState][0];
-    status.style.color = colors[safeState][1];
-
-    top.append(amount, status);
-    card.appendChild(top);
-
-    const date = record.createdAt
-      ? new Date(Number(record.createdAt)).toLocaleString()
-      : "Not available";
-
-    const details = [
-      "Payment method: MTN MoMo Uganda",
-      "Transaction reference: " +
-        String(record.transactionReference || "Not provided"),
-      "Request ID: " + String(record.id || "Not available"),
-      "Submitted: " + date
-    ];
-
-    details.forEach(value => {
-      const line = document.createElement("p");
-      line.className = "th-detail";
-      line.textContent = value;
-      card.appendChild(line);
-    });
-
-    const note = document.createElement("div");
-    note.className = "th-note";
-
-    if (safeState === "approved") {
-      note.textContent =
-        "Your deposit request has been approved.";
-      note.style.cssText =
-        "background:#29d6a018;color:#29d6a0";
-    } else if (safeState === "rejected") {
-      note.textContent =
-        "Your deposit request was rejected. Contact support if you need assistance.";
-      note.style.cssText =
-        "background:#ff5c5c18;color:#ff7777";
-    } else {
-      note.textContent =
-        "Your payment is awaiting administrator verification.";
-      note.style.cssText =
-        "background:#f0b42918;color:#eab84d";
-    }
-
-    card.appendChild(note);
-    list.appendChild(card);
-  });
+  return Object.entries(value)
+    .filter(([, item]) => item && typeof item === "object")
+    .map(([key, item]) => ({ ...item, _key: key }));
 }
 
-if (historySearch) {
-  historySearch.addEventListener("input", renderDepositHistory);
-}
-if (historyFilter) {
-  historyFilter.addEventListener("change", renderDepositHistory);
-}
+function formatDate(value) {
+  if (!value) return "Date unavailable";
 
-onAuthStateChanged(auth, user => {
-  if (stopDepositHistory) {
-    stopDepositHistory();
-    stopDepositHistory = null;
+  let date;
+
+  if (typeof value === "number") {
+    date = new Date(value);
+  } else if (/^\d+$/.test(String(value))) {
+    date = new Date(Number(value));
+  } else {
+    date = new Date(value);
   }
 
-  const list = document.getElementById("depositHistoryList");
-  if (!list) return;
+  return Number.isNaN(date.getTime())
+    ? "Date unavailable"
+    : date.toLocaleString();
+}
 
-  depositHistoryRecords = [];
+// Combine live activity from Firebase.
+function renderActivity() {
+  activityRecords.sort((a, b) =>
+    (b.createdAt || 0) - (a.createdAt || 0)
+  );
 
-  if (!user) {
-    list.textContent = "Please sign in to view your deposit history.";
-    document.getElementById("thPending").textContent = "0";
-    document.getElementById("thApproved").textContent = "0";
-    document.getElementById("thRejected").textContent = "0";
-    document.getElementById("thResultCount").textContent = "";
-    return;
-  }
+  const html = activityRecords.slice(0, 30).map(item => {
+    const date = formatDate(item.createdAt);
 
-  list.textContent = "Loading your deposit history...";
+    return `
+      <div class="activity-row">
+        <div>
+          <div class="activity-name">${escapeHTML(item.title)}</div>
+          <div class="activity-meta">${escapeHTML(date)}</div>
+        </div>
+        <div style="text-align:right">
+          <div>${item.amount ? money(item.amount) : "—"}</div>
+          <div class="status">${escapeHTML(item.status || "Pending")}</div>
+        </div>
+      </div>
+    `;
+  }).join("");
 
-  stopDepositHistory = onValue(
-    ref(db, "deposits/" + user.uid),
+  const output = html ||
+    '<div class="empty">No activity records found yet.</div>';
+
+  $("recentActivity").innerHTML = output;
+  $("fullActivity").innerHTML = output;
+}
+
+// Firebase real-time listener.
+function listenTo(path, callback) {
+  return onValue(
+    ref(db, path),
     snapshot => {
-      depositHistoryRecords = snapshot.exists()
-        ? Object.entries(snapshot.val() || {})
-            .map(([id, value]) => ({id, ...value}))
-            .sort((a,b) =>
-              Number(b.createdAt || 0) - Number(a.createdAt || 0))
-        : [];
-
-      renderDepositHistory();
+      callback(snapshot.val());
     },
     error => {
-      console.error("Deposit history error:", error);
-      list.textContent =
-        "Unable to load deposit history. Please refresh and try again.";
+      console.error("Firebase listener error:", path, error);
+      toast("Could not load a Firebase record. Check database permissions.");
     }
   );
+}
+
+// Profile information.
+function loadProfile(user) {
+  listenTo(`users/${user.uid}`, profile => {
+    const data = profile || {};
+
+    const fullName =
+      data.fullName ||
+      user.displayName ||
+      "SenteBot Member";
+
+    const phone =
+      data.phone ||
+      data.phoneNumber ||
+      user.phoneNumber ||
+      "Not provided";
+
+    const email =
+      data.email ||
+      user.email ||
+      "Not provided";
+
+    const username =
+      data.username ||
+      fullName.toLowerCase().trim().replace(/\s+/g, "");
+
+    $("profileName").textContent = fullName;
+    $("profilePhone").textContent = phone;
+    $("profileEmail").textContent = email;
+
+    $("profileUsername").textContent =
+      String(username).startsWith("@")
+        ? username
+        : "@" + username;
+
+    $("profileStatus").textContent =
+      String(data.status || "").toLowerCase() === "verified"
+        ? "Verified"
+        : "Account active";
+
+    $("welcomeTitle").textContent =
+      "Welcome back, " + fullName.split(/\s+/)[0];
+  });
+}
+
+// Start dashboard listeners once for the authenticated user.
+function startLiveDashboard(user) {
+  if (listenersStarted) return;
+  listenersStarted = true;
+
+  const uid = user.uid;
+
+  // Wallet balance and earnings.
+  listenTo(`financialAccounts/${uid}`, account => {
+    const wallet = account?.wallet || {};
+
+    $("balance").textContent =
+      money(wallet.availableBalance);
+
+    $("reservedBalance").textContent =
+      money(wallet.reservedBalance);
+
+    const ledger = objectValues(account?.ledger);
+
+    const earnings = ledger
+      .filter(item =>
+        [
+          "investment_profit",
+          "earning",
+          "profit"
+        ].includes(String(item.type || "").toLowerCase())
+      )
+      .reduce((sum, item) => {
+        return sum + Number(item.amount || 0);
+      }, 0);
+
+    $("totalEarnings").textContent = money(earnings);
+  });
+
+  // Investment requests.
+  listenTo(`investmentRequests/${uid}`, data => {
+    const requests = objectValues(data);
+
+    const approved = requests.filter(item =>
+      [
+        "approved",
+        "active",
+        "completed",
+        "matured"
+      ].includes(String(item.status || "").toLowerCase())
+    );
+
+    const invested = approved.reduce(
+      (sum, item) => sum + Number(item.amount || 0),
+      0
+    );
+
+    $("totalInvested").textContent = money(invested);
+
+    $("investmentCount").textContent =
+      approved.length.toLocaleString();
+
+    activityRecords = activityRecords.filter(
+      item => item.source !== "investment"
+    );
+
+    requests.forEach(item => {
+      activityRecords.push({
+        title: "Investment request",
+        amount: Number(item.amount || 0),
+        status: item.status || "pending",
+        createdAt: item.submittedAt || item.createdAt || 0,
+        source: "investment"
+      });
+    });
+
+    renderActivity();
+  });
+
+  // Deposit history.
+  listenTo(`deposits/${uid}`, data => {
+    activityRecords = activityRecords.filter(
+      item => item.source !== "deposit"
+    );
+
+    objectValues(data).forEach(item => {
+      activityRecords.push({
+        title: "Deposit",
+        amount: Number(item.amount || 0),
+        status: item.status || "pending",
+        createdAt: item.createdAt || item.submittedAt || 0,
+        source: "deposit"
+      });
+    });
+
+    renderActivity();
+  });
+
+  // Withdrawal history.
+  listenTo(`financialAccounts/${uid}/withdrawals`, data => {
+    activityRecords = activityRecords.filter(
+      item => item.source !== "withdrawal"
+    );
+
+    objectValues(data).forEach(item => {
+      activityRecords.push({
+        title: "Withdrawal",
+        amount: Number(item.amount || 0),
+        status: item.status || "pending",
+        createdAt: item.createdAt || item.submittedAt || 0,
+        source: "withdrawal"
+      });
+    });
+
+    renderActivity();
+  });
+
+  // Referral records.
+  listenTo(`referrals/${uid}`, data => {
+    $("referralCount").textContent =
+      objectValues(data).length.toLocaleString();
+  });
+}
+
+// Welcome bonus: submits a pending claim, not a wallet credit.
+$("claimBonus").addEventListener("click", async () => {
+  if (!currentUser) {
+    toast("Please sign in first.");
+    return;
+  }
+
+  const button = $("claimBonus");
+
+  if (button.disabled) return;
+
+  button.disabled = true;
+  button.textContent = "SENDING…";
+
+  try {
+    const claimsRef = ref(
+      db,
+      `bonusClaims/${currentUser.uid}`
+    );
+
+    const claimRef = push(claimsRef);
+
+    await set(claimRef, {
+      claimId: claimRef.key,
+      uid: currentUser.uid,
+      amount: 3000,
+      currency: "UGX",
+      bonusType: "welcome_bonus",
+      status: "pending",
+      submittedAt: Date.now()
+    });
+
+    button.textContent = "CLAIM SENT";
+
+    toast(
+      "Your UGX 3,000 bonus claim was submitted for verification."
+    );
+
+  } catch (error) {
+    console.error("Bonus claim error:", error);
+
+    button.disabled = false;
+    button.textContent = "CLAIM";
+
+    toast(
+      "Bonus claim failed. Check your Firebase database rules."
+    );
+  }
 });
 
+// Authentication and startup.
+onAuthStateChanged(auth, user => {
+  if (!user) {
+    window.location.replace("login.html");
+    return;
+  }
+
+  currentUser = user;
+
+  $("welcomeTitle").textContent =
+    "Welcome back, " + (user.displayName || "User");
+
+  $("profileEmail").textContent =
+    user.email || "Not available";
+
+  loadProfile(user);
+  startLiveDashboard(user);
+});
 </script>
+
 </body>
 </html>
