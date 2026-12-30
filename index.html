@@ -1,91 +1,1181 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#10172a">
-<title>SenteBot AI | Welcome</title>
-<link rel="stylesheet" href="css/style.css">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080e1d">
+<meta name="description" content="SenteBot AI — Explore forex markets and cryptocurrency investment opportunities through a modern financial technology platform.">
+<title>SenteBot AI | Smart Financial Opportunities</title>
+
+<style>
+:root {
+  --bg:#080e1d;
+  --bg2:#0d1729;
+  --card:#111e33;
+  --text:#f4f8ff;
+  --muted:#9aa9bf;
+  --green:#28e0a8;
+  --blue:#3985ff;
+  --border:rgba(255,255,255,.09);
+}
+
+* {
+  margin:0;
+  padding:0;
+  box-sizing:border-box;
+}
+
+html {scroll-behavior:smooth}
+
+body {
+  background:var(--bg);
+  color:var(--text);
+  font-family:Inter,system-ui,-apple-system,Arial,sans-serif;
+  overflow-x:hidden;
+}
+
+a {text-decoration:none;color:inherit}
+button {font:inherit}
+
+.container {
+  width:min(1160px,92%);
+  margin:auto;
+}
+
+/* NAVIGATION */
+
+header {
+  position:sticky;
+  top:0;
+  z-index:100;
+  background:rgba(8,14,29,.88);
+  backdrop-filter:blur(18px);
+  border-bottom:1px solid var(--border);
+}
+
+.nav {
+  min-height:76px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:20px;
+}
+
+.brand {
+  display:flex;
+  align-items:center;
+  gap:11px;
+  font-size:21px;
+  font-weight:900;
+  letter-spacing:-.7px;
+}
+
+.brand-name span {color:var(--green)}
+
+.logo {
+  width:43px;
+  height:43px;
+  display:grid;
+  place-items:center;
+  border-radius:14px;
+  background:linear-gradient(145deg,#38edb7,#079d76);
+  color:#052a20;
+  font-size:25px;
+  font-weight:950;
+  box-shadow:0 0 25px rgba(40,224,168,.22);
+}
+
+.nav-links {
+  display:flex;
+  align-items:center;
+  gap:28px;
+}
+
+.nav-links a {
+  color:var(--muted);
+  font-size:13px;
+  font-weight:650;
+  transition:.2s;
+}
+
+.nav-links a:hover {color:var(--green)}
+
+.nav-actions {
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+.btn {
+  display:inline-flex;
+  justify-content:center;
+  align-items:center;
+  gap:8px;
+  padding:13px 21px;
+  border-radius:12px;
+  font-size:13px;
+  font-weight:850;
+  transition:.25s;
+  cursor:pointer;
+}
+
+.btn-outline {
+  border:1px solid var(--border);
+  color:var(--text);
+  background:transparent;
+}
+
+.btn-outline:hover {
+  border-color:var(--green);
+  color:var(--green);
+}
+
+.btn-primary {
+  background:linear-gradient(135deg,#35e9b2,#0dbb8b);
+  color:#04291f;
+  box-shadow:0 8px 25px rgba(40,224,168,.18);
+}
+
+.btn-primary:hover {
+  transform:translateY(-3px);
+  box-shadow:0 12px 30px rgba(40,224,168,.3);
+}
+
+.menu-btn {
+  display:none;
+  width:43px;
+  height:43px;
+  border:1px solid var(--border);
+  background:var(--card);
+  color:white;
+  border-radius:12px;
+  font-size:22px;
+}
+
+/* HERO */
+
+.hero {
+  position:relative;
+  padding:105px 0 85px;
+  overflow:hidden;
+  background:
+    radial-gradient(ellipse at 75% 35%,rgba(35,129,255,.13),transparent 42%),
+    radial-gradient(ellipse at 15% 50%,rgba(40,224,168,.10),transparent 40%);
+}
+
+.hero::before {
+  content:"";
+  position:absolute;
+  width:500px;
+  height:500px;
+  right:-200px;
+  top:20px;
+  border-radius:50%;
+  border:1px solid rgba(40,224,168,.08);
+  box-shadow:0 0 0 55px rgba(40,224,168,.018),
+             0 0 0 110px rgba(40,224,168,.012);
+  pointer-events:none;
+}
+
+.hero-grid {
+  display:grid;
+  grid-template-columns:1.1fr .9fr;
+  align-items:center;
+  gap:55px;
+  position:relative;
+  z-index:2;
+}
+
+.eyebrow {
+  display:inline-flex;
+  align-items:center;
+  gap:9px;
+  padding:9px 14px;
+  border:1px solid rgba(40,224,168,.22);
+  background:rgba(40,224,168,.06);
+  border-radius:30px;
+  color:#75f1c9;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:1.2px;
+  margin-bottom:25px;
+}
+
+.dot {
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:var(--green);
+  box-shadow:0 0 12px var(--green);
+}
+
+.hero h1 {
+  font-size:clamp(38px,5.4vw,68px);
+  line-height:1.12;
+  letter-spacing:-2.8px;
+  font-weight:950;
+  max-width:690px;
+}
+
+.hero h1 .static-text {
+  display:block;
+}
+
+.typed-wrap {
+  display:block;
+  min-height:1.25em;
+  margin-top:8px;
+  color:var(--green);
+  text-shadow:
+    0 0 9px rgba(40,224,168,.8),
+    0 0 22px rgba(40,224,168,.55),
+    0 0 45px rgba(40,224,168,.35);
+}
+
+#typedText {
+  display:inline;
+}
+
+.cursor {
+  display:inline-block;
+  width:3px;
+  height:.85em;
+  margin-left:5px;
+  background:var(--green);
+  vertical-align:-.04em;
+  box-shadow:0 0 15px var(--green);
+  animation:blink .75s infinite;
+}
+
+@keyframes blink {
+  50% {opacity:0}
+}
+
+.hero-description {
+  max-width:550px;
+  color:var(--muted);
+  font-size:15px;
+  line-height:1.9;
+  margin:24px 0 30px;
+}
+
+.hero-buttons {
+  display:flex;
+  flex-wrap:wrap;
+  gap:13px;
+}
+
+.hero-note {
+  margin-top:25px;
+  color:#72839c;
+  font-size:11px;
+  line-height:1.7;
+}
+
+/* HERO VISUAL */
+
+.visual {
+  position:relative;
+  min-height:410px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+.orbit {
+  position:absolute;
+  width:350px;
+  height:350px;
+  border:1px solid rgba(40,224,168,.13);
+  border-radius:50%;
+  box-shadow:0 0 70px rgba(40,224,168,.04);
+}
+
+.orbit::before,
+.orbit::after {
+  content:"";
+  position:absolute;
+  border:1px solid rgba(57,133,255,.12);
+  border-radius:50%;
+}
+
+.orbit::before {inset:35px}
+.orbit::after {inset:75px}
+
+.center-glow {
+  width:185px;
+  height:185px;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(40,224,168,.25),rgba(40,224,168,.04) 65%,transparent);
+  display:grid;
+  place-items:center;
+  position:relative;
+  z-index:2;
+}
+
+.center-logo {
+  width:100px;
+  height:100px;
+  display:grid;
+  place-items:center;
+  border-radius:30px;
+  background:linear-gradient(145deg,#39eab8,#079b76);
+  color:#062b21;
+  font-size:60px;
+  font-weight:950;
+  box-shadow:0 0 55px rgba(40,224,168,.4);
+}
+
+.float-card {
+  position:absolute;
+  background:rgba(17,30,51,.94);
+  border:1px solid var(--border);
+  border-radius:16px;
+  padding:17px 19px;
+  box-shadow:0 18px 45px rgba(0,0,0,.3);
+  backdrop-filter:blur(15px);
+  z-index:4;
+}
+
+.float-card small {
+  display:block;
+  color:var(--muted);
+  font-size:10px;
+  margin-bottom:8px;
+}
+
+.float-card strong {
+  font-size:16px;
+  font-weight:850;
+}
+
+.float-card .green {color:var(--green)}
+.float-card.one {top:42px;right:0}
+.float-card.two {bottom:45px;left:0}
+.float-card.three {bottom:15px;right:15px}
+
+/* TRUST STRIP */
+
+.trust-strip {
+  padding:23px 0;
+  background:#0c1729;
+  border-top:1px solid var(--border);
+  border-bottom:1px solid var(--border);
+}
+
+.trust-grid {
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:20px;
+}
+
+.trust-item {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:11px;
+  color:#bdc9da;
+  font-size:12px;
+  font-weight:700;
+}
+
+.trust-icon {
+  width:34px;
+  height:34px;
+  border-radius:10px;
+  display:grid;
+  place-items:center;
+  background:rgba(40,224,168,.09);
+  color:var(--green);
+  font-size:17px;
+}
+
+/* SECTION COMMON */
+
+section.content-section {
+  padding:90px 0;
+}
+
+.section-heading {
+  max-width:680px;
+  margin:0 auto 45px;
+  text-align:center;
+}
+
+.section-tag {
+  color:var(--green);
+  font-size:11px;
+  font-weight:850;
+  letter-spacing:1.5px;
+  margin-bottom:13px;
+}
+
+.section-heading h2 {
+  font-size:clamp(27px,4vw,42px);
+  font-weight:900;
+  letter-spacing:-1.5px;
+  margin-bottom:14px;
+}
+
+.section-heading p {
+  color:var(--muted);
+  font-size:14px;
+  line-height:1.8;
+}
+
+/* MARKETS */
+
+.market-grid {
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:22px;
+}
+
+.market-card {
+  position:relative;
+  overflow:hidden;
+  padding:30px;
+  border:1px solid var(--border);
+  border-radius:22px;
+  background:linear-gradient(145deg,#14233b,#0e192c);
+  transition:.3s;
+}
+
+.market-card:hover {
+  transform:translateY(-6px);
+  border-color:rgba(40,224,168,.35);
+}
+
+.market-card::after {
+  content:"";
+  position:absolute;
+  width:200px;
+  height:200px;
+  right:-80px;
+  top:-80px;
+  border-radius:50%;
+  background:rgba(40,224,168,.07);
+  filter:blur(25px);
+}
+
+.market-icon {
+  width:55px;
+  height:55px;
+  display:grid;
+  place-items:center;
+  border-radius:16px;
+  background:rgba(40,224,168,.10);
+  color:var(--green);
+  font-size:26px;
+  margin-bottom:22px;
+}
+
+.market-card:nth-child(2) .market-icon {
+  background:rgba(57,133,255,.13);
+  color:#6ca4ff;
+}
+
+.market-card h3 {
+  font-size:23px;
+  margin-bottom:12px;
+}
+
+.market-card p {
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.9;
+  max-width:470px;
+}
+
+.market-features {
+  display:grid;
+  gap:12px;
+  margin-top:22px;
+}
+
+.market-features span {
+  color:#c3d0e2;
+  font-size:12px;
+}
+
+.market-features span::before {
+  content:"✓";
+  color:var(--green);
+  font-weight:900;
+  margin-right:10px;
+}
+
+/* FEATURES */
+
+.features-section {background:#0b1527}
+
+.feature-grid {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:20px;
+}
+
+.feature-card {
+  padding:25px;
+  background:rgba(18,32,54,.75);
+  border:1px solid var(--border);
+  border-radius:18px;
+  transition:.3s;
+}
+
+.feature-card:hover {
+  border-color:rgba(40,224,168,.3);
+  transform:translateY(-4px);
+}
+
+.feature-icon {
+  font-size:25px;
+  margin-bottom:18px;
+}
+
+.feature-card h3 {
+  font-size:16px;
+  margin-bottom:10px;
+}
+
+.feature-card p {
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.8;
+}
+
+/* STEPS */
+
+.steps-grid {
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:22px;
+}
+
+.step {
+  padding:27px;
+  border:1px solid var(--border);
+  border-radius:18px;
+  background:var(--card);
+}
+
+.step-number {
+  width:39px;
+  height:39px;
+  display:grid;
+  place-items:center;
+  border-radius:12px;
+  background:rgba(40,224,168,.12);
+  color:var(--green);
+  font-size:14px;
+  font-weight:900;
+  margin-bottom:20px;
+}
+
+.step h3 {font-size:16px;margin-bottom:10px}
+.step p {font-size:12px;color:var(--muted);line-height:1.8}
+
+/* CTA */
+
+.cta {
+  padding:75px 25px;
+  border:1px solid rgba(40,224,168,.2);
+  border-radius:25px;
+  background:
+    radial-gradient(circle at 50% 0%,rgba(40,224,168,.14),transparent 55%),
+    #101d32;
+  text-align:center;
+}
+
+.cta h2 {
+  font-size:clamp(27px,4vw,40px);
+  letter-spacing:-1.5px;
+  margin-bottom:15px;
+}
+
+.cta p {
+  max-width:570px;
+  margin:0 auto 26px;
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.8;
+}
+
+/* RISK */
+
+.risk {
+  padding:23px 25px;
+  border:1px solid rgba(255,193,87,.15);
+  border-radius:15px;
+  background:rgba(255,193,87,.045);
+  color:#c6b995;
+  font-size:11px;
+  line-height:1.8;
+  margin-top:35px;
+}
+
+/* FOOTER */
+
+footer {
+  padding:45px 0 25px;
+  border-top:1px solid var(--border);
+  background:#070d19;
+}
+
+.footer-grid {
+  display:flex;
+  justify-content:space-between;
+  gap:30px;
+  flex-wrap:wrap;
+  margin-bottom:35px;
+}
+
+.footer-about {max-width:340px}
+
+.footer-about p {
+  margin-top:14px;
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.8;
+}
+
+.footer-links h4 {
+  font-size:12px;
+  margin-bottom:15px;
+}
+
+.footer-links a {
+  display:block;
+  margin:11px 0;
+  color:var(--muted);
+  font-size:12px;
+}
+
+.footer-links a:hover {color:var(--green)}
+
+.copyright {
+  border-top:1px solid var(--border);
+  padding-top:20px;
+  color:#687891;
+  font-size:10px;
+  text-align:center;
+}
+
+/* RESPONSIVE */
+
+@media(max-width:850px) {
+  .hero-grid {grid-template-columns:1fr;gap:15px}
+  .hero {padding:75px 0 55px}
+  .visual {min-height:360px}
+  .trust-grid {grid-template-columns:repeat(2,1fr)}
+  .feature-grid {grid-template-columns:repeat(2,1fr)}
+}
+
+@media(max-width:650px) {
+  .nav {min-height:68px}
+  .nav-links {
+    display:none;
+    position:absolute;
+    top:68px;
+    left:0;
+    right:0;
+    padding:20px 5%;
+    background:#0c1729;
+    border-bottom:1px solid var(--border);
+    flex-direction:column;
+    align-items:flex-start;
+    gap:20px;
+  }
+  .nav-links.open {display:flex}
+  .menu-btn {display:block}
+  .nav-actions .btn-outline {display:none}
+  .brand {font-size:18px}
+  .logo {width:39px;height:39px}
+  .hero h1 {letter-spacing:-1.8px}
+  .market-grid,.steps-grid {grid-template-columns:1fr}
+  .feature-grid {grid-template-columns:1fr}
+  section.content-section {padding:65px 0}
+  .trust-item {justify-content:flex-start}
+  .visual {min-height:320px;transform:scale(.88)}
+  .float-card.one {right:-5px}
+  .float-card.two {left:-5px}
+  .cta {padding:55px 20px}
+}
+
+@media(max-width:390px) {
+  .hero-buttons .btn {width:100%}
+  .trust-grid {gap:15px}
+  .trust-item {font-size:10px}
+  .visual {transform:scale(.77);margin:-25px 0}
+}
+</style>
 </head>
+
 <body>
+  
+<header>
+  <div class="container nav">
 
-<header class="navbar">
-  <a class="brand" href="index.html">
-    <span class="brand-icon">S</span>
-    SenteBot <span class="ai">AI</span>
-  </a>
+    <a href="index.html" class="brand">
+      <div class="logo">S</div>
+      <div class="brand-name">SenteBot <span>AI</span></div>
+    </a>
 
-  <button class="theme-toggle" id="themeToggle">☀ / ☾</button>
+    <nav class="nav-links" id="navLinks">
+      <a href="#home">Home</a>
+      <a href="#markets">Markets</a>
+      <a href="#features">Features</a>
+      <a href="#how-it-works">How It Works</a>
+    </nav>
+
+    <div class="nav-actions">
+      <a href="login.html" class="btn btn-outline">Log In</a>
+      <a href="register.html" class="btn btn-primary">Get Started ↗</a>
+      <button class="menu-btn" id="menuBtn" aria-label="Open menu">☰</button>
+    </div>
+
+  </div>
 </header>
 
-<main class="hero">
-  <div class="hero-content">
-    <span class="eyebrow">SMART FINANCIAL MANAGEMENT</span>
+<main>
 
-    <h1>Welcome to <span>SenteBot AI</span></h1>
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="container hero-grid">
 
-    <p>
-      A modern platform designed to help you manage your
-      account, monitor financial activity and keep track
-      of your investment records.
-    </p>
+    <div>
+      <div class="eyebrow">
+        <span class="dot"></span>
+        SMARTER FINANCIAL TECHNOLOGY
+      </div>
 
-    <div class="hero-actions">
-      <a href="register.html" class="btn primary">Create Account</a>
-      <a href="login.html" class="btn secondary">Sign In</a>
+      <h1>
+        <span class="static-text">Explore the Future of</span>
+        <span class="typed-wrap">
+          <span id="typedText"></span><span class="cursor"></span>
+        </span>
+      </h1>
+
+      <p class="hero-description">
+        Discover a modern financial technology platform designed to
+        bring forex market education, cryptocurrency insights and
+        investment management into one connected experience.
+        Explore opportunities, understand market movements and manage
+        your financial journey with confidence.
+      </p>
+
+      <div class="hero-buttons">
+        <a href="register.html" class="btn btn-primary">
+          Create Your Account ↗
+        </a>
+        <a href="#markets" class="btn btn-outline">
+          Explore Markets →
+        </a>
+      </div>
+
+      <p class="hero-note">
+        Built for a connected financial future. Market participation
+        involves risk; returns are never guaranteed.
+      </p>
     </div>
 
-    <div class="features">
-      <div class="feature">
-        <span>🔐</span>
-        <strong>Secure Access</strong>
-        <small>Account authentication</small>
+    <div class="visual">
+      <div class="orbit"></div>
+      <div class="center-glow">
+        <div class="center-logo">S</div>
       </div>
 
-      <div class="feature">
-        <span>📊</span>
-        <strong>Clear Records</strong>
-        <small>Track account activity</small>
+      <div class="float-card one">
+        <small>PLATFORM</small>
+        <strong class="green">SenteBot AI</strong>
       </div>
 
-      <div class="feature">
-        <span>⚡</span>
-        <strong>Smart Interface</strong>
-        <small>Simple navigation</small>
+      <div class="float-card two">
+        <small>MARKET ACCESS</small>
+        <strong>Forex & Digital Assets</strong>
       </div>
+
+      <div class="float-card three">
+        <small>EXPERIENCE</small>
+        <strong class="green">Smart Finance</strong>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- TRUST STRIP -->
+<div class="trust-strip">
+  <div class="container trust-grid">
+    <div class="trust-item">
+      <div class="trust-icon">⌁</div>
+      Modern Technology
+    </div>
+    <div class="trust-item">
+      <div class="trust-icon">◈</div>
+      Digital Finance
+    </div>
+    <div class="trust-item">
+      <div class="trust-icon">◎</div>
+      User-Focused Design
+    </div>
+    <div class="trust-item">
+      <div class="trust-icon">◇</div>
+      Connected Experience
     </div>
   </div>
+</div>
 
-  <div class="hero-visual">
-    <div class="visual-card">
-      <div class="visual-logo">S</div>
-      <h2>SenteBot AI</h2>
-      <p>Your financial activity, organized.</p>
-      <div class="visual-line"></div>
-      <div class="visual-line short"></div>
-      <div class="visual-footer">SMART • SIMPLE • SECURE</div>
+<!-- MARKETS -->
+<section class="content-section" id="markets">
+  <div class="container">
+
+    <div class="section-heading">
+      <div class="section-tag">EXPLORE FINANCIAL MARKETS</div>
+      <h2>Two Worlds. One Financial Platform.</h2>
+      <p>
+        Explore traditional currency markets and the rapidly evolving
+        digital asset ecosystem through one modern platform.
+      </p>
+    </div>
+
+    <div class="market-grid">
+
+      <article class="market-card">
+        <div class="market-icon">↗</div>
+        <h3>Forex Trading</h3>
+        <p>
+          Discover the foreign exchange market, where currencies are
+          traded in pairs and exchange rates respond to global economic
+          developments, interest rates and market sentiment.
+        </p>
+
+        <div class="market-features">
+          <span>Currency market insights</span>
+          <span>Major and minor currency pairs</span>
+          <span>Market education and analysis</span>
+          <span>Understand global exchange movements</span>
+        </div>
+      </article>
+
+      <article class="market-card">
+        <div class="market-icon">₿</div>
+        <h3>Cryptocurrency Investment</h3>
+        <p>
+          Explore blockchain technology and digital assets. Understand
+          how cryptocurrency markets work, examine market developments
+          and learn about the opportunities and risks of digital finance.
+        </p>
+
+        <div class="market-features">
+          <span>Digital asset education</span>
+          <span>Cryptocurrency market insights</span>
+          <span>Blockchain technology awareness</span>
+          <span>Understand digital asset risks</span>
+        </div>
+      </article>
+
     </div>
   </div>
+</section>
+
+<!-- FEATURES -->
+<section class="content-section features-section" id="features">
+  <div class="container">
+
+    <div class="section-heading">
+      <div class="section-tag">THE SENTEbot ADVANTAGE</div>
+      <h2>Technology Meets Financial Ambition</h2>
+      <p>
+        A streamlined platform experience built around accessibility,
+        account management and financial technology.
+      </p>
+    </div>
+
+    <div class="feature-grid">
+
+      <article class="feature-card">
+        <div class="feature-icon">◈</div>
+        <h3>Smart Dashboard</h3>
+        <p>
+          Access your account information, wallet overview and
+          platform activity through one organized dashboard.
+        </p>
+      </article>
+
+      <article class="feature-card">
+        <div class="feature-icon">⌘</div>
+        <h3>Account Management</h3>
+        <p>
+          Manage your account, review activity and access your
+          available platform features in one place.
+        </p>
+      </article>
+
+      <article class="feature-card">
+        <div class="feature-icon">↗</div>
+        <h3>Market Awareness</h3>
+        <p>
+          Build your understanding of forex and cryptocurrency
+          markets with an informed approach to financial decisions.
+        </p>
+      </article>
+
+      <article class="feature-card">
+        <div class="feature-icon">◉</div>
+        <h3>Convenient Access</h3>
+        <p>
+          Enjoy a responsive experience designed for mobile devices,
+          tablets and desktop screens.
+        </p>
+      </article>
+
+      <article class="feature-card">
+        <div class="feature-icon">⌁</div>
+        <h3>Financial Tracking</h3>
+        <p>
+          Review available account information and transaction
+          activity through your personal dashboard.
+        </p>
+      </article>
+
+      <article class="feature-card">
+        <div class="feature-icon">✧</div>
+        <h3>Modern Interface</h3>
+        <p>
+          Navigate a refined fintech interface designed for clarity,
+          usability and a consistent platform experience.
+        </p>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="content-section" id="how-it-works">
+  <div class="container">
+
+    <div class="section-heading">
+      <div class="section-tag">GETTING STARTED</div>
+      <h2>Your Journey Starts Here</h2>
+      <p>
+        Access the platform through a straightforward account
+        registration and login experience.
+      </p>
+    </div>
+
+    <div class="steps-grid">
+
+      <article class="step">
+        <div class="step-number">01</div>
+        <h3>Create Your Account</h3>
+        <p>
+          Register your account and provide the required information
+          to get started with SenteBot AI.
+        </p>
+      </article>
+
+      <article class="step">
+        <div class="step-number">02</div>
+        <h3>Access Your Dashboard</h3>
+        <p>
+          Log in to explore your account, available platform features and review your account
+          information from one convenient location.
+        </p>
+      </article>
+
+      <article class="step">
+        <div class="step-number">03</div>
+        <h3>Explore Opportunities</h3>
+        <p>
+          Explore forex and cryptocurrency information, review
+          available platform services and make informed decisions.
+        </p>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<!-- CALL TO ACTION -->
+<section class="content-section">
+  <div class="container">
+
+    <div class="cta">
+      <div class="section-tag">START YOUR JOURNEY</div>
+
+      <h2>Step Into the Future of Finance</h2>
+
+      <p>
+        Join SenteBot AI and experience a modern financial technology
+        platform designed to bring digital finance, account management
+        and market awareness together.
+      </p>
+
+      <a href="register.html" class="btn btn-primary">
+        Get Started Today ↗
+      </a>
+
+      <p style="margin-top:20px;margin-bottom:0;font-size:12px;">
+        Already registered?
+        <a href="login.html" style="color:var(--green);font-weight:800;">
+          Log in to your account
+        </a>
+      </p>
+    </div>
+
+    <div class="risk">
+      <strong>Important Risk Notice:</strong>
+      Forex trading and cryptocurrency investments involve significant
+      financial risk and may result in partial or total loss of capital.
+      Digital asset prices can be highly volatile. Information on this
+      website is for general informational purposes and is not financial
+      advice, a guaranteed return, or a promise of investment performance.
+      Always understand the risks before making financial decisions.
+    </div>
+
+  </div>
+</section>
+
 </main>
 
+<!-- FOOTER -->
 <footer>
-  © 2026 SenteBot AI. All rights reserved.
+  <div class="container">
+
+    <div class="footer-grid">
+
+      <div class="footer-about">
+        <a href="index.html" class="brand">
+          <div class="logo">S</div>
+          <div class="brand-name">SenteBot <span>AI</span></div>
+        </a>
+
+        <p>
+          SenteBot AI is a financial technology platform focused on
+          bringing modern digital finance experiences, account
+          management and market awareness together.
+        </p>
+      </div>
+
+      <div class="footer-links">
+        <h4>PLATFORM</h4>
+        <a href="#home">Home</a>
+        <a href="#markets">Markets</a>
+        <a href="#features">Features</a>
+        <a href="#how-it-works">How It Works</a>
+      </div>
+
+      <div class="footer-links">
+        <h4>ACCOUNT</h4>
+        <a href="register.html">Create Account</a>
+        <a href="login.html">Log In</a>
+        <a href="dashboard.html">Dashboard</a>
+      </div>
+
+      <div class="footer-links">
+        <h4>MARKETS</h4>
+        <a href="#markets">Forex Trading</a>
+        <a href="#markets">Cryptocurrency</a>
+      </div>
+
+    </div>
+
+    <div class="copyright">
+      © <span id="currentYear">2026</span> SenteBot AI. All rights reserved.
+    </div>
+
+  </div>
 </footer>
 
 <script>
-const toggle = document.getElementById("themeToggle");
+/* =====================================
+   ANIMATED HERO TYPING EFFECT
+===================================== */
 
-toggle.addEventListener("click", () => {
-  document.body.classList.toggle("light");
-  localStorage.setItem(
-    "sentebot-theme",
-    document.body.classList.contains("light") ? "light" : "dark"
-  );
+const typedText = document.getElementById("typedText");
+
+const phrases = [
+  "Forex Trading",
+  "Cryptocurrency Investment"
+];
+
+let phraseIndex = 0;
+let characterIndex = 0;
+let deleting = false;
+
+function typeEffect() {
+  const currentPhrase = phrases[phraseIndex];
+
+  if (!deleting) {
+    typedText.textContent =
+      currentPhrase.substring(0, characterIndex + 1);
+
+    characterIndex++;
+
+    if (characterIndex === currentPhrase.length) {
+      deleting = true;
+      setTimeout(typeEffect, 1700);
+      return;
+    }
+
+    setTimeout(typeEffect, 105);
+
+  } else {
+    typedText.textContent =
+      currentPhrase.substring(0, characterIndex - 1);
+
+    characterIndex--;
+
+    if (characterIndex === 0) {
+      deleting = false;
+      phraseIndex = (phraseIndex + 1) % phrases.length;
+
+      setTimeout(typeEffect, 400);
+      return;
+    }
+
+    setTimeout(typeEffect, 45);
+  }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  setTimeout(typeEffect, 500);
 });
 
-if (localStorage.getItem("sentebot-theme") === "light") {
-  document.body.classList.add("light");
-}
+
+/* =====================================
+   MOBILE NAVIGATION
+===================================== */
+
+const menuBtn = document.getElementById("menuBtn");
+const navLinks = document.getElementById("navLinks");
+
+menuBtn.addEventListener("click", () => {
+  const isOpen = navLinks.classList.toggle("open");
+
+  menuBtn.textContent = isOpen ? "✕" : "☰";
+  menuBtn.setAttribute("aria-expanded", String(isOpen));
+});
+
+navLinks.querySelectorAll("a").forEach(link => {
+  link.addEventListener("click", () => {
+    navLinks.classList.remove("open");
+    menuBtn.textContent = "☰";
+    menuBtn.setAttribute("aria-expanded", "false");
+  });
+});
+
+
+/* =====================================
+   AUTOMATIC COPYRIGHT YEAR
+===================================== */
+
+document.getElementById("currentYear").textContent =
+  new Date().getFullYear();
+
 </script>
 
 </body>
