@@ -3,7 +3,7 @@ import { getAuth } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-aut
 import { getDatabase } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
 
 const firebaseConfig = {
-  apiKey: "AIzaSyB-F1H35ybvt3LM4YoPvgkmHOdvRnARls",
+  apiKey: "AIzaSyB-fH1F35ybvt3LM4YoPvgkmHOdvRnARls",
   authDomain: "sentebot-ai.firebaseapp.com",
   databaseURL: "https://sentebot-ai-default-rtdb.europe-west1.firebasedatabase.app",
   projectId: "sentebot-ai",
