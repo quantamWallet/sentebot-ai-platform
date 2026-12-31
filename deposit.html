@@ -617,7 +617,9 @@ a:hover {
 
 <main class="page" id="pageContent" aria-busy="true">
 
-<div id="authGate" style="display:none"></div>\n\n<header class="brand">
+<div id="authGate" style="display:none"></div>
+
+<header class="brand">
   <div class="brand-mark" aria-label="SenteBot AI logo">
     <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
       <path d="M9 32.5 17.5 15l6.5 12 6.5-12L39 32.5"
@@ -870,6 +872,7 @@ let currentUser = null;
 let currentUserProfile = null;
 let numberCopied = false;
 let submitting = false;
+let authCheckPending = false;
 let profileListener = null;
 
 /*
@@ -881,7 +884,11 @@ let profileListener = null;
 */
 
 let authResolved = false;
-let authObserverStarted = false;
+let authStateError = null;
+let resolveAuthState;
+const authStateReady = new Promise(resolve => {
+  resolveAuthState = resolve;
+});
 
 function showAccountError(title, detail) {
   console.error(title + ": " + detail);
@@ -930,7 +937,15 @@ auth.onAuthStateChanged(
   user => {
     currentUser = user || null;
 
+    if (!authResolved) {
+      authResolved = true;
+      resolveAuthState();
+    }
+
+    pageContent.setAttribute("aria-busy", "false");
+
     if (!user) {
+      currentUserProfile = null;
       // Do not redirect or hide the page. The user may already have
       // access to this page through the site's own navigation flow.
       console.warn("No Firebase Auth user is currently available in this browser session.");
@@ -967,6 +982,12 @@ auth.onAuthStateChanged(
   },
   error => {
     console.error("Firebase authentication-state error:", error);
+    authStateError = error;
+    if (!authResolved) {
+      authResolved = true;
+      resolveAuthState();
+    }
+    pageContent.setAttribute("aria-busy", "false");
     showAccountError(
       "Login session could not be checked",
       error.code || error.message || "Unknown authentication error"
@@ -1059,6 +1080,19 @@ depositForm.addEventListener("submit", async event => {
 
   if (!formSection.classList.contains("show")) {
     showStatus("Please complete the payment steps first.", "error");
+    return;
+  }
+
+  if (authCheckPending) return;
+  authCheckPending = true;
+  await authStateReady;
+  authCheckPending = false;
+
+  if (authStateError) {
+    showStatus(
+      "Your login session could not be verified. Please reload the page and try again.",
+      "error"
+    );
     return;
   }
 
