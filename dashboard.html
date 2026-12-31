@@ -468,6 +468,14 @@ document.querySelectorAll(".nav-btn").forEach(button => {
 
 });
 
+const requestedPage = window.location.hash.slice(1);
+if (
+  requestedPage &&
+  document.getElementById(requestedPage)?.classList.contains("page")
+) {
+  showPage(requestedPage);
+}
+
 /* =========================================
    PAGE BUTTONS
 ========================================= */
