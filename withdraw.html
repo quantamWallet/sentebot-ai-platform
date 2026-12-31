@@ -205,13 +205,9 @@ input::placeholder {color:#66758d}
 
     <label class="network-option" id="airtelOption">
       <input type="radio" name="network" value="AIRTEL">
-      <div class="network-logo airtel-logo">
-        <svg viewBox="0 0 60 60" xmlns="http://www.w3.org/2000/svg">
-          <path d="M44 8C30 5 13 14 10 28 7 42 17 52 30 51
-                   42 50 51 41 50 31 49 22 42 17 34 19
-                   25 21 21 29 24 37 26 43 33 45 39 41
-                   C32 42 29 37 32 32 35 26 43 26 47 31
-                   C51 20 50 13 44 8Z" fill="#ED1C24"/>
+      <div class="network-logo airtel-logo" aria-label="Airtel">
+        <svg viewBox="0 0 60 60" role="img" aria-hidden="true">
+          <path d="M43.6 8.5c-12.5-2.7-26 4.1-30.7 15.7-4.9 12.1 1.4 24.9 14 27.1 11.6 2 22.8-5.8 23.7-16.8.7-8.5-5-16.3-13.1-17.5-7.5-1.1-14.4 3.8-15.5 10.9-1 6.2 3.1 11.8 9.2 12.6 3.5.5 7-.6 9.4-3-5.2 1.2-9.2-2-8.7-6.3.4-3.7 4.1-6.3 7.8-5.5 3.2.7 5.3 3.5 5.1 6.7 4.8-8.7 3.6-18.7-1.2-23.9Z" fill="#ED1C24"/>
         </svg>
       </div>
       <div class="network-name">Airtel Money</div>
@@ -289,7 +285,7 @@ input::placeholder {color:#66758d}
 // ================================================
 
 const firebaseConfig = {
-  apiKey: "AIzaSyB-f1H35ybvt3LM4YoPvgkmHOdvRnARls",
+  apiKey: "AIzaSyB-fH1F35ybvt3LM4YoPvgkmHOdvRnARls",
   authDomain: "sentebot-ai.firebaseapp.com",
   databaseURL: "https://sentebot-ai-default-rtdb.europe-west1.firebasedatabase.app",
   projectId: "sentebot-ai",
@@ -353,11 +349,14 @@ function clearMessage() {
 
 const supportedCountryCodes = [
   "256", // Uganda
-  "254", // Kenya
-  "255", // Tanzania
   "250", // Rwanda
   "211", // South Sudan
+  "265", // Malawi
+  "260", // Zambia
+  "254", // Kenya
+  "255", // Tanzania
   "257", // Burundi
+  "243", // DR Congo
   "251", // Ethiopia
   "233", // Ghana
   "234", // Nigeria
@@ -365,6 +364,24 @@ const supportedCountryCodes = [
   "1",   // USA/Canada
   "44"   // United Kingdom
 ];
+
+const nationalNumberLengths = {
+  "1": 10,
+  "27": 9,
+  "44": 10,
+  "211": 9,
+  "233": 9,
+  "234": 10,
+  "243": 9,
+  "250": 9,
+  "251": 9,
+  "254": 9,
+  "255": 9,
+  "256": 9,
+  "257": 8,
+  "260": 9,
+  "265": 9
+};
 
 function getCountryCodeFromSavedPhone(phone) {
   const value = String(phone || "").trim();
@@ -380,10 +397,12 @@ function getCountryCodeFromSavedPhone(phone) {
   ) || "";
 }
 
-// This implementation supports national mobile numbers
-// beginning with 7 and containing 9 national digits.
 function isValidNationalNumber(digits) {
-  return /^[7][0-9]{8}$/.test(digits);
+  const expectedLength = nationalNumberLengths[countryCode];
+
+  return Number.isInteger(expectedLength) &&
+    digits.length === expectedLength &&
+    /^\d+$/.test(digits);
 }
 
 // ================================================
@@ -427,7 +446,7 @@ function renderMaskedPhone() {
 function setNationalDigits(value) {
   nationalDigits = String(value || "")
     .replace(/\D/g, "")
-    .slice(0, 9);
+    .slice(0, nationalNumberLengths[countryCode] || 10);
 
   renderMaskedPhone();
 }
@@ -563,11 +582,13 @@ function startProfilePhoneListener(uid) {
         nationalDigits = "";
         renderMaskedPhone();
         showMessage(
-          "Enter the mobile number after the country prefix. The number must begin with 7 and contain 9 digits."
+          "Enter the mobile number after the country prefix using the correct number of digits."
         );
       }
 
-      phoneInput.placeholder = "+" + countryCode + " 7•• ••• •••";
+      phoneInput.placeholder =
+        "+" + countryCode + " " +
+        "•".repeat(nationalNumberLengths[countryCode] || 9);
       document.getElementById("phoneHint").textContent =
         "International prefix is taken from your registered account. Middle digits stay hidden while typing.";
 
@@ -603,19 +624,25 @@ function startWalletListener(uid) {
   document.getElementById("balance").textContent = "Connecting...";
   updateFormState();
 
-  walletBalanceRef = db.ref(
-    "financialAccounts/" + uid +
-    "/wallet/availableBalance"
-  );
+  walletBalanceRef = db.ref("financialAccounts/" + uid);
 
   walletBalanceRef.on(
     "value",
     snapshot => {
-      const value = snapshot.val();
+      const account = snapshot.val();
+      const wallet = account && account.wallet;
+      const rawValue = wallet && wallet.availableBalance !== undefined
+        ? wallet.availableBalance
+        : account && account.availableBalance;
+      const value =
+        typeof rawValue === "number"
+          ? rawValue
+          : typeof rawValue === "string" && rawValue.trim()
+            ? Number(rawValue)
+            : NaN;
 
       if (
-        typeof value !== "number" ||
-        !Number.isFinite(value) ||
+        !Number.isSafeInteger(value) ||
         value < 0
       ) {
         balanceLoaded = false;
@@ -823,7 +850,7 @@ submitBtn.addEventListener("click", async () => {
 
   if (!countryCode || !isValidNationalNumber(nationalDigits)) {
     showMessage(
-      "Enter a valid mobile number beginning with 7 after the country prefix."
+      "Enter a valid mobile number after the country prefix."
     );
     return;
   }
