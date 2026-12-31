@@ -617,8 +617,6 @@ a:hover {
 
 <main class="page" id="pageContent" aria-busy="true">
 
-<div id="authGate" style="display:none"></div>
-
 <header class="brand">
   <div class="brand-mark" aria-label="SenteBot AI logo">
     <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -828,30 +826,17 @@ a:hover {
 
 </main>
 
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
-
-<script>
-/* FIREBASE CONFIGURATION */
-
-const firebaseConfig = {
-  apiKey: "AIzaSyB-f1H35ybvt3LM4YoPvgkmHOdvRnARls",
-  authDomain: "sentebot-ai.firebaseapp.com",
-  databaseURL: "https://sentebot-ai-default-rtdb.europe-west1.firebasedatabase.app",
-  projectId: "sentebot-ai",
-  storageBucket: "sentebot-ai.firebasestorage.app",
-  messagingSenderId: "134028042849",
-  appId: "1:134028042849:web:c37c77bd3fcfbbf3a8c020",
-  measurementId: "G-2KBFFHBMLC"
-};
-
-if (!firebase.apps.length) {
-  firebase.initializeApp(firebaseConfig);
-}
-
-const auth = firebase.auth();
-const database = firebase.database();
+<script type="module">
+import { auth, db } from "./js/firebase.js";
+import { onAuthStateChanged } from
+  "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+import {
+  onValue,
+  push,
+  ref,
+  serverTimestamp,
+  set
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
 
 /* PAGE ELEMENTS */
 
@@ -865,7 +850,6 @@ const formStatus = document.getElementById("formStatus");
 const progressFill = document.getElementById("progressFill");
 const progressText = document.getElementById("progressText");
 const stepLabel = document.getElementById("stepLabel");
-const authGate = document.getElementById("authGate");
 const pageContent = document.getElementById("pageContent");
 
 let currentUser = null;
@@ -875,20 +859,9 @@ let submitting = false;
 let authCheckPending = false;
 let profileListener = null;
 
-/*
-  AUTHENTICATION + LIVE PROFILE
+/* AUTHENTICATION + LIVE PROFILE */
 
-  The first onAuthStateChanged callback tells us when Firebase has
-  restored its persisted session. Do not call setPersistence here:
-  the login page should decide the persistence mode when signing in.
-*/
-
-let authResolved = false;
 let authStateError = null;
-let resolveAuthState;
-const authStateReady = new Promise(resolve => {
-  resolveAuthState = resolve;
-});
 
 function showAccountError(title, detail) {
   console.error(title + ": " + detail);
@@ -899,48 +872,10 @@ function showAccountError(title, detail) {
   }
 }
 
-function startLiveUserProfile(uid) {
-  const userProfileRef = database.ref("users").child(uid);
-
-  profileListener = userProfileRef.on(
-    "value",
-    snapshot => {
-      currentUserProfile = snapshot.val();
-
-      // A profile record is useful for live user details, but its absence
-      // must not be treated as an authentication failure. Authentication
-      // is established by Firebase Auth, not by the presence of this node.
-      if (!currentUserProfile) {
-        console.warn("No users/" + uid + " profile record was found.");
-      }
-
-      authGate.style.display = "none";
-      pageContent.setAttribute("aria-busy", "false");
-    },
-    error => {
-      console.error("Realtime Database profile read failed:", error);
-
-      // The user is still authenticated. Explain the database read failure
-      // instead of incorrectly sending the user back to the login page.
-      showAccountError(
-        "Profile database read failed",
-        "Firebase Authentication confirms that you are signed in, but " +
-        "Realtime Database could not read users/" + uid + ". " +
-        "Error: " + (error.code || error.message || "Unknown database error") +
-        ". Check the users/$uid .read rule and the database URL."
-      );
-    }
-  );
-}
-
-auth.onAuthStateChanged(
+onAuthStateChanged(
+  auth,
   user => {
     currentUser = user || null;
-
-    if (!authResolved) {
-      authResolved = true;
-      resolveAuthState();
-    }
 
     pageContent.setAttribute("aria-busy", "false");
 
@@ -954,14 +889,13 @@ auth.onAuthStateChanged(
 
     // Attach one live profile listener for the authenticated UID.
     if (profileListener && profileListener.uid !== user.uid) {
-      database.ref("users").child(profileListener.uid).off("value", profileListener.callback);
+      profileListener.unsubscribe();
       profileListener = null;
     }
 
     if (!profileListener) {
-      const userProfileRef = database.ref("users").child(user.uid);
-      const callback = userProfileRef.on(
-        "value",
+      const unsubscribe = onValue(
+        ref(db, "users/" + user.uid),
         snapshot => {
           currentUserProfile = snapshot.val();
           if (!currentUserProfile) {
@@ -977,16 +911,12 @@ auth.onAuthStateChanged(
           );
         }
       );
-      profileListener = { uid: user.uid, callback: callback };
+      profileListener = { uid: user.uid, unsubscribe: unsubscribe };
     }
   },
   error => {
     console.error("Firebase authentication-state error:", error);
     authStateError = error;
-    if (!authResolved) {
-      authResolved = true;
-      resolveAuthState();
-    }
     pageContent.setAttribute("aria-busy", "false");
     showAccountError(
       "Login session could not be checked",
@@ -1085,7 +1015,17 @@ depositForm.addEventListener("submit", async event => {
 
   if (authCheckPending) return;
   authCheckPending = true;
-  await authStateReady;
+  try {
+    await auth.authStateReady();
+  } catch (error) {
+    authCheckPending = false;
+    console.error("Firebase authentication initialization failed:", error);
+    showStatus(
+      "Your login session could not be verified. Please reload the page and try again.",
+      "error"
+    );
+    return;
+  }
   authCheckPending = false;
 
   if (authStateError) {
@@ -1152,10 +1092,7 @@ depositForm.addEventListener("submit", async event => {
   try {
     const uid = user.uid;
 
-    const depositRef = database
-      .ref("deposits")
-      .child(uid)
-      .push();
+    const depositRef = push(ref(db, "deposits/" + uid));
 
     const depositData = {
       uid: uid,
@@ -1166,10 +1103,10 @@ depositForm.addEventListener("submit", async event => {
       agentName: "HANIFA NAMUNGHOLO",
       transactionReference: transactionReference,
       status: "pending",
-      createdAt: firebase.database.ServerValue.TIMESTAMP
+      createdAt: serverTimestamp()
     };
 
-    await depositRef.set(depositData);
+    await set(depositRef, depositData);
 
     showStatus(
       "Your deposit request has been submitted and is pending payment verification.",
@@ -1206,8 +1143,7 @@ depositForm.addEventListener("submit", async event => {
 });
 window.addEventListener("beforeunload", () => {
   if (profileListener) {
-    database.ref("users").child(profileListener.uid)
-      .off("value", profileListener.callback);
+    profileListener.unsubscribe();
   }
 });
 
