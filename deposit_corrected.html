@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080e1d">
+<meta name="description" content="Make an MTN Mobile Money deposit to SenteBot AI.">
+<title>Deposit | SenteBot AI</title>
+
+<style>
+:root {
+  --bg:#080e1d;
+  --surface:#111d32;
+  --surface2:#0b1629;
+  --text:#f5f8ff;
+  --muted:#8c9bb3;
+  --accent:#32e6ad;
+  --blue:#548bff;
+  --border:rgba(255,255,255,.085);
+  --danger:#ff879a;
+  --mtn-yellow:#ffcc00;
+  --mtn-blue:#005b7f;
+}
+
+* {
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+}
+
+body {
+  min-height:100vh;
+  font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  color:var(--text);
+  background:
+    radial-gradient(ellipse at 10% 5%,rgba(39,214,161,.13),transparent 32%),
+    radial-gradient(ellipse at 95% 90%,rgba(64,112,255,.14),transparent 35%),
+    linear-gradient(145deg,#080e1d,#0b1426 55%,#080e1d);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  padding:30px 16px;
+  overflow-x:hidden;
+}
+
+body:before {
+  content:"";
+  position:fixed;
+  width:280px;
+  height:280px;
+  border:1px solid rgba(50,230,173,.07);
+  border-radius:50%;
+  top:-170px;
+  right:-100px;
+  pointer-events:none;
+}
+
+.page {
+  width:100%;
+  max-width:465px;
+  position:relative;
+  z-index:1;
+}
+
+/* SENTE BOT BRAND - LEFT ALIGNED */
+
+.brand {
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  gap:14px;
+  text-align:left;
+  margin:0 0 25px 4px;
+}
+
+.brand-mark {
+  width:66px;
+  height:66px;
+  flex:0 0 66px;
+  border-radius:21px;
+  display:grid;
+  place-items:center;
+  background:linear-gradient(145deg,#173c3b,#102a36);
+  border:1px solid rgba(50,230,173,.35);
+  box-shadow:
+    0 12px 38px rgba(39,214,161,.13),
+    inset 0 1px rgba(255,255,255,.12);
+}
+
+.brand-mark svg {
+  width:43px;
+  height:43px;
+}
+
+.brand-copy {
+  min-width:0;
+}
+
+.brand h1 {
+  font-size:25px;
+  font-weight:850;
+  letter-spacing:-.8px;
+  line-height:1.2;
+}
+
+.brand h1 span {
+  color:var(--accent);
+}
+
+.brand p {
+  font-size:11px;
+  color:var(--muted);
+  margin-top:6px;
+  line-height:1.5;
+  letter-spacing:.1px;
+}
+
+/* MAIN CARD */
+
+.deposit-card {
+  position:relative;
+  overflow:hidden;
+  padding:30px 27px 25px;
+  border-radius:25px;
+  background:linear-gradient(145deg,rgba(21,35,59,.97),rgba(12,23,41,.98));
+  border:1px solid var(--border);
+  box-shadow:
+    0 28px 90px rgba(0,0,0,.42),
+    inset 0 1px rgba(255,255,255,.045);
+  backdrop-filter:blur(20px);
+}
+
+.deposit-card:before {
+  content:"";
+  position:absolute;
+  height:2px;
+  top:0;
+  left:12%;
+  right:12%;
+  background:linear-gradient(90deg,transparent,var(--accent),#438dff,transparent);
+  opacity:.8;
+}
+
+.card-heading {
+  margin-bottom:22px;
+}
+
+.eyebrow {
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  color:var(--accent);
+  font-size:10px;
+  font-weight:850;
+  letter-spacing:1.4px;
+  text-transform:uppercase;
+  margin-bottom:11px;
+}
+
+.eyebrow:before {
+  content:"";
+  width:17px;
+  height:2px;
+  background:var(--accent);
+  border-radius:5px;
+}
+
+.card-heading h2 {
+  font-size:25px;
+  font-weight:820;
+  letter-spacing:-.8px;
+  margin-bottom:8px;
+}
+
+.card-heading p {
+  font-size:12px;
+  color:var(--muted);
+  line-height:1.65;
+}
+
+/* PROGRESS */
+
+.progress-label {
+  display:flex;
+  justify-content:space-between;
+  gap:10px;
+  font-size:9px;
+  font-weight:850;
+  letter-spacing:.7px;
+  color:var(--muted);
+  margin-bottom:9px;
+}
+
+.progress-track {
+  height:5px;
+  background:rgba(255,255,255,.08);
+  border-radius:10px;
+  overflow:hidden;
+  margin-bottom:23px;
+}
+
+.progress-fill {
+  width:50%;
+  height:100%;
+  background:linear-gradient(90deg,var(--accent),var(--blue));
+  border-radius:10px;
+  transition:width .3s ease;
+}
+
+.progress-fill.complete {
+  width:100%;
+}
+
+/* UPDATED MTN MOMO BRAND MARK */
+
+.payment-method {
+  display:flex;
+  align-items:center;
+  gap:13px;
+  padding:15px;
+  border:1px solid var(--border);
+  background:rgba(5,14,29,.55);
+  border-radius:16px;
+  margin-bottom:17px;
+}
+
+.momo-logo {
+  width:68px;
+  height:68px;
+  flex:0 0 68px;
+  overflow:hidden;
+  border-radius:17px;
+  background:#fff;
+  box-shadow:0 7px 22px rgba(0,0,0,.2);
+}
+
+.momo-logo svg {
+  display:block;
+  width:100%;
+  height:100%;
+}
+
+.payment-title {
+  font-size:15px;
+  font-weight:850;
+  letter-spacing:-.3px;
+}
+
+.payment-subtitle {
+  font-size:10px;
+  color:var(--muted);
+  margin-top:5px;
+}
+
+/* AGENT DETAILS */
+
+.agent-card {
+  padding:17px;
+  background:rgba(5,14,29,.68);
+  border:1px solid var(--border);
+  border-radius:15px;
+}
+
+.small-label {
+  font-size:9px;
+  font-weight:850;
+  letter-spacing:1.1px;
+  color:var(--muted);
+  margin-bottom:8px;
+}
+
+.agent-name {
+  font-size:15px;
+  font-weight:850;
+  color:#fff;
+}
+
+.number-area {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  margin-top:18px;
+}
+
+.phone-number {
+  font-size:clamp(19px,5vw,24px);
+  font-weight:900;
+  letter-spacing:.5px;
+  color:var(--accent);
+}
+
+.copy-button {
+  border:1px solid rgba(255,204,0,.3);
+  background:var(--mtn-yellow);
+  color:#171717;
+  padding:12px;
+  border-radius:10px;
+  font-size:10px;
+  font-weight:900;
+  white-space:nowrap;
+  cursor:pointer;
+  transition:.2s;
+}
+
+.copy-button:active {
+  transform:scale(.97);
+}
+
+.copy-button.copied {
+  background:var(--accent);
+  border-color:var(--accent);
+  color:#06251d;
+}
+
+/* PAYMENT INSTRUCTIONS */
+
+.instruction {
+  display:flex;
+  align-items:flex-start;
+  gap:10px;
+  padding:13px;
+  border-radius:12px;
+  margin-top:15px;
+  background:rgba(255,204,0,.055);
+  border:1px solid rgba(255,204,0,.15);
+  color:#e8d49b;
+  font-size:11px;
+  line-height:1.7;
+}
+
+.instruction-icon {
+  color:var(--mtn-yellow);
+  font-size:17px;
+  flex-shrink:0;
+}
+
+/* PAID BUTTON */
+
+.paid-section {
+  margin-top:19px;
+}
+
+.paid-button {
+  width:100%;
+  min-height:53px;
+  border:1px solid rgba(50,230,173,.28);
+  border-radius:12px;
+  background:linear-gradient(110deg,#32e6ad,#13bd91);
+  color:#06251d;
+  font-size:12px;
+  font-weight:900;
+  letter-spacing:.5px;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  box-shadow:0 10px 28px rgba(39,214,161,.13);
+  transition:.2s;
+}
+
+.paid-button:hover:not(:disabled) {
+  filter:brightness(1.07);
+  transform:translateY(-1px);
+}
+
+.paid-button:disabled {
+  opacity:.5;
+  cursor:not-allowed;
+  transform:none;
+}
+
+.paid-hint {
+  text-align:center;
+  font-size:10px;
+  color:#71829b;
+  margin-top:10px;
+  line-height:1.6;
+}
+
+/* FORM */
+
+.form-section {
+  display:none;
+  margin-top:18px;
+  animation:rise .35s ease both;
+}
+
+.form-section.show {
+  display:block;
+}
+
+.form-title {
+  font-size:19px;
+  font-weight:850;
+  letter-spacing:-.5px;
+  margin-bottom:8px;
+}
+
+.form-description {
+  font-size:11px;
+  color:var(--muted);
+  line-height:1.7;
+  margin-bottom:20px;
+}
+
+.field {
+  margin-bottom:17px;
+}
+
+.field label {
+  display:block;
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:1px;
+  color:#c6d1e2;
+  margin-bottom:8px;
+}
+
+.input-wrap {
+  position:relative;
+}
+
+.input-wrap input {
+  width:100%;
+  height:52px;
+  border:1px solid var(--border);
+  background:rgba(5,14,29,.72);
+  color:white;
+  border-radius:12px;
+  padding:0 15px;
+  font-size:13px;
+  outline:none;
+  transition:border-color .2s,box-shadow .2s,background .2s;
+  font-family:inherit;
+}
+
+.input-wrap input::placeholder {
+  color:#61718b;
+}
+
+.input-wrap input:focus {
+  border-color:rgba(50,230,173,.65);
+  background:#0a192b;
+  box-shadow:0 0 0 3px rgba(50,230,173,.085);
+}
+
+.amount-wrap input {
+  padding-left:57px;
+}
+
+.amount-prefix {
+  position:absolute;
+  top:18px;
+  left:14px;
+  font-size:11px;
+  font-weight:850;
+  color:var(--accent);
+  pointer-events:none;
+}
+
+.helper {
+  color:#71829b;
+  font-size:10px;
+  margin-top:7px;
+  line-height:1.5;
+}
+
+.submit-button {
+  width:100%;
+  min-height:55px;
+  margin-top:5px;
+  border:0;
+  border-radius:13px;
+  background:linear-gradient(110deg,#32e6ad,#13bd91);
+  color:#06251d;
+  font-size:12px;
+  font-weight:900;
+  letter-spacing:.7px;
+  cursor:pointer;
+  box-shadow:0 10px 28px rgba(39,214,161,.17);
+  transition:.2s;
+}
+
+.submit-button:hover:not(:disabled) {
+  filter:brightness(1.07);
+  transform:translateY(-1px);
+}
+
+.submit-button:disabled {
+  opacity:.6;
+  cursor:not-allowed;
+  transform:none;
+}
+
+.status {
+  display:none;
+  margin-top:14px;
+  padding:12px 13px;
+  border-radius:11px;
+  font-size:11px;
+  line-height:1.6;
+  overflow-wrap:anywhere;
+}
+
+.status.show {
+  display:block;
+}
+
+.status.error {
+  background:rgba(255,100,124,.09);
+  border:1px solid rgba(255,100,124,.2);
+  color:#ff9baa;
+}
+
+.status.success {
+  background:rgba(39,214,161,.09);
+  border:1px solid rgba(39,214,161,.2);
+  color:#69e9bf;
+}
+
+.security {
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  gap:8px;
+  margin-top:22px;
+  color:#75849c;
+  font-size:10px;
+}
+
+.security svg {
+  width:15px;
+  height:15px;
+  color:var(--accent);
+}
+
+.footer {
+  text-align:center;
+  margin-top:18px;
+  font-size:10px;
+  color:#586780;
+  line-height:1.8;
+}
+
+.back-link {
+  display:block;
+  text-align:center;
+  margin-top:17px;
+  font-size:11px;
+}
+
+a {
+  color:var(--accent);
+  text-decoration:none;
+  font-weight:750;
+}
+
+a:hover {
+  text-decoration:underline;
+}
+
+@keyframes rise {
+  from {opacity:0;transform:translateY(12px)}
+  to {opacity:1;transform:translateY(0)}
+}
+
+@media(max-width:390px) {
+  .deposit-card {
+    padding:25px 17px 22px;
+  }
+
+  .brand {
+    gap:11px;
+    margin-left:0;
+  }
+
+  .brand-mark {
+    width:59px;
+    height:59px;
+    flex-basis:59px;
+    border-radius:18px;
+  }
+
+  .brand h1 {
+    font-size:23px;
+  }
+
+  .brand p {
+    font-size:10px;
+  }
+
+  .card-heading h2 {
+    font-size:23px;
+  }
+
+  .copy-button {
+    padding:11px 9px;
+    font-size:9px;
+  }
+}
+
+@media(prefers-reduced-motion:no-preference) {
+  .deposit-card {
+    animation:rise .55s ease both;
+  }
+
+  .brand {
+    animation:rise .4s ease both;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<main class="page" id="pageContent" aria-busy="true">
+
+<div id="authGate" style="
+  position:fixed;inset:0;z-index:9999;display:flex;
+  align-items:center;justify-content:center;padding:24px;
+  background:#080e1d;color:#f5f8ff;text-align:center;
+">
+  <div style="max-width:300px">
+    <div style="width:38px;height:38px;margin:0 auto 16px;border:3px solid rgba(50,230,173,.2);
+      border-top-color:#32e6ad;border-radius:50%;animation:authSpin .8s linear infinite"></div>
+    <div style="font-size:14px;font-weight:800">Checking your SenteBot account…</div>
+    <div style="font-size:11px;color:#8c9bb3;margin-top:8px;line-height:1.6">
+      Please wait while we securely restore your login session.
+    </div>
+  </div>
+</div>
+<style>
+@keyframes authSpin { to { transform:rotate(360deg); } }
+</style>
+
+<header class="brand">
+  <div class="brand-mark" aria-label="SenteBot AI logo">
+    <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M9 32.5 17.5 15l6.5 12 6.5-12L39 32.5"
+        stroke="#32E6AD" stroke-width="3.4"
+        stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M13 36h22"
+        stroke="#6BAEFF" stroke-width="2.6"
+        stroke-linecap="round"/>
+      <circle cx="24" cy="9" r="3" fill="#32E6AD"/>
+    </svg>
+  </div>
+
+  <div class="brand-copy">
+    <h1>SenteBot <span>AI</span></h1>
+    <p>Intelligent finance. A smarter financial journey.</p>
+  </div>
+</header>
+
+<section class="deposit-card">
+
+  <div class="card-heading">
+    <div class="eyebrow">Wallet funding</div>
+    <h2>Deposit funds</h2>
+    <p>
+      Add funds to your SenteBot AI wallet using MTN Uganda
+      Mobile Money.
+    </p>
+  </div>
+
+  <div class="progress-label">
+    <span id="stepLabel">STEP 1 — MAKE PAYMENT</span>
+    <span id="progressText">1 OF 2</span>
+  </div>
+
+  <div class="progress-track">
+    <div class="progress-fill" id="progressFill"></div>
+  </div>
+
+  <!-- MTN MOMO LOGO BASED ON THE LATEST PROVIDED BRAND IMAGE -->
+
+  <div class="payment-method">
+
+    <div class="momo-logo" aria-label="MoMo from MTN logo">
+      <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="mtnBlue" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#08749a"/>
+            <stop offset="1" stop-color="#003e5a"/>
+          </linearGradient>
+        </defs>
+
+        <rect x="2" y="2" width="96" height="96" rx="17"
+          fill="url(#mtnBlue)"/>
+
+        <path d="M2 84H98V98H2Z" fill="#ffcc00"/>
+
+        <path d="M21 52L39 25L56 39L68 13L81 58L68 43L58 27L44 49Z"
+          fill="#ffcc00"/>
+
+        <circle cx="46" cy="39" r="7" fill="#00506c"/>
+
+        <path d="M21 52Q45 53 68 76Q71 57 56 39L39 25Z"
+          fill="#ffcc00"/>
+
+        <circle cx="45" cy="42" r="6.5" fill="#00506c"/>
+      </svg>
+    </div>
+
+    <div>
+      <div class="payment-title">MTN Mobile Money</div>
+      <div class="payment-subtitle">MoMo from MTN · Uganda · UGX</div>
+    </div>
+
+  </div>
+
+  <div class="agent-card">
+
+    <div class="small-label">PAYMENT AGENT</div>
+    <div class="agent-name">HANIFA NAMUNGHOLO</div>
+
+    <div class="number-area">
+      <div>
+        <div class="small-label">MTN MOMO NUMBER</div>
+        <div class="phone-number">0767326443</div>
+      </div>
+
+      <button type="button" class="copy-button" id="copyButton">
+        COPY NUMBER
+      </button>
+    </div>
+
+  </div>
+
+  <div class="instruction">
+    <span class="instruction-icon">ⓘ</span>
+    <div>
+      <strong>Payment instructions</strong><br>
+      Send your payment to the MTN Mobile Money number above.
+      Keep your MTN confirmation SMS. You will need the transaction
+      ID to submit your deposit request. Never share your Mobile
+      Money PIN.
+    </div>
+  </div>
+
+  <div class="paid-section">
+
+    <button type="button" class="paid-button"
+      id="paidButton" disabled>
+      ✓ &nbsp; I'VE PAID — CONTINUE
+    </button>
+
+    <div class="paid-hint" id="paidHint">
+      Copy the MTN number first to continue.
+    </div>
+
+  </div>
+
+  <div class="form-section" id="formSection">
+
+    <div class="progress-label" style="margin-top:22px">
+      <span>STEP 2 — CONFIRM PAYMENT</span>
+      <span>FINAL STEP</span>
+    </div>
+    
+    <div class="form-title">Payment confirmation</div>
+
+    <div class="form-description">
+      Enter the exact amount you sent and the MTN transaction
+      ID from your payment confirmation message.
+    </div>
+
+    <form id="depositForm" novalidate>
+
+      <div class="field">
+        <label for="amount">AMOUNT SENT (UGX)</label>
+
+        <div class="input-wrap amount-wrap">
+          <span class="amount-prefix">UGX</span>
+          <input
+            type="number"
+            id="amount"
+            min="25000"
+            max="7000000"
+            step="1"
+            inputmode="numeric"
+            placeholder="Enter amount"
+            required>
+        </div>
+
+        <div class="helper">
+          Minimum: UGX 25,000 · Maximum: UGX 7,000,000
+        </div>
+      </div>
+
+      <div class="field">
+        <label for="transactionId">MTN TRANSACTION ID</label>
+
+        <div class="input-wrap">
+          <input
+            type="text"
+            id="transactionId"
+            minlength="4"
+            maxlength="80"
+            placeholder="Enter transaction ID"
+            autocomplete="off"
+            autocapitalize="characters"
+            spellcheck="false"
+            required>
+        </div>
+
+        <div class="helper">
+          Use the transaction ID exactly as shown in your MTN SMS.
+        </div>
+      </div>
+
+      <button type="submit" class="submit-button" id="submitButton">
+        SUBMIT DEPOSIT REQUEST
+      </button>
+
+      <div class="status" id="formStatus"
+        role="status" aria-live="polite"></div>
+
+    </form>
+
+  </div>
+
+</section>
+
+<div class="security">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+    stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="4" y="10" width="16" height="11" rx="2"/>
+    <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+    <path d="M12 14v3"/>
+  </svg>
+  Secure deposit request
+</div>
+
+<div class="back-link">
+  <a href="dashboard.html">← Return to dashboard</a>
+</div>
+
+<footer class="footer">
+  © 2026 SenteBot AI. All rights reserved.
+</footer>
+
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+<script>
+/* FIREBASE CONFIGURATION */
+
+const firebaseConfig = {
+  apiKey: "AIzaSyB-f1H35ybvt3LM4YoPvgkmHOdvRnARls",
+  authDomain: "sentebot-ai.firebaseapp.com",
+  databaseURL: "https://sentebot-ai-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "sentebot-ai",
+  storageBucket: "sentebot-ai.firebasestorage.app",
+  messagingSenderId: "134028042849",
+  appId: "1:134028042849:web:c37c77bd3fcfbbf3a8c020",
+  measurementId: "G-2KBFFHBMLC"
+};
+
+if (!firebase.apps.length) {
+  firebase.initializeApp(firebaseConfig);
+}
+
+const auth = firebase.auth();
+const database = firebase.database();
+
+/* PAGE ELEMENTS */
+
+const copyButton = document.getElementById("copyButton");
+const paidButton = document.getElementById("paidButton");
+const paidHint = document.getElementById("paidHint");
+const formSection = document.getElementById("formSection");
+const depositForm = document.getElementById("depositForm");
+const submitButton = document.getElementById("submitButton");
+const formStatus = document.getElementById("formStatus");
+const progressFill = document.getElementById("progressFill");
+const progressText = document.getElementById("progressText");
+const stepLabel = document.getElementById("stepLabel");
+const authGate = document.getElementById("authGate");
+const pageContent = document.getElementById("pageContent");
+
+let currentUser = null;
+let currentUserProfile = null;
+let numberCopied = false;
+let submitting = false;
+let profileListener = null;
+
+/*
+  AUTHENTICATION + LIVE PROFILE
+
+  The first onAuthStateChanged callback tells us when Firebase has
+  restored its persisted session. Do not call setPersistence here:
+  the login page should decide the persistence mode when signing in.
+*/
+
+let authResolved = false;
+let authObserverStarted = false;
+
+function showAccountError(title, detail) {
+  authGate.innerHTML = `
+    <div style="max-width:340px">
+      <div style="font-size:15px;font-weight:850;color:#ff9baa;margin-bottom:10px">
+        ${title}
+      </div>
+      <div style="font-size:12px;color:#aab8cc;line-height:1.7">
+        ${detail}
+      </div>
+      <button type="button" onclick="window.location.reload()" style="
+        margin-top:18px;padding:12px 20px;border:0;border-radius:10px;
+        background:#32e6ad;color:#06251d;font-weight:850;cursor:pointer">
+        TRY AGAIN
+      </button>
+      <div style="margin-top:12px">
+        <a href="login.html" style="color:#32e6ad;font-size:12px">Return to login</a>
+      </div>
+    </div>`;
+}
+
+function startLiveUserProfile(uid) {
+  const userProfileRef = database.ref("users").child(uid);
+
+  profileListener = userProfileRef.on(
+    "value",
+    snapshot => {
+      currentUserProfile = snapshot.val();
+
+      // A profile record is useful for live user details, but its absence
+      // must not be treated as an authentication failure. Authentication
+      // is established by Firebase Auth, not by the presence of this node.
+      if (!currentUserProfile) {
+        console.warn("No users/" + uid + " profile record was found.");
+      }
+
+      authGate.style.display = "none";
+      pageContent.setAttribute("aria-busy", "false");
+    },
+    error => {
+      console.error("Realtime Database profile read failed:", error);
+
+      // The user is still authenticated. Explain the database read failure
+      // instead of incorrectly sending the user back to the login page.
+      showAccountError(
+        "Profile database read failed",
+        "Firebase Authentication confirms that you are signed in, but " +
+        "Realtime Database could not read users/" + uid + ". " +
+        "Error: " + (error.code || error.message || "Unknown database error") +
+        ". Check the users/$uid .read rule and the database URL."
+      );
+    }
+  );
+}
+
+const unsubscribeAuth = auth.onAuthStateChanged(
+  user => {
+    currentUser = user;
+    authResolved = true;
+
+    if (!user) {
+      // This is the first completed Firebase auth-state result, so there
+      // is no restored signed-in session in this browser context.
+      window.location.replace("login.html");
+      return;
+    }
+
+    // Avoid attaching duplicate profile listeners if Firebase emits
+    // another auth-state event for the same user.
+    if (!authObserverStarted) {
+      authObserverStarted = true;
+      startLiveUserProfile(user.uid);
+    } else if (currentUserProfile && user.uid !== currentUser.uid) {
+      window.location.replace("login.html");
+    }
+  },
+  error => {
+    console.error("Firebase authentication-state error:", error);
+    showAccountError(
+      "Login session could not be checked",
+      "Firebase could not restore or verify your login session. " +
+      "Error: " + (error.code || error.message || "Unknown authentication error") +
+      ". Please check your connection and try again."
+    );
+  }
+);
+
+// The primary auth observer above handles both initial login restoration
+// and later sign-out/account changes. No second observer is required.
+
+/* STATUS MESSAGE */
+
+function showStatus(message, type) {
+  formStatus.textContent = message;
+  formStatus.className = "status show " + type;
+}
+
+/* COPY PAYMENT NUMBER */
+
+async function copyNumber() {
+  const phoneNumber = "0767326443";
+
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(phoneNumber);
+    } else {
+      const temporaryInput = document.createElement("textarea");
+
+      temporaryInput.value = phoneNumber;
+      temporaryInput.setAttribute("readonly", "");
+      temporaryInput.style.position = "fixed";
+      temporaryInput.style.left = "-9999px";
+
+      document.body.appendChild(temporaryInput);
+      temporaryInput.select();
+
+      const copied = document.execCommand("copy");
+      temporaryInput.remove();
+
+      if (!copied) {
+        throw new Error("Copy command failed.");
+      }
+    }
+
+    numberCopied = true;
+
+    copyButton.textContent = "COPIED ✓";
+    copyButton.classList.add("copied");
+
+    paidButton.disabled = false;
+
+    paidHint.textContent =
+      "Number copied. Make your payment, then tap I've paid.";
+
+  } catch (error) {
+    console.error("Copy error:", error);
+
+    paidHint.textContent =
+      "Automatic copy failed. Please manually copy 0767326443 and try again.";
+  }
+}
+
+copyButton.addEventListener("click", copyNumber);
+
+/* I'VE PAID */
+
+paidButton.addEventListener("click", () => {
+  if (!numberCopied) return;
+
+  formSection.classList.add("show");
+
+  progressFill.classList.add("complete");
+  progressText.textContent = "2 OF 2";
+  stepLabel.textContent = "STEP 2 — CONFIRM PAYMENT";
+
+  paidButton.textContent = "PAYMENT DETAILS UNLOCKED ✓";
+  paidButton.disabled = true;
+
+  setTimeout(() => {
+    formSection.scrollIntoView({
+      behavior:"smooth",
+      block:"start"
+    });
+  }, 150);
+});
+
+/* SUBMIT DEPOSIT REQUEST */
+
+depositForm.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  if (submitting) return;
+
+  if (!formSection.classList.contains("show")) {
+    showStatus("Please complete the payment steps first.", "error");
+    return;
+  }
+
+  const user = auth.currentUser;
+
+  if (!user || !currentUser || user.uid !== currentUser.uid) {
+    showStatus(
+      "Your login session has expired. Please log in again.",
+      "error"
+    );
+    return;
+  }
+
+  if (!numberCopied) {
+    showStatus(
+      "Please copy the MTN payment number before continuing.",
+      "error"
+    );
+    return;
+  }
+
+  const amount = Number(
+    document.getElementById("amount").value
+  );
+
+  const transactionReference = document
+    .getElementById("transactionId")
+    .value.trim();
+
+  if (
+    !Number.isSafeInteger(amount) ||
+    amount < 25000 ||
+    amount > 7000000
+  ) {
+    showStatus(
+      "Your deposit must be between UGX 25,000 and UGX 7,000,000.",
+      "error"
+    );
+    return;
+  }
+
+  if (
+    transactionReference.length < 4 ||
+    transactionReference.length > 80
+  ) {
+    showStatus(
+      "Please enter a valid MTN transaction ID.",
+      "error"
+    );
+    return;
+  }
+
+  submitting = true;
+  submitButton.disabled = true;
+  submitButton.textContent = "SUBMITTING REQUEST...";
+
+  try {
+    const uid = user.uid;
+
+    const depositRef = database
+      .ref("deposits")
+      .child(uid)
+      .push();
+
+    const depositData = {
+      uid: uid,
+      amount: amount,
+      currency: "UGX",
+      method: "MTN Uganda Mobile Money",
+      agentNumber: "0767326443",
+      agentName: "HANIFA NAMUNGHOLO",
+      transactionReference: transactionReference,
+      status: "pending",
+      createdAt: firebase.database.ServerValue.TIMESTAMP
+    };
+
+    await depositRef.set(depositData);
+
+    showStatus(
+      "Your deposit request has been submitted and is pending payment verification.",
+      "success"
+    );
+
+    submitButton.textContent = "REQUEST SUBMITTED ✓";
+
+    setTimeout(() => {
+      window.location.replace("history.html");
+    }, 1800);
+
+  } catch (error) {
+    console.error("Firebase deposit error:", error);
+
+    let errorMessage =
+      "We could not save your deposit request. Firebase error: " +
+      (error.code || error.message || "Unknown error");
+
+    if (
+      error.code === "PERMISSION_DENIED" ||
+      error.code === "permission-denied"
+    ) {
+      errorMessage =
+        "Firebase permission denied. Check the deposits/$uid/$requestId write rule.";
+    }
+
+    showStatus(errorMessage, "error");
+
+    submitting = false;
+    submitButton.disabled = false;
+    submitButton.textContent = "SUBMIT DEPOSIT REQUEST";
+  }
+});
+window.addEventListener("beforeunload", () => {
+  if (profileListener && currentUser) {
+    database.ref("users").child(currentUser.uid).off("value", profileListener);
+  }
+});
+
+</script>
+
+</body>
+</html>
