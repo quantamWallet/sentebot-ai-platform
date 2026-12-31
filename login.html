@@ -751,9 +751,27 @@ function setLoginLoading(loading) {
 // 5. FIREBASE ERROR HANDLING
 // ==========================================
 
-function firebaseErrorMessage(error) {
+function firebaseErrorMessage(error, stage = "authentication") {
 
   console.error("Firebase authentication error:", error);
+
+  const errorText = String(error?.message || "");
+
+  if (
+    stage === "profile" &&
+    (
+      error?.code === "PERMISSION_DENIED" ||
+      error?.code === "database/permission-denied" ||
+      errorText.includes("PERMISSION_DENIED") ||
+      errorText.toLowerCase().includes("permission_denied")
+    )
+  ) {
+    return "Your password was accepted, but Firebase Realtime Database denied access to your user profile. The database rules must allow this signed-in user to read users/{uid}. Please contact the site administrator.";
+  }
+
+  if (stage === "profile") {
+    return "Your password was accepted, but we could not read your user profile from Firebase Realtime Database. Check your connection and database rules, then try again.";
+  }
 
   const messages = {
 
@@ -761,6 +779,9 @@ function firebaseErrorMessage(error) {
       "Please enter a valid email address.",
 
     "auth/invalid-credential":
+      "Incorrect email or password. Please check your details.",
+
+    "auth/invalid-login-credentials":
       "Incorrect email or password. Please check your details.",
 
     "auth/user-disabled":
@@ -1072,6 +1093,8 @@ form.addEventListener("submit", async (event) => {
 
   setLoginLoading(true);
 
+  let failureStage = "authentication";
+
   try {
 
     // STEP 1: FIREBASE AUTHENTICATION
@@ -1088,6 +1111,7 @@ form.addEventListener("submit", async (event) => {
 
     const user = credential.user;
 
+    failureStage = "profile";
 
     // STEP 2: VERIFY USER PROFILE
 
@@ -1146,7 +1170,7 @@ form.addEventListener("submit", async (event) => {
     setLoginLoading(false);
 
     showMessage(
-      firebaseErrorMessage(error),
+      firebaseErrorMessage(error, failureStage),
       "error"
     );
 
