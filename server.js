@@ -1,92 +1,463 @@
-const express=require("express");
-const cors=require("cors");
-const helmet=require("helmet");
-const rateLimit=require("express-rate-limit");
-const {initializeApp,cert}=require("firebase-admin/app");
-const {getAuth}=require("firebase-admin/auth");
-const {getDatabase}=require("firebase-admin/database");
 
-const PORT=Number(process.env.PORT||10000);
-const dbUrl=process.env.FIREBASE_DATABASE_URL||"https://sentebot-ai-default-rtdb.europe-west1.firebasedatabase.app";
-if(!process.env.FIREBASE_SERVICE_ACCOUNT_JSON) throw new Error("Missing FIREBASE_SERVICE_ACCOUNT_JSON");
-let serviceAccount;
-try { serviceAccount=JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON); }
-catch { throw new Error("FIREBASE_SERVICE_ACCOUNT_JSON is not valid JSON"); }
+"use strict";
 
-initializeApp({credential:cert(serviceAccount),databaseURL:dbUrl});
-const auth=getAuth(), db=getDatabase(), app=express();
-app.disable("x-powered-by"); app.use(helmet()); app.use(express.json({limit:"20kb"}));
+const express = require("express");
+const cors = require("cors");
+const admin = require("firebase-admin");
+const { rateLimit } = require("express-rate-limit");
 
-const origins=(process.env.ALLOWED_ORIGINS||"").split(",").map(x=>x.trim()).filter(Boolean);
-app.use(cors({origin(origin,cb){if(!origin||origins.includes(origin))return cb(null,true);cb(new Error("Origin is not allowed"));},methods:["GET","POST","OPTIONS"],allowedHeaders:["Authorization","Content-Type","Idempotency-Key"]}));
-app.use(rateLimit({windowMs:60000,limit:30,standardHeaders:"draft-7",legacyHeaders:false}));
+const app = express();
+app.disable("x-powered-by");
+app.use(express.json({ limit: "20kb" }));
 
-function fail(res,status,code,message){return res.status(status).json({ok:false,code,message});}
-async function userAuth(req,res,next){
-  try {const h=req.headers.authorization||"";if(!h.startsWith("Bearer "))return fail(res,401,"AUTH_REQUIRED","Please sign in again.");req.user=await auth.verifyIdToken(h.slice(7),true);next();}
-  catch{return fail(res,401,"INVALID_TOKEN","Your Firebase login session is invalid or expired.");}
+const PORT = process.env.PORT || 3000;
+const DATABASE_URL =
+  process.env.FIREBASE_DATABASE_URL ||
+  "https://sentebot-ai-default-rtdb.europe-west1.firebasedatabase.app";
+
+if (!process.env.FIREBASE_SERVICE_ACCOUNT_JSON) {
+  throw new Error("Missing FIREBASE_SERVICE_ACCOUNT_JSON environment variable.");
 }
-async function adminAuth(req,res,next){
-  const ids=(process.env.ADMIN_UIDS||"").split(",").map(x=>x.trim()).filter(Boolean);
-  if(!ids.length)return fail(res,503,"ADMIN_NOT_CONFIGURED","Admin access is not configured.");
-  try {const h=req.headers.authorization||"";if(!h.startsWith("Bearer "))return fail(res,401,"AUTH_REQUIRED","Administrator sign-in required.");req.user=await auth.verifyIdToken(h.slice(7),true);if(!ids.includes(req.user.uid))return fail(res,403,"ADMIN_ONLY","Not authorized.");next();}
-  catch{return fail(res,401,"INVALID_TOKEN","Administrator session is invalid or expired.");}
-}
-function ugPhone(v){let d=String(v||"").replace(/\D/g,"");if(d.startsWith("256"))d=d.slice(3);if(d.startsWith("0"))d=d.slice(1);return /^7\d{8}$/.test(d)?"256"+d:null;}
 
-app.get("/health",(_req,res)=>res.json({ok:true,service:"SenteBot AI withdrawal API"}));
+const serviceAccount = JSON.parse(
+  process.env.FIREBASE_SERVICE_ACCOUNT_JSON
+);
 
-app.post("/v1/withdrawals",userAuth,async(req,res)=>{
-  const uid=req.user.uid, amount=req.body?.amount, network=req.body?.network, phone=ugPhone(req.body?.phoneNumber);
-  if(!Number.isSafeInteger(amount)||amount<6000)return fail(res,400,"INVALID_AMOUNT","Minimum withdrawal is UGX 6,000.");
-  if(!["MTN","AIRTEL"].includes(network))return fail(res,400,"INVALID_NETWORK","Choose MTN or Airtel.");
-  if(!phone)return fail(res,400,"INVALID_PHONE","Enter a valid Uganda mobile number.");
-  const id=String(req.get("Idempotency-Key")||req.body?.requestId||"");
-  if(!/^[A-Za-z0-9_-]{12,80}$/.test(id))return fail(res,400,"INVALID_REQUEST_ID","A unique request ID is required.");
-  const fee=Math.round(amount*.05), payout=amount-fee, now=Date.now();
-  const accountRef=db.ref(`financialAccounts/${uid}`);
-  try{
-    const tx=await accountRef.transaction(current=>{
-      if(!current?.wallet)return;
-      const a=JSON.parse(JSON.stringify(current));a.withdrawalOperations=a.withdrawalOperations||{};
-      if(a.withdrawalOperations[id])return a;
-      const available=Number(a.wallet.availableBalance),reserved=Number(a.wallet.reservedBalance);
-      if(!Number.isSafeInteger(available)||!Number.isSafeInteger(reserved)||available<amount)return;
-      a.wallet.availableBalance=available-amount;a.wallet.reservedBalance=reserved+amount;
-      a.withdrawalOperations[id]={uid,requestId:id,requestedAmount:amount,reservedAmount:amount,feeAmount:fee,payoutAmount:payout,currency:"UGX",network,phoneNumber:phone,status:"pending",createdAt:now,updatedAt:now};
-      return a;
-    },undefined,false);
-    const snap=tx.snapshot.val(), op=snap?.withdrawalOperations?.[id];
-    if(!op)return fail(res,409,"INSUFFICIENT_BALANCE","Insufficient available balance or wallet not initialized.");
-    await db.ref(`withdrawals/${uid}/${id}`).set(op);
-    return res.status(tx.committed?201:200).json({ok:true,duplicate:!tx.committed,withdrawal:op});
-  }catch(e){console.error(e);return fail(res,500,"CREATE_FAILED","Could not create withdrawal. Check withdrawal history before retrying.");}
+admin.initializeApp({
+  credential: admin.credential.cert(serviceAccount),
+  databaseURL: DATABASE_URL
 });
 
-app.post("/v1/admin/withdrawals/:uid/:id/resolve",adminAuth,async(req,res)=>{
-  const {uid,id}=req.params,outcome=req.body?.outcome,ref=String(req.body?.payoutReference||"").trim();
-  if(!["approved","failed"].includes(outcome))return fail(res,400,"INVALID_OUTCOME","Outcome must be approved or failed.");
-  if(ref.length>100)return fail(res,400,"INVALID_REFERENCE","Payout reference is too long.");
-  const accountRef=db.ref(`financialAccounts/${uid}`),now=Date.now();
-  try{
-    const tx=await accountRef.transaction(current=>{
-      if(!current?.wallet||!current.withdrawalOperations?.[id])return;
-      const a=JSON.parse(JSON.stringify(current)),op=a.withdrawalOperations[id];
-      if(op.status!=="pending")return a;
-      const amount=Number(op.reservedAmount),reserved=Number(a.wallet.reservedBalance),available=Number(a.wallet.availableBalance);
-      if(!Number.isSafeInteger(amount)||!Number.isSafeInteger(reserved)||!Number.isSafeInteger(available)||reserved<amount)return;
-      a.wallet.reservedBalance=reserved-amount;
-      if(outcome==="failed"){a.wallet.availableBalance=available+amount;op.status="failed";op.refundAmount=amount;op.refundedAt=now;}
-      else{op.status="approved";op.approvedAt=now;op.payoutReference=ref||null;}
-      op.updatedAt=now;op.resolvedBy=req.user.uid;return a;
-    },undefined,false);
-    const op=tx.snapshot.val()?.withdrawalOperations?.[id];
-    if(!op)return fail(res,404,"NOT_FOUND","Withdrawal request not found.");
-    await db.ref(`withdrawals/${uid}/${id}`).set(op);
-    if(op.status==="pending")return fail(res,409,"NOT_RESOLVED","Could not resolve withdrawal; check wallet state.");
-    res.json({ok:true,withdrawal:op});
-  }catch(e){console.error(e);return fail(res,500,"RESOLVE_FAILED","Could not resolve withdrawal. Check status before retrying.");}
+const db = admin.database();
+const auth = admin.auth();
+
+const allowedOrigins = (process.env.ALLOWED_ORIGINS || "")
+  .split(",")
+  .map(value => value.trim())
+  .filter(Boolean);
+
+app.use(cors({
+  origin(origin, callback) {
+    if (!origin || allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+
+    return callback(new Error("Origin not allowed."));
+  },
+  methods: ["GET", "POST", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"]
+}));
+
+const requestLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 20,
+  standardHeaders: "draft-7",
+  legacyHeaders: false
 });
 
-app.use((err,_req,res,_next)=>{if(err?.message==="Origin is not allowed")return fail(res,403,"ORIGIN_NOT_ALLOWED",err.message);console.error(err);return fail(res,500,"SERVER_ERROR","Unexpected server error.");});
-app.listen(PORT,"0.0.0.0",()=>console.log("SenteBot withdrawal API listening on "+PORT));
+const adminLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 30,
+  standardHeaders: "draft-7",
+  legacyHeaders: false
+});
+
+const adminUids = new Set(
+  (process.env.ADMIN_UIDS || "")
+    .split(",")
+    .map(value => value.trim())
+    .filter(Boolean)
+);
+
+function sendError(res, status, message) {
+  return res.status(status).json({
+    success: false,
+    message
+  });
+}
+
+async function requireUser(req, res, next) {
+  try {
+    const header = req.headers.authorization || "";
+    const match = header.match(/^Bearer (.+)$/i);
+
+    if (!match) {
+      return sendError(res, 401, "Authentication token required.");
+    }
+
+    const decoded = await auth.verifyIdToken(match[1], true);
+
+    req.user = decoded;
+    next();
+  } catch (error) {
+    console.error("Authentication error:", error.code || error.message);
+    return sendError(res, 401, "Invalid or expired login session.");
+  }
+}
+
+function requireAdmin(req, res, next) {
+  if (!adminUids.has(req.user.uid)) {
+    return sendError(res, 403, "Administrator access required.");
+  }
+
+  next();
+}
+
+function validRequestId(value) {
+  return typeof value === "string" &&
+    /^[A-Za-z0-9_-]{8,80}$/.test(value);
+}
+
+function validPhone(value) {
+  return typeof value === "string" &&
+    /^\+?[0-9]{9,15}$/.test(value);
+}
+
+function validNetwork(value) {
+  return value === "MTN" || value === "AIRTEL";
+}
+
+function calculateWithdrawal(amount) {
+  const fee = Math.round(amount * 5 / 100);
+
+  return {
+    requestedAmount: amount,
+    fee,
+    payoutAmount: amount - fee
+  };
+}
+
+app.get("/health", (req, res) => {
+  res.json({
+    success: true,
+    service: "SenteBot AI Withdrawal API",
+    status: "online"
+  });
+});
+
+/*
+ * CREATE WITHDRAWAL
+ *
+ * The requested amount is reserved immediately.
+ * The fee is deducted from the requested amount.
+ *
+ * Example:
+ * Requested: 100000 UGX
+ * Fee:         5000 UGX
+ * Payout:     95000 UGX
+ */
+
+app.post(
+  "/withdrawals",
+  requestLimiter,
+  requireUser,
+  async (req, res) => {
+    try {
+      const { amount, network, phone, idempotencyKey } = req.body;
+
+      if (!Number.isSafeInteger(amount) || amount < 6000) {
+        return sendError(
+          res,
+          400,
+          "Minimum withdrawal is UGX 6,000."
+        );
+      }
+
+      if (!validNetwork(network)) {
+        return sendError(
+          res,
+          400,
+          "Select MTN or Airtel."
+        );
+      }
+
+      if (!validPhone(phone)) {
+        return sendError(
+          res,
+          400,
+          "Enter a valid phone number."
+        );
+      }
+
+      if (!validRequestId(idempotencyKey)) {
+        return sendError(
+          res,
+          400,
+          "A valid unique request ID is required."
+        );
+      }
+
+      const uid = req.user.uid;
+      const requestId = idempotencyKey;
+      const accountRef = db.ref(`financialAccounts/${uid}`);
+
+      const calculation = calculateWithdrawal(amount);
+
+      const withdrawal = {
+        id: requestId,
+        uid,
+        amount: calculation.requestedAmount,
+        fee: calculation.fee,
+        payoutAmount: calculation.payoutAmount,
+        currency: "UGX",
+        network,
+        phone,
+        status: "pending",
+        createdAt: Date.now(),
+        updatedAt: Date.now()
+      };
+
+      /*
+       * Wallet balances and the canonical withdrawal record
+       * are changed together in one per-user transaction.
+       */
+
+      const result = await accountRef.transaction(current => {
+        if (!current || !current.wallet) {
+          return;
+        }
+
+        const existing =
+          current.withdrawalRequests &&
+          current.withdrawalRequests[requestId];
+
+        if (existing) {
+          return;
+        }
+
+        const wallet = current.wallet;
+
+        const available = wallet.availableBalance;
+        const reserved = wallet.reservedBalance;
+
+        if (
+          !Number.isSafeInteger(available) ||
+          !Number.isSafeInteger(reserved) ||
+          available < amount ||
+          reserved < 0
+        ) {
+          return;
+        }
+
+        return {
+          ...current,
+          wallet: {
+            ...wallet,
+            availableBalance: available - amount,
+            reservedBalance: reserved + amount
+          },
+          withdrawalRequests: {
+            ...(current.withdrawalRequests || {}),
+            [requestId]: withdrawal
+          }
+        };
+      }, undefined, false);
+
+      if (!result.committed) {
+        const latest = result.snapshot.val();
+
+        const existing =
+          latest &&
+          latest.withdrawalRequests &&
+          latest.withdrawalRequests[requestId];
+
+        if (existing) {
+          return res.status(200).json({
+            success: true,
+            duplicate: true,
+            withdrawal: existing
+          });
+        }
+
+        return sendError(
+          res,
+          400,
+          "Withdrawal could not be reserved. Check your available balance and try again."
+        );
+      }
+
+      /*
+       * Mirror the canonical request into withdrawals/{uid}
+       * for the website's withdrawal history.
+       * The financialAccounts transaction above is authoritative.
+       */
+
+      try {
+        await db.ref(`withdrawals/${uid}/${requestId}`).set(withdrawal);
+      } catch (mirrorError) {
+        console.error(
+          "Withdrawal history mirror failed:",
+          mirrorError.message
+        );
+      }
+
+      return res.status(201).json({
+        success: true,
+        message: "Withdrawal reserved and submitted for approval.",
+        withdrawal
+      });
+
+    } catch (error) {
+      console.error("Withdrawal creation error:", error);
+      return sendError(
+        res,
+        500,
+        "Unable to process withdrawal. Please try again."
+      );
+    }
+  }
+);
+
+/*
+ * ADMINISTRATOR WITHDRAWAL DECISION
+ *
+ * POST /admin/withdrawals/:uid/:requestId/complete
+ * POST /admin/withdrawals/:uid/:requestId/fail
+ *
+ * COMPLETE must only be called after the payout has actually
+ * been sent and verified.
+ *
+ * FAIL refunds the entire reserved amount.
+ */
+
+app.post(
+  "/admin/withdrawals/:uid/:requestId/:action",
+  adminLimiter,
+  requireUser,
+  requireAdmin,
+  async (req, res) => {
+    try {
+      const { uid, requestId, action } = req.params;
+
+      if (!uid || !validRequestId(requestId)) {
+        return sendError(res, 400, "Invalid withdrawal reference.");
+      }
+
+      if (action !== "complete" && action !== "fail") {
+        return sendError(res, 400, "Invalid administrator action.");
+      }
+
+      const accountRef = db.ref(`financialAccounts/${uid}`);
+      let outcome = null;
+
+      const result = await accountRef.transaction(current => {
+        if (!current || !current.wallet) {
+          return;
+        }
+
+        const requests = current.withdrawalRequests || {};
+        const withdrawal = requests[requestId];
+
+        if (!withdrawal || withdrawal.status !== "pending") {
+          return;
+        }
+
+        const wallet = current.wallet;
+        const amount = withdrawal.amount;
+
+        if (
+          !Number.isSafeInteger(amount) ||
+          !Number.isSafeInteger(wallet.reservedBalance) ||
+          wallet.reservedBalance < amount
+        ) {
+          return;
+        }
+
+        const updatedWithdrawal = {
+          ...withdrawal,
+          status: action === "complete" ? "completed" : "failed",
+          updatedAt: Date.now(),
+          processedBy: req.user.uid
+        };
+
+        if (action === "fail") {
+          if (!Number.isSafeInteger(wallet.availableBalance)) {
+            return;
+          }
+
+          updatedWithdrawal.refundedAmount = amount;
+
+          outcome = "failed";
+
+          return {
+            ...current,
+            wallet: {
+              ...wallet,
+              availableBalance: wallet.availableBalance + amount,
+              reservedBalance: wallet.reservedBalance - amount
+            },
+            withdrawalRequests: {
+              ...requests,
+              [requestId]: updatedWithdrawal
+            }
+          };
+        }
+
+        updatedWithdrawal.refundedAmount = 0;
+        outcome = "completed";
+
+        return {
+          ...current,
+          wallet: {
+            ...wallet,
+            reservedBalance: wallet.reservedBalance - amount
+          },
+          withdrawalRequests: {
+            ...requests,
+            [requestId]: updatedWithdrawal
+          }
+        };
+      }, undefined, false);
+
+      if (!result.committed) {
+        return sendError(
+          res,
+          409,
+          "Withdrawal was not changed. It may already have been processed or its reserved balance is insufficient."
+        );
+      }
+
+      const updated =
+        result.snapshot.val().withdrawalRequests[requestId];
+
+      try {
+        await db.ref(`withdrawals/${uid}/${requestId}`).set(updated);
+      } catch (mirrorError) {
+        console.error(
+          "Withdrawal history update failed:",
+          mirrorError.message
+        );
+      }
+
+      return res.json({
+        success: true,
+        message: outcome === "failed"
+          ? "Withdrawal failed. The full reserved amount was refunded."
+          : "Withdrawal completed. The reserved amount was settled.",
+        withdrawal: updated
+      });
+
+    } catch (error) {
+      console.error("Withdrawal decision error:", error);
+      return sendError(
+        res,
+        500,
+        "Unable to process administrator decision."
+      );
+    }
+  }
+);
+
+app.use((error, req, res, next) => {
+  console.error("Server error:", error.message);
+
+  if (error.message === "Origin not allowed.") {
+    return sendError(res, 403, "Website origin not allowed.");
+  }
+
+  return sendError(res, 500, "Server error.");
+});
+
+app.listen(PORT, () => {
+  console.log(`SenteBot AI Withdrawal API running on port ${PORT}`);
+});
