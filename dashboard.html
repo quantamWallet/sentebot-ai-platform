@@ -245,7 +245,7 @@ main{padding-top:26px}
         <span class="stat-icon">📈</span>
         <div class="stat-label">Total invested</div>
         <div class="stat-value" id="totalInvested">UGX —</div>
-        <small>Approved investments</small>
+        <small>Matured investments</small>
       </div>
       <div class="stat">
         <span class="stat-icon">💹</span>
@@ -257,7 +257,7 @@ main{padding-top:26px}
         <span class="stat-icon">💼</span>
         <div class="stat-label">Investments</div>
         <div class="stat-value" id="investmentCount">—</div>
-        <small>Approved requests</small>
+        <small>Active and matured investments</small>
       </div>
       <div class="stat">
         <span class="stat-icon">👥</span>
@@ -316,7 +316,7 @@ main{padding-top:26px}
   <section class="page" id="investPage">
     <div class="section-title"><h2>Investment centre</h2></div>
     <div class="profile-card">
-      <p>Explore investment plans and submit an investment request.</p>
+      <p>Start an investment and track its maturity from your account.</p>
       <button class="action deposit" id="openInvestPage" type="button" style="width:100%">
         Open Investment Centre →
       </button>
@@ -559,6 +559,15 @@ function objectValues(value) {
 
 }
 
+function allInvestments() {
+
+  return {
+    ...dashboardData.investments,
+    ...(dashboardData.financialAccount?.investments || {})
+  };
+
+}
+
 function safeNumber(value) {
 
   const number = Number(value);
@@ -785,21 +794,23 @@ function renderFinancialAccount() {
 
 /* =========================================
    INVESTMENT RECORDS
-   DATABASE: investments/{uid}
-   Total invested is the sum of approved investment amounts.
+   DATABASE: financialAccounts/{uid}/investments
+   Total invested includes investments that have matured.
 ========================================= */
 
 function renderInvestments() {
 
   const requests = objectValues(
-    dashboardData.investments
+    allInvestments()
   );
 
-  const approved = requests.filter(item =>
-    isApproved(item.status)
+  const settled = requests.filter(item =>
+    ["approved", "completed", "matured"].includes(
+      normalizeStatus(item.status)
+    )
   );
 
-  const invested = approved.reduce(
+  const invested = settled.reduce(
     (total, item) => {
 
       return total + safeNumber(item.amount);
@@ -811,7 +822,8 @@ function renderInvestments() {
   $("totalInvested").textContent = money(invested);
 
   $("investmentCount").textContent =
-    approved.length.toLocaleString();
+    requests.filter(item => isApproved(item.status))
+      .length.toLocaleString();
 
 }
 
@@ -867,7 +879,7 @@ function buildActivityRecords() {
 
   // INVESTMENTS
 
-  objectValues(dashboardData.investments).forEach(item => {
+  objectValues(allInvestments()).forEach(item => {
 
     records.push({
 
@@ -876,6 +888,7 @@ function buildActivityRecords() {
       amount: safeNumber(item.amount),
 
       status: item.status || "pending",
+      maturityAt: item.maturityAt,
 
       createdAt:
         item.submittedAt ||
@@ -927,10 +940,27 @@ function buildActivityRecords() {
 function renderActivity() {
 
   const activityRecords = buildActivityRecords();
+  const now = Date.now();
 
   const html = activityRecords
     .slice(0, 30)
     .map(item => {
+      const status = item.source === "investment" &&
+        normalizeStatus(item.status) === "active" &&
+        Number.isFinite(Number(item.maturityAt))
+        ? (() => {
+          const remaining = Number(item.maturityAt) - now;
+          if (remaining <= 0) return "Maturity reached · crediting";
+
+          const seconds = Math.floor(remaining / 1000);
+          const days = Math.floor(seconds / 86400);
+          const hours = Math.floor((seconds % 86400) / 3600);
+          const minutes = Math.floor((seconds % 3600) / 60);
+          const remainingSeconds = seconds % 60;
+
+          return `Active · ${days}d ${hours}h ${minutes}m ${remainingSeconds}s left`;
+        })()
+        : item.status;
 
       return `
         <div class="activity-row">
@@ -954,7 +984,7 @@ function renderActivity() {
             </div>
 
             <div class="status">
-              ${escapeHTML(item.status)}
+              ${escapeHTML(status)}
             </div>
 
           </div>
@@ -1124,6 +1154,8 @@ onAuthStateChanged(auth, user => {
   startLiveDashboard(user);
 
 });
+
+setInterval(renderActivity, 1000);
 
 /* =========================================
    FOOTER YEAR

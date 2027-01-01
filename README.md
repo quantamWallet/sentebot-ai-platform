@@ -1,11 +1,14 @@
 
-# SenteBot AI Withdrawal Backend
+# SenteBot AI Account Backend
 
-Secure withdrawal processing API for SenteBot AI.
+Secure wallet, investment, and withdrawal processing API for SenteBot AI.
 
 ## Features
 
 - Firebase Authentication token verification.
+- Immediate wallet deduction when an investment starts.
+- Automatic investment maturity and wallet crediting.
+- Duplicate investment protection.
 - MTN and Airtel withdrawal selection.
 - Minimum withdrawal: UGX 6,000.
 - Withdrawal fee: 5%.
@@ -52,6 +55,47 @@ Never publish Firebase service account credentials.
 ### Health check
 
     GET /health
+
+### Start an investment
+
+    POST /investments
+
+Authorization:
+
+    Bearer FIREBASE_ID_TOKEN
+
+Example request:
+
+    {
+      "amount": 100000,
+      "duration": "4h",
+      "idempotencyKey": "unique-investment-id"
+    }
+
+The investment is stored as active and its amount is deducted
+from `financialAccounts/USER_UID/wallet/availableBalance` in
+the same database transaction. The API calculates the return
+from the selected plan, and maturity begins at submission time.
+At maturity, the principal and profit are credited to the
+available wallet balance once; the profit is also recorded in
+the account ledger as `investment_profit`.
+
+Investment records are stored at:
+
+    financialAccounts
+      USER_UID
+        investments
+          INVESTMENT_ID
+            amount
+            profit
+            status
+            createdAt
+            maturityAt
+            settledAt
+
+The backend schedules each maturity and periodically scans
+active investments to recover timers after a server restart.
+Keep the API service running for on-time automatic settlement.
 
 ### Submit withdrawal
 

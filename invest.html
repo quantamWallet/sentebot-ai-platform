@@ -590,7 +590,7 @@ footer {
     <h1>Grow with SenteBot AI</h1>
     <p class="subtitle">
       Select your investment amount and preferred duration.
-      Review your proposed projection before submitting your request.
+      Review your proposed projection before starting your investment.
     </p>
   </section>
 
@@ -598,7 +598,8 @@ footer {
     <div class="notice-icon">i</div>
     <div>
       Investment projections are proposed estimates, not guaranteed returns.
-      Every submitted investment request remains pending until reviewed and approved.
+      Your wallet is charged when you invest, and the countdown starts immediately.
+      Capital and profit are credited automatically at maturity.
     </div>
   </div>
 
@@ -744,7 +745,7 @@ footer {
 
   <footer>
     SenteBot AI · Investment Centre<br>
-    All investment requests are subject to review and approval.
+    Investments start immediately and mature automatically.
   </footer>
 
 </div>
@@ -804,8 +805,8 @@ footer {
       <input type="checkbox" id="acceptTerms">
       <span>
         I have reviewed the investment amount, duration and proposed projection.
-        I understand that projected returns are not guaranteed and that this
-        submission creates a pending request subject to approval.
+        I understand that the amount will be deducted from my wallet immediately
+        and that projected returns are not guaranteed.
       </span>
     </label>
 
@@ -815,12 +816,18 @@ footer {
       </button>
 
       <button type="button" class="primary-btn" id="submitButton" disabled>
-        SUBMIT REQUEST
+        START INVESTMENT
       </button>
     </div>
 
     <div
       id="submitMessage"
+      class="submit-message"
+      role="status"
+      aria-live="polite"
+    ></div>
+    <div
+      id="maturityCountdown"
       class="submit-message"
       role="status"
       aria-live="polite"
@@ -841,6 +848,8 @@ footer {
 
   const mainMessage = document.getElementById("mainMessage");
   const submitMessage = document.getElementById("submitMessage");
+  const maturityCountdown = document.getElementById("maturityCountdown");
+  const API_BASE_URL = "https://sentebot-ai-platform.onrender.com";
 
   const plans = {
     "4h": {
@@ -881,13 +890,12 @@ footer {
     }
   };
 
-  const oneTimeAmounts = [10000, 20000, 100000];
-
   let selectedDuration = "4h";
   let selectedPreset = false;
   let reviewedRequest = null;
   let submitting = false;
   let submitted = false;
+  let countdownInterval = null;
 
   const money = value =>
     "UGX " + Math.round(value).toLocaleString("en-US");
@@ -913,9 +921,47 @@ footer {
     submitMessage.className = "submit-message " + type;
   }
 
+  function formatRemaining(milliseconds) {
+    const seconds = Math.max(0, Math.floor(milliseconds / 1000));
+    const days = Math.floor(seconds / 86400);
+    const hours = Math.floor((seconds % 86400) / 3600);
+    const minutes = Math.floor((seconds % 3600) / 60);
+    const remainingSeconds = seconds % 60;
+
+    return `${days}d ${hours}h ${minutes}m ${remainingSeconds}s`;
+  }
+
+  function startMaturityCountdown(investment) {
+    clearInterval(countdownInterval);
+
+    const update = () => {
+      const remaining = investment.maturityAt - Date.now();
+
+      maturityCountdown.className = "submit-message success";
+      maturityCountdown.textContent = remaining > 0
+        ? "Time until maturity: " + formatRemaining(remaining)
+        : "Maturity reached. Your capital and profit are being credited automatically.";
+
+      if (remaining <= 0) {
+        clearInterval(countdownInterval);
+        countdownInterval = null;
+      }
+    };
+
+    maturityCountdown.className = "submit-message success";
+    update();
+    if (investment.maturityAt > Date.now()) {
+      countdownInterval = setInterval(update, 1000);
+    }
+  }
+
   function clearSubmitMessage() {
+    clearInterval(countdownInterval);
+    countdownInterval = null;
     submitMessage.textContent = "";
     submitMessage.className = "submit-message";
+    maturityCountdown.textContent = "";
+    maturityCountdown.className = "submit-message";
   }
 
   function validateAmount() {
@@ -1033,7 +1079,7 @@ footer {
 
     acceptTerms.checked = false;
     submitButton.disabled = true;
-    submitButton.textContent = "SUBMIT REQUEST";
+    submitButton.textContent = "START INVESTMENT";
 
     clearSubmitMessage();
   }
@@ -1062,7 +1108,10 @@ footer {
 
     resetReviewState();
 
-    reviewedRequest = { ...calculation };
+    reviewedRequest = {
+      ...calculation,
+      idempotencyKey: crypto.randomUUID()
+    };
 
     modal.classList.add("open");
     modal.setAttribute("aria-hidden", "false");
@@ -1160,7 +1209,7 @@ footer {
       submitted;
   });
 
-  // Firebase Realtime Database submission
+  // Secure API submission
   submitButton.addEventListener("click", async () => {
     if (submitting || submitted) return;
 
@@ -1202,11 +1251,10 @@ footer {
       const firebaseModule = await import("./js/firebase.js");
 
       const auth = firebaseModule.auth;
-      const db = firebaseModule.db;
 
-      if (!auth || !db) {
+      if (!auth) {
         throw new Error(
-          "Firebase authentication or database is not configured correctly."
+          "Firebase authentication is not configured correctly."
         );
       }
 
@@ -1223,63 +1271,50 @@ footer {
         );
       }
 
-      // Load Realtime Database functions.
-      const databaseModule = await import(
-        "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js"
-      );
-
-      const { ref, push, set } = databaseModule;
-
       const calculation = currentCalculation;
-      const requestRef = push(
-        ref(db, "investmentRequests/" + user.uid)
+      const token = await user.getIdToken();
+      const response = await fetch(
+        API_BASE_URL.replace(/\/$/, "") + "/investments",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + token
+          },
+          body: JSON.stringify({
+            amount: calculation.amount,
+            duration: calculation.duration,
+            idempotencyKey: reviewedRequest.idempotencyKey
+          })
+        }
       );
+      const result = await response.json();
 
-      const now = Date.now();
-
-      const oneTimeAmount = oneTimeAmounts.includes(
-        calculation.amount
-      );
-
-      const request = {
-        requestId: requestRef.key,
-        uid: user.uid,
-        email: user.email || "",
-        amount: calculation.amount,
-        currency: "UGX",
-        duration: calculation.duration,
-        durationLabel: calculation.durationLabel,
-        proposedRate: calculation.rate,
-        projectedProfit: calculation.profit,
-        projectedTotal: calculation.total,
-        oneTimeAmount: oneTimeAmount,
-        oneTimeAmountKey: oneTimeAmount
-          ? String(calculation.amount)
-          : null,
-        status: "pending",
-        submittedAt: now
-      };
-
-      // The request is confirmed only after Firebase completes the write.
-      await set(requestRef, request);
+      if (!response.ok || !result.success || !result.investment) {
+        throw new Error(
+          result.message || "Unable to start this investment. Please try again."
+        );
+      }
 
       submitted = true;
       submitting = false;
 
-      submitButton.textContent = "REQUEST SUBMITTED";
+      submitButton.textContent = "INVESTMENT STARTED";
       submitButton.disabled = true;
 
       showSubmitMessage(
-        "Your investment request has been successfully submitted and saved to your SenteBot AI account. Its current status is PENDING approval.",
+        money(result.investment.amount) +
+          " has been deducted from your main wallet. Your investment is active.",
         "success"
       );
+      startMaturityCountdown(result.investment);
 
     } catch (error) {
       console.error("Investment submission error:", error);
 
       submitting = false;
       submitButton.disabled = !acceptTerms.checked;
-      submitButton.textContent = "SUBMIT REQUEST";
+      submitButton.textContent = "START INVESTMENT";
 
       let message =
         "We could not submit your request. Please check your connection and try again.";

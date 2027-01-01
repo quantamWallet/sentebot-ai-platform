@@ -127,13 +127,160 @@ function calculateWithdrawal(amount) {
   };
 }
 
+const investmentPlans = {
+  "4h": { label: "4 Hours", durationMs: 4 * 60 * 60 * 1000, low: 30, middle: 50, high: 60 },
+  "1d": { label: "1 Day", durationMs: 24 * 60 * 60 * 1000, low: 53, middle: 53, high: 60 },
+  "7d": { label: "7 Days", durationMs: 7 * 24 * 60 * 60 * 1000, low: 53, middle: 53, high: 120 },
+  "14d": { label: "14 Days", durationMs: 14 * 24 * 60 * 60 * 1000, low: 53, middle: 53, high: 160 },
+  "30d": { label: "30 Days", durationMs: 30 * 24 * 60 * 60 * 1000, low: 53, middle: 53, high: 300 },
+  "60d": { label: "60 Days", durationMs: 60 * 24 * 60 * 60 * 1000, low: 53, middle: 53, high: 500 }
+};
+
+function calculateInvestment(amount, duration) {
+  const plan = investmentPlans[duration];
+
+  if (!plan || !Number.isSafeInteger(amount) || amount <= 0 || amount > 1000000000) {
+    return null;
+  }
+
+  if (amount !== 10000 && amount !== 20000 && amount < 91000) {
+    return null;
+  }
+
+  const rate = amount < 250000
+    ? plan.low
+    : amount < 500000
+      ? plan.middle
+      : plan.high;
+  const profit = Math.round(amount * rate / 100);
+  const total = amount + profit;
+
+  if (!Number.isSafeInteger(total)) {
+    return null;
+  }
+
+  return { plan, rate, profit, total };
+}
+
 app.get("/health", (req, res) => {
   res.json({
     success: true,
-    service: "SenteBot AI Withdrawal API",
+    service: "SenteBot AI Account API",
     status: "online"
   });
 });
+
+app.post(
+  "/investments",
+  requestLimiter,
+  requireUser,
+  async (req, res) => {
+    try {
+      const { amount, duration, idempotencyKey } = req.body;
+      const calculation = calculateInvestment(amount, duration);
+
+      if (!calculation) {
+        return sendError(res, 400, "Enter a valid investment amount and duration.");
+      }
+
+      if (!validRequestId(idempotencyKey)) {
+        return sendError(res, 400, "A valid unique investment ID is required.");
+      }
+
+      const uid = req.user.uid;
+      const accountRef = db.ref(`financialAccounts/${uid}`);
+      const createdAt = Date.now();
+      const investment = {
+        id: idempotencyKey,
+        uid,
+        amount,
+        currency: "UGX",
+        duration,
+        durationLabel: calculation.plan.label,
+        proposedRate: calculation.rate,
+        projectedProfit: calculation.profit,
+        projectedTotal: calculation.total,
+        profit: calculation.profit,
+        total: calculation.total,
+        status: "active",
+        createdAt,
+        submittedAt: createdAt,
+        maturityAt: createdAt + calculation.plan.durationMs
+      };
+
+      const result = await accountRef.transaction(current => {
+        if (!current || !current.wallet) {
+          return;
+        }
+
+        const investments = current.investments || {};
+        if (investments[idempotencyKey]) {
+          return;
+        }
+
+        const wallet = current.wallet;
+        if (
+          !Number.isSafeInteger(wallet.availableBalance) ||
+          !Number.isSafeInteger(wallet.reservedBalance) ||
+          wallet.availableBalance < amount ||
+          wallet.reservedBalance < 0
+        ) {
+          return;
+        }
+
+        return {
+          ...current,
+          wallet: {
+            ...wallet,
+            availableBalance: wallet.availableBalance - amount
+          },
+          investments: {
+            ...investments,
+            [idempotencyKey]: investment
+          }
+        };
+      }, undefined, false);
+
+      if (!result.committed) {
+        const latest = result.snapshot.val();
+        const existing = latest?.investments?.[idempotencyKey];
+
+        if (existing) {
+          if (existing.amount !== amount || existing.duration !== duration) {
+            return sendError(res, 409, "This investment ID was already used for different details.");
+          }
+
+          return res.json({
+            success: true,
+            duplicate: true,
+            investment: existing
+          });
+        }
+
+        return sendError(
+          res,
+          409,
+          "Investment could not be started. Check your available wallet balance and try again."
+        );
+      }
+
+      scheduleInvestmentSettlement(
+        uid,
+        idempotencyKey,
+        investment.maturityAt
+      );
+
+      return res.status(201).json({
+        success: true,
+        message: "Investment started and wallet balance updated.",
+        investment
+      });
+    } catch (error) {
+      console.error("Investment creation error:", error);
+      return sendError(res, 500, "Unable to start this investment. Please try again.");
+    }
+  }
+);
 
 /*
  * CREATE WITHDRAWAL
@@ -458,6 +605,134 @@ app.use((error, req, res, next) => {
   return sendError(res, 500, "Server error.");
 });
 
+const maturityTimers = new Map();
+let processingMaturedInvestments = false;
+
+function scheduleInvestmentSettlement(uid, investmentId, maturityAt) {
+  const timerKey = `${uid}:${investmentId}`;
+  if (maturityTimers.has(timerKey)) return;
+
+  const maximumTimerDelay = 2147483647;
+  const delay = Math.max(
+    0,
+    Math.min(maturityAt - Date.now(), maximumTimerDelay)
+  );
+  const timer = setTimeout(async () => {
+    maturityTimers.delete(timerKey);
+
+    if (Date.now() < maturityAt) {
+      scheduleInvestmentSettlement(uid, investmentId, maturityAt);
+      return;
+    }
+
+    await settleInvestment(uid, investmentId);
+  }, delay);
+
+  maturityTimers.set(timerKey, timer);
+}
+
+async function settleInvestment(uid, investmentId) {
+  try {
+    const settledAt = Date.now();
+    const accountRef = db.ref(`financialAccounts/${uid}`);
+    const result = await accountRef.transaction(current => {
+      const investment = current?.investments?.[investmentId];
+      const wallet = current?.wallet;
+
+      if (
+        !investment ||
+        investment.status !== "active" ||
+        !Number.isSafeInteger(investment.maturityAt) ||
+        investment.maturityAt > settledAt ||
+        !Number.isSafeInteger(investment.amount) ||
+        !Number.isSafeInteger(investment.profit) ||
+        !Number.isSafeInteger(wallet?.availableBalance)
+      ) {
+        return;
+      }
+
+      const creditedAmount = investment.amount + investment.profit;
+      const availableBalance = wallet.availableBalance + creditedAmount;
+      if (!Number.isSafeInteger(creditedAmount) || !Number.isSafeInteger(availableBalance)) {
+        return;
+      }
+
+      return {
+        ...current,
+        wallet: {
+          ...wallet,
+          availableBalance
+        },
+        investments: {
+          ...current.investments,
+          [investmentId]: {
+            ...investment,
+            status: "matured",
+            settledAt,
+            updatedAt: settledAt,
+            creditedAmount
+          }
+        },
+        ledger: {
+          ...(current.ledger || {}),
+          [`investmentProfit_${investmentId}`]: {
+            type: "investment_profit",
+            amount: investment.profit,
+            investmentId,
+            createdAt: settledAt
+          }
+        }
+      };
+    }, undefined, false);
+
+    if (result.committed) {
+      console.log(`Matured investment settled for account ${uid}.`);
+    }
+  } catch (error) {
+    console.error("Investment maturity settlement error:", error);
+  }
+}
+
+async function settleMaturedInvestments() {
+  if (processingMaturedInvestments) return;
+  processingMaturedInvestments = true;
+
+  try {
+    const snapshot = await db.ref("financialAccounts").once("value");
+    const accounts = snapshot.val() || {};
+    const now = Date.now();
+
+    await Promise.all(Object.entries(accounts).map(async ([uid, account]) => {
+      const investments = Object.entries(account?.investments || {})
+        .filter(([, investment]) =>
+          investment &&
+          investment.status === "active" &&
+          Number.isSafeInteger(investment.maturityAt)
+        );
+
+      for (const [investmentId, investment] of investments) {
+        if (investment.maturityAt <= now) {
+          await settleInvestment(uid, investmentId);
+        } else {
+          scheduleInvestmentSettlement(
+            uid,
+            investmentId,
+            investment.maturityAt
+          );
+        }
+      }
+    }));
+  } catch (error) {
+    console.error("Investment maturity scan error:", error);
+  } finally {
+    processingMaturedInvestments = false;
+  }
+}
+
 app.listen(PORT, () => {
-  console.log(`SenteBot AI Withdrawal API running on port ${PORT}`);
+  console.log(`SenteBot AI Account API running on port ${PORT}`);
+  void settleMaturedInvestments();
+  setInterval(() => {
+    void settleMaturedInvestments();
+  }, 30 * 1000);
 });
