@@ -4,19 +4,24 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="theme-color" content="#080e1d">
+<meta name="theme-color" content="#080d19">
 <title>My Profile | SenteBot AI</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
 <style>
 :root {
-  --bg: #080e1d;
-  --surface: #101a2e;
-  --surface2: #14213a;
-  --border: rgba(255,255,255,.08);
-  --text: #f4f7ff;
-  --muted: #8998b2;
-  --green: #20e3a2;
-  --blue: #528bff;
+  --bg: #080d19;
+  --surface: #101827;
+  --surface2: #172235;
+  --border: rgba(255,255,255,.09);
+  --text: #f4f7fb;
+  --muted: #91a0b5;
+  --green: #32e6ad;
+  --blue: #6baeff;
+  --shadow: 0 25px 80px rgba(0,0,0,.3);
 }
 
 * {
@@ -27,11 +32,12 @@
 
 body {
   min-height: 100vh;
+  font-family: "DM Sans", sans-serif;
   background:
-    radial-gradient(circle at 50% 0%, rgba(32,227,162,.09), transparent 35%),
+    radial-gradient(circle at 15% 15%,rgba(40,214,160,.10),transparent 30%),
+    radial-gradient(circle at 90% 85%,rgba(36,113,255,.09),transparent 30%),
     var(--bg);
   color: var(--text);
-  font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
 button, a {
@@ -39,37 +45,47 @@ button, a {
 }
 
 .topbar {
-  height: 75px;
-  padding: 0 6%;
+  width: 100%;
+  max-width: 1180px;
+  margin: auto;
+  padding: 22px 25px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  border-bottom: 1px solid var(--border);
-  background: rgba(8,14,29,.92);
 }
 
 .brand {
   display: flex;
   align-items: center;
-  gap: 11px;
-  font-size: 19px;
-  font-weight: 800;
-  letter-spacing: -.5px;
+  gap: 13px;
+  text-decoration: none;
+  color: var(--text);
 }
 
-.brand-logo {
-  width: 39px;
-  height: 39px;
+.brand-mark {
+  width: 66px;
+  height: 66px;
+  min-width: 66px;
+  border-radius: 21px;
   display: grid;
   place-items: center;
-  border-radius: 12px;
-  background: linear-gradient(135deg,#20e3a2,#087eac);
-  color: #04131a;
-  font-weight: 900;
-  box-shadow: 0 0 22px rgba(32,227,162,.2);
+  background: linear-gradient(145deg,#173c3b,#102a36);
+  border: 1px solid rgba(50,230,173,.35);
+  box-shadow: 0 12px 38px rgba(39,214,161,.13);
 }
 
-.brand span {
+.brand-mark svg {
+  width: 43px;
+  height: 43px;
+}
+
+.brand-name {
+  font-size: 19px;
+  font-weight: 800;
+  letter-spacing: -.6px;
+}
+
+.brand-name span {
   color: var(--green);
 }
 
@@ -109,19 +125,19 @@ button, a {
 }
 
 .profile-card {
-  background: linear-gradient(145deg,rgba(20,33,58,.98),rgba(13,23,41,.98));
+  background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 22px;
+  border-radius: 25px;
   overflow: hidden;
-  box-shadow: 0 20px 60px rgba(0,0,0,.25);
+  box-shadow: var(--shadow);
 }
 
 .profile-cover {
   height: 115px;
   position: relative;
   background:
-    radial-gradient(circle at 20% 50%,rgba(32,227,162,.22),transparent 35%),
-    radial-gradient(circle at 85% 20%,rgba(82,139,255,.2),transparent 35%),
+    radial-gradient(circle at 20% 50%,rgba(50,230,173,.22),transparent 35%),
+    radial-gradient(circle at 85% 20%,rgba(36,113,255,.2),transparent 35%),
     linear-gradient(110deg,#10243a,#122b38,#101a30);
 }
 
@@ -153,21 +169,21 @@ button, a {
   border-radius: 50%;
   display: grid;
   place-items: center;
-  background: linear-gradient(145deg,#20e3a2,#087eac);
-  border: 5px solid #14213a;
+  background: linear-gradient(145deg,#32e6ad,#12ad7c);
+  border: 5px solid var(--surface);
   color: #04131a;
   font-size: 34px;
   font-weight: 900;
-  box-shadow: 0 0 25px rgba(32,227,162,.22);
+  box-shadow: 0 0 25px rgba(50,230,173,.22);
 }
 
 .account-badge {
   display: flex;
   align-items: center;
   gap: 7px;
-  background: rgba(32,227,162,.09);
+  background: rgba(50,230,173,.09);
   color: var(--green);
-  border: 1px solid rgba(32,227,162,.2);
+  border: 1px solid rgba(50,230,173,.2);
   padding: 8px 12px;
   border-radius: 30px;
   font-size: 11px;
@@ -220,13 +236,13 @@ button, a {
   padding: 17px;
   border: 1px solid var(--border);
   border-radius: 14px;
-  background: rgba(8,14,29,.42);
+  background: var(--surface2);
   transition: .2s;
 }
 
 .info-item:hover {
-  border-color: rgba(32,227,162,.25);
-  background: rgba(32,227,162,.035);
+  border-color: rgba(50,230,173,.25);
+  background: rgba(50,230,173,.035);
 }
 
 .info-label {
@@ -248,7 +264,7 @@ button, a {
   display: grid;
   place-items: center;
   color: var(--green);
-  background: rgba(32,227,162,.09);
+  background: rgba(50,230,173,.09);
   font-size: 14px;
 }
 
@@ -267,8 +283,8 @@ button, a {
   padding: 16px;
   margin-top: 22px;
   border-radius: 13px;
-  background: rgba(82,139,255,.07);
-  border: 1px solid rgba(82,139,255,.16);
+  background: rgba(36,113,255,.07);
+  border: 1px solid rgba(36,113,255,.16);
 }
 
 .security-note .lock {
@@ -323,12 +339,7 @@ button, a {
 
 @media(max-width:560px) {
   .topbar {
-    height: 66px;
-    padding: 0 4%;
-  }
-
-  .brand {
-    font-size: 16px;
+    padding: 17px;
   }
 
   .container {
@@ -354,16 +365,49 @@ button, a {
     font-size: 21px;
   }
 }
+
+@media(max-width:380px) {
+  .brand-mark {
+    width: 56px;
+    height: 56px;
+    min-width: 56px;
+    border-radius: 17px;
+  }
+
+  .brand-mark svg {
+    width: 37px;
+    height: 37px;
+  }
+}
 </style>
 </head>
 
 <body>
 
 <header class="topbar">
-  <div class="brand">
-    <div class="brand-logo">S</div>
-    SenteBot <span>AI</span>
-  </div>
+  <a href="index.html" class="brand">
+    <div class="brand-mark">
+      <svg viewBox="0 0 48 48" fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-label="SenteBot AI logo">
+        <path
+          d="M9 32.5 17.5 15l6.5 12 6.5-12L39 32.5"
+          stroke="#32E6AD"
+          stroke-width="3.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+        <path
+          d="M13 36h22"
+          stroke="#6BAEFF"
+          stroke-width="2.6"
+          stroke-linecap="round"
+        />
+        <circle cx="24" cy="9" r="3" fill="#32E6AD"/>
+      </svg>
+    </div>
+    <div class="brand-name">SenteBot <span>AI</span></div>
+  </a>
 
   <a href="dashboard.html" class="back-link">← Dashboard</a>
 </header>
@@ -402,7 +446,7 @@ button, a {
         <div class="info-item">
           <div class="info-label">
             <span class="info-icon">♙</span>
-            Full Name
+            Display Name
           </div>
           <div class="info-value" id="nameValue">—</div>
         </div>
@@ -450,8 +494,8 @@ button, a {
     Loading your profile...
   </div>
 
-  <div class="error-message" id="errorMessage">
-    Unable to load your profile. Please sign in again.
+  <div class="error-message" id="errorMessage" role="alert">
+    Unable to load your profile. Check your connection and database access, then try again.
   </div>
 
   <div class="footer">
@@ -499,6 +543,7 @@ function display(value) {
 function showProfile(user, profile = {}) {
   const fullName =
     profile.fullName ||
+    profile.username ||
     user.displayName ||
     "Name not provided";
 
@@ -542,19 +587,31 @@ function showProfile(user, profile = {}) {
   profileCard.style.display = "block";
 }
 
+let unsubscribeProfile = null;
+
 onAuthStateChanged(auth, (user) => {
+  if (unsubscribeProfile) {
+    unsubscribeProfile();
+    unsubscribeProfile = null;
+  }
+
   if (!user) {
     window.location.replace("login.html");
     return;
   }
 
+  loading.style.display = "block";
+  profileCard.style.display = "none";
+  errorMessage.style.display = "none";
+
   const userRef = ref(db, "users/" + user.uid);
 
-  onValue(
+  unsubscribeProfile = onValue(
     userRef,
     (snapshot) => {
-      const profile = snapshot.exists()
-        ? snapshot.val()
+      const value = snapshot.val();
+      const profile = value && typeof value === "object"
+        ? value
         : {};
 
       showProfile(user, profile);
@@ -567,6 +624,12 @@ onAuthStateChanged(auth, (user) => {
       errorMessage.style.display = "block";
     }
   );
+}, (error) => {
+  console.error("Authentication state error:", error);
+
+  loading.style.display = "none";
+  profileCard.style.display = "none";
+  errorMessage.style.display = "block";
 });
 </script>
 

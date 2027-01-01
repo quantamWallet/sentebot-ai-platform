@@ -6,6 +6,10 @@
 <meta name="theme-color" content="#08111f">
 <title>SenteBot AI | Dashboard</title>
 
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
 <style>
 :root {
   --bg:#08111f;
@@ -29,7 +33,7 @@ body{
     radial-gradient(ellipse at 10% 0%,rgba(33,214,160,.08),transparent 35%),
     var(--bg);
   color:var(--text);
-  font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-family:"DM Sans",sans-serif;
 }
 button{font:inherit;cursor:pointer}
 button:disabled{opacity:.5;cursor:not-allowed}
@@ -41,13 +45,22 @@ header{
   justify-content:space-between;
   border-bottom:1px solid var(--border);
 }
-.brand{display:flex;align-items:center;gap:11px;font-weight:900;font-size:18px}
-.logo{
-  width:40px;height:40px;border-radius:13px;
+.brand{display:flex;align-items:center;gap:13px;text-decoration:none;color:var(--text)}
+.brand-mark{
+  width:66px;height:66px;min-width:66px;border-radius:21px;
   display:grid;place-items:center;
-  background:linear-gradient(135deg,#38edb5,#0ba878);
-  color:#05251c;font-size:22px;font-weight:1000;
-  box-shadow:0 7px 22px rgba(33,214,160,.2);
+  background:linear-gradient(145deg,#173c3b,#102a36);
+  border:1px solid rgba(50,230,173,.35);
+  box-shadow:0 12px 38px rgba(39,214,161,.13);
+}
+.brand-mark svg{width:43px;height:43px}
+.brand-name{font-size:19px;font-weight:800;letter-spacing:-.6px}
+.brand-name span{color:#32e6ad}
+.nav-btn{text-decoration:none}
+.activity.recent-activity{
+  max-height:320px;
+  overflow-y:auto;
+  overscroll-behavior:contain;
 }
 .logout{
   border:1px solid var(--border);background:var(--surface);
@@ -120,20 +133,6 @@ main{padding-top:26px}
 .service strong{display:block;font-size:12px}
 .service small{display:block;color:var(--muted);font-size:10px;margin-top:5px}
 .service.jackpot{border-color:rgba(245,190,80,.25)}
-.service.bonus{
-  grid-column:1/-1;
-  display:flex;align-items:center;justify-content:space-between;gap:15px;
-  background:linear-gradient(110deg,rgba(33,214,160,.13),rgba(20,36,58,.95));
-  border-color:rgba(33,214,160,.28);
-}
-.bonus-copy{display:flex;align-items:center;gap:12px}
-.bonus-copy .service-icon{margin:0;font-size:27px}
-.bonus-copy small{line-height:1.5}
-.claim{
-  border:0;border-radius:10px;padding:11px 13px;
-  background:var(--green);color:#04251b;
-  font-size:11px;font-weight:900;white-space:nowrap;
-}
 .activity{
   border:1px solid var(--border);border-radius:16px;
   background:var(--surface);overflow:hidden;
@@ -189,8 +188,11 @@ main{padding-top:26px}
 @media(min-width:700px){
   .stats{grid-template-columns:repeat(4,1fr)}
   .services{grid-template-columns:repeat(3,1fr)}
-  .service.bonus{grid-column:span 2}
   .quick-actions{max-width:460px}
+}
+@media(max-width:380px){
+  .brand-mark{width:56px;height:56px;min-width:56px;border-radius:17px}
+  .brand-mark svg{width:37px;height:37px}
 }
 </style>
 </head>
@@ -198,10 +200,29 @@ main{padding-top:26px}
 <body>
 <div class="app">
 <header>
-  <div class="brand">
-    <div class="logo">S</div>
-    <span>SenteBot AI</span>
-  </div>
+  <a href="index.html" class="brand">
+    <div class="brand-mark">
+      <svg viewBox="0 0 48 48" fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+        aria-label="SenteBot AI logo">
+        <path
+          d="M9 32.5 17.5 15l6.5 12 6.5-12L39 32.5"
+          stroke="#32E6AD"
+          stroke-width="3.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+        <path
+          d="M13 36h22"
+          stroke="#6BAEFF"
+          stroke-width="2.6"
+          stroke-linecap="round"
+        />
+        <circle cx="24" cy="9" r="3" fill="#32E6AD"/>
+      </svg>
+    </div>
+    <div class="brand-name">SenteBot <span>AI</span></div>
+  </a>
   <button class="logout" id="logoutButton" type="button">LOG OUT ↗</button>
 </header>
 
@@ -255,9 +276,9 @@ main{padding-top:26px}
       </div>
       <div class="stat">
         <span class="stat-icon">💼</span>
-        <div class="stat-label">Investments</div>
+        <div class="stat-label">Ongoing investments</div>
         <div class="stat-value" id="investmentCount">—</div>
-        <small>Active and matured investments</small>
+        <small>Currently active</small>
       </div>
       <div class="stat">
         <span class="stat-icon">👥</span>
@@ -290,24 +311,13 @@ main{padding-top:26px}
         <strong>Jackpot</strong>
         <small>Rewards programme</small>
       </button>
-
-      <div class="service bonus">
-        <div class="bonus-copy">
-          <span class="service-icon">🎁</span>
-          <div>
-            <strong>Welcome bonus</strong>
-            <small>One-time UGX 3,000 bonus claim</small>
-          </div>
-        </div>
-        <button class="claim" id="claimBonus" type="button">CLAIM</button>
-      </div>
     </div>
 
     <div class="section-title">
       <h2>Recent activity</h2>
       <span>Live records</span>
     </div>
-    <div class="activity" id="recentActivity">
+    <div class="activity recent-activity" id="recentActivity">
       <div class="empty">Loading your account activity…</div>
     </div>
   </section>
@@ -354,9 +364,9 @@ main{padding-top:26px}
   <button class="nav-btn" type="button" data-page="historyPage">
     <span class="nav-icon">◷</span>History
   </button>
-  <button class="nav-btn" type="button" data-page="profilePage">
+  <a class="nav-btn" href="profile.html">
     <span class="nav-icon">♙</span>Profile
-  </button>
+  </a>
 </nav>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -449,7 +459,7 @@ function showPage(pageId) {
 
   });
 
-  document.querySelectorAll(".nav-btn").forEach(button => {
+  document.querySelectorAll(".nav-btn[data-page]").forEach(button => {
 
     button.classList.toggle(
       "active",
@@ -460,7 +470,7 @@ function showPage(pageId) {
 
 }
 
-document.querySelectorAll(".nav-btn").forEach(button => {
+document.querySelectorAll(".nav-btn[data-page]").forEach(button => {
 
   button.addEventListener("click", () => {
     showPage(button.dataset.page);
@@ -501,12 +511,11 @@ $("openInvestPage").addEventListener("click", () => {
 });
 
 $("referralService").addEventListener("click", () => {
-  showPage("homePage");
-  toast("Your referral information is displayed in your account records.");
+  openLocalPage("referral.html");
 });
 
 $("jackpotButton").addEventListener("click", () => {
-  toast("The Jackpot programme is not activated yet.");
+  openLocalPage("jackpot.html");
 });
 
 /* =========================================
@@ -581,17 +590,6 @@ function normalizeStatus(value) {
   return String(value || "pending")
     .trim()
     .toLowerCase();
-
-}
-
-function isApproved(status) {
-
-  return [
-    "approved",
-    "active",
-    "completed",
-    "matured"
-  ].includes(normalizeStatus(status));
 
 }
 
@@ -821,9 +819,14 @@ function renderInvestments() {
 
   $("totalInvested").textContent = money(invested);
 
+  const ongoing = requests.filter(item =>
+    normalizeStatus(item.status) === "active" &&
+    (!Number.isFinite(Number(item.maturityAt)) ||
+      Number(item.maturityAt) > Date.now())
+  );
+
   $("investmentCount").textContent =
-    requests.filter(item => isApproved(item.status))
-      .length.toLocaleString();
+    ongoing.length.toLocaleString();
 
 }
 
@@ -1102,24 +1105,6 @@ function startLiveDashboard(user) {
   });
 
 }
-
-/* =========================================
-   WELCOME BONUS BUTTON
-========================================= */
-
-// Your current Firebase rules prohibit client writes
-// to bonusClaims and other bonus-related records.
-//
-// Therefore, do not attempt to submit a claim directly
-// from this dashboard.
-
-$("claimBonus").addEventListener("click", () => {
-
-  toast(
-    "Welcome bonus claims are currently managed by the secure account system."
-  );
-
-});
 
 /* =========================================
    AUTHENTICATION STATE
