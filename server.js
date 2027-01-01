@@ -8,20 +8,31 @@ const { rateLimit } = require("express-rate-limit");
 
 const app = express();
 app.disable("x-powered-by");
-app.use(express.json({ limit: "20kb" }));
 
 const PORT = process.env.PORT || 3000;
+
 const DATABASE_URL =
   process.env.FIREBASE_DATABASE_URL ||
   "https://sentebot-ai-default-rtdb.europe-west1.firebasedatabase.app";
 
-if (!process.env.FIREBASE_SERVICE_ACCOUNT_JSON) {
-  throw new Error("Missing FIREBASE_SERVICE_ACCOUNT_JSON environment variable.");
+const SERVICE_ACCOUNT_JSON =
+  process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
+
+if (!SERVICE_ACCOUNT_JSON) {
+  throw new Error(
+    "Missing FIREBASE_SERVICE_ACCOUNT_JSON environment variable."
+  );
 }
 
-const serviceAccount = JSON.parse(
-  process.env.FIREBASE_SERVICE_ACCOUNT_JSON
-);
+let serviceAccount;
+
+try {
+  serviceAccount = JSON.parse(SERVICE_ACCOUNT_JSON);
+} catch {
+  throw new Error(
+    "FIREBASE_SERVICE_ACCOUNT_JSON is not valid JSON."
+  );
+}
 
 admin.initializeApp({
   credential: admin.credential.cert(serviceAccount),
@@ -31,12 +42,18 @@ admin.initializeApp({
 const db = admin.database();
 const auth = admin.auth();
 
+app.use(express.json({ limit: "20kb" }));
+
+// --------------------------------------------------
+// CORS
+// --------------------------------------------------
+
 const allowedOrigins = (process.env.ALLOWED_ORIGINS || "")
   .split(",")
   .map(value => value.trim())
   .filter(Boolean);
 
-app.use(cors({
+const corsOptions = {
   origin(origin, callback) {
     if (!origin || allowedOrigins.includes(origin)) {
       return callback(null, true);
@@ -46,7 +63,13 @@ app.use(cors({
   },
   methods: ["GET", "POST", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization"]
-}));
+};
+
+app.use(cors(corsOptions));
+
+// --------------------------------------------------
+// RATE LIMITING
+// --------------------------------------------------
 
 const requestLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
@@ -62,12 +85,20 @@ const adminLimiter = rateLimit({
   legacyHeaders: false
 });
 
+// --------------------------------------------------
+// ADMINISTRATORS
+// --------------------------------------------------
+
 const adminUids = new Set(
   (process.env.ADMIN_UIDS || "")
     .split(",")
     .map(value => value.trim())
     .filter(Boolean)
 );
+
+// --------------------------------------------------
+// COMMON HELPERS
+// --------------------------------------------------
 
 function sendError(res, status, message) {
   return res.status(status).json({
@@ -76,41 +107,18 @@ function sendError(res, status, message) {
   });
 }
 
-async function requireUser(req, res, next) {
-  try {
-    const header = req.headers.authorization || "";
-    const match = header.match(/^Bearer (.+)$/i);
-
-    if (!match) {
-      return sendError(res, 401, "Authentication token required.");
-    }
-
-    const decoded = await auth.verifyIdToken(match[1], true);
-
-    req.user = decoded;
-    next();
-  } catch (error) {
-    console.error("Authentication error:", error.code || error.message);
-    return sendError(res, 401, "Invalid or expired login session.");
-  }
-}
-
-function requireAdmin(req, res, next) {
-  if (!adminUids.has(req.user.uid)) {
-    return sendError(res, 403, "Administrator access required.");
-  }
-
-  next();
-}
-
 function validRequestId(value) {
-  return typeof value === "string" &&
-    /^[A-Za-z0-9_-]{8,80}$/.test(value);
+  return (
+    typeof value === "string" &&
+    /^[A-Za-z0-9_-]{8,80}$/.test(value)
+  );
 }
 
 function validPhone(value) {
-  return typeof value === "string" &&
-    /^\+?[0-9]{9,15}$/.test(value);
+  return (
+    typeof value === "string" &&
+    /^\+?[0-9]{9,15}$/.test(value)
+  );
 }
 
 function validNetwork(value) {
@@ -118,7 +126,7 @@ function validNetwork(value) {
 }
 
 function calculateWithdrawal(amount) {
-  const fee = Math.round(amount * 5 / 100);
+  const fee = Math.round(amount * 0.05);
 
   return {
     requestedAmount: amount,
@@ -127,172 +135,93 @@ function calculateWithdrawal(amount) {
   };
 }
 
-const investmentPlans = {
-  "4h": { label: "4 Hours", durationMs: 4 * 60 * 60 * 1000, low: 30, middle: 50, high: 60 },
-  "1d": { label: "1 Day", durationMs: 24 * 60 * 60 * 1000, low: 53, middle: 53, high: 60 },
-  "7d": { label: "7 Days", durationMs: 7 * 24 * 60 * 60 * 1000, low: 53, middle: 53, high: 120 },
-  "14d": { label: "14 Days", durationMs: 14 * 24 * 60 * 60 * 1000, low: 53, middle: 53, high: 160 },
-  "30d": { label: "30 Days", durationMs: 30 * 24 * 60 * 60 * 1000, low: 53, middle: 53, high: 300 },
-  "60d": { label: "60 Days", durationMs: 60 * 24 * 60 * 60 * 1000, low: 53, middle: 53, high: 500 }
-};
+// --------------------------------------------------
+// FIREBASE AUTHENTICATION
+// --------------------------------------------------
 
-function calculateInvestment(amount, duration) {
-  const plan = investmentPlans[duration];
+async function requireUser(req, res, next) {
+  try {
+    const header = req.headers.authorization || "";
+    const match = header.match(/^Bearer (.+)$/i);
 
-  if (!plan || !Number.isSafeInteger(amount) || amount <= 0 || amount > 1000000000) {
-    return null;
+    if (!match) {
+      return sendError(
+        res,
+        401,
+        "Authentication token required."
+      );
+    }
+
+    const decoded = await auth.verifyIdToken(match[1], true);
+
+    req.user = decoded;
+
+    return next();
+  } catch (error) {
+    console.error(
+      "Authentication error:",
+      error.code || error.message
+    );
+
+    return sendError(
+      res,
+      401,
+      "Invalid or expired login session."
+    );
   }
-
-  if (amount !== 10000 && amount !== 20000 && amount < 91000) {
-    return null;
-  }
-
-  const rate = amount < 250000
-    ? plan.low
-    : amount < 500000
-      ? plan.middle
-      : plan.high;
-  const profit = Math.round(amount * rate / 100);
-  const total = amount + profit;
-
-  if (!Number.isSafeInteger(total)) {
-    return null;
-  }
-
-  return { plan, rate, profit, total };
 }
 
+function requireAdmin(req, res, next) {
+  if (!adminUids.has(req.user.uid)) {
+    return sendError(
+      res,
+      403,
+      "Administrator access required."
+    );
+  }
+
+  return next();
+}
+
+// --------------------------------------------------
+// HEALTH CHECK
+// --------------------------------------------------
+
 app.get("/health", (req, res) => {
-  res.json({
+  return res.json({
     success: true,
-    service: "SenteBot AI Account API",
-    status: "online"
+    service: "SenteBot AI Backend",
+    status: "online",
+    timestamp: Date.now()
   });
 });
+
+// --------------------------------------------------
+// INVESTMENTS
+// --------------------------------------------------
+
+// New investment activation is deliberately disabled
+// until the product's legal structure, funding and
+// customer obligations have been independently verified.
+//
+// Existing investment records are not modified here.
 
 app.post(
   "/investments",
   requestLimiter,
   requireUser,
-  async (req, res) => {
-    try {
-      const { amount, duration, idempotencyKey } = req.body;
-      const calculation = calculateInvestment(amount, duration);
-
-      if (!calculation) {
-        return sendError(res, 400, "Enter a valid investment amount and duration.");
-      }
-
-      if (!validRequestId(idempotencyKey)) {
-        return sendError(res, 400, "A valid unique investment ID is required.");
-      }
-
-      const uid = req.user.uid;
-      const accountRef = db.ref(`financialAccounts/${uid}`);
-      const createdAt = Date.now();
-      const investment = {
-        id: idempotencyKey,
-        uid,
-        amount,
-        currency: "UGX",
-        duration,
-        durationLabel: calculation.plan.label,
-        proposedRate: calculation.rate,
-        projectedProfit: calculation.profit,
-        projectedTotal: calculation.total,
-        profit: calculation.profit,
-        total: calculation.total,
-        status: "active",
-        createdAt,
-        submittedAt: createdAt,
-        maturityAt: createdAt + calculation.plan.durationMs
-      };
-
-      const result = await accountRef.transaction(current => {
-        if (!current || !current.wallet) {
-          return;
-        }
-
-        const investments = current.investments || {};
-        if (investments[idempotencyKey]) {
-          return;
-        }
-
-        const wallet = current.wallet;
-        if (
-          !Number.isSafeInteger(wallet.availableBalance) ||
-          !Number.isSafeInteger(wallet.reservedBalance) ||
-          wallet.availableBalance < amount ||
-          wallet.reservedBalance < 0
-        ) {
-          return;
-        }
-
-        return {
-          ...current,
-          wallet: {
-            ...wallet,
-            availableBalance: wallet.availableBalance - amount
-          },
-          investments: {
-            ...investments,
-            [idempotencyKey]: investment
-          }
-        };
-      }, undefined, false);
-
-      if (!result.committed) {
-        const latest = result.snapshot.val();
-        const existing = latest?.investments?.[idempotencyKey];
-
-        if (existing) {
-          if (existing.amount !== amount || existing.duration !== duration) {
-            return sendError(res, 409, "This investment ID was already used for different details.");
-          }
-
-          return res.json({
-            success: true,
-            duplicate: true,
-            investment: existing
-          });
-        }
-
-        return sendError(
-          res,
-          409,
-          "Investment could not be started. Check your available wallet balance and try again."
-        );
-      }
-
-      scheduleInvestmentSettlement(
-        uid,
-        idempotencyKey,
-        investment.maturityAt
-      );
-
-      return res.status(201).json({
-        success: true,
-        message: "Investment started and wallet balance updated.",
-        investment
-      });
-    } catch (error) {
-      console.error("Investment creation error:", error);
-      return sendError(res, 500, "Unable to start this investment. Please try again.");
-    }
+  (req, res) => {
+    return sendError(
+      res,
+      503,
+      "New investments are temporarily unavailable pending product verification."
+    );
   }
 );
 
-/*
- * CREATE WITHDRAWAL
- *
- * The requested amount is reserved immediately.
- * The fee is deducted from the requested amount.
- *
- * Example:
- * Requested: 100000 UGX
- * Fee:         5000 UGX
- * Payout:     95000 UGX
- */
+// --------------------------------------------------
+// CREATE WITHDRAWAL
+// --------------------------------------------------
 
 app.post(
   "/withdrawals",
@@ -300,9 +229,17 @@ app.post(
   requireUser,
   async (req, res) => {
     try {
-      const { amount, network, phone, idempotencyKey } = req.body;
+      const {
+        amount,
+        network,
+        phone,
+        idempotencyKey
+      } = req.body || {};
 
-      if (!Number.isSafeInteger(amount) || amount < 6000) {
+      if (
+        !Number.isSafeInteger(amount) ||
+        amount < 6000
+      ) {
         return sendError(
           res,
           400,
@@ -336,9 +273,13 @@ app.post(
 
       const uid = req.user.uid;
       const requestId = idempotencyKey;
-      const accountRef = db.ref(`financialAccounts/${uid}`);
+
+      const accountRef = db.ref(
+        `financialAccounts/${uid}`
+      );
 
       const calculation = calculateWithdrawal(amount);
+      const now = Date.now();
 
       const withdrawal = {
         id: requestId,
@@ -350,23 +291,20 @@ app.post(
         network,
         phone,
         status: "pending",
-        createdAt: Date.now(),
-        updatedAt: Date.now()
+        createdAt: now,
+        updatedAt: now
       };
 
-      /*
-       * Wallet balances and the canonical withdrawal record
-       * are changed together in one per-user transaction.
-       */
+      // Reserve the requested amount atomically.
+      // Never change unrelated wallet fields.
 
       const result = await accountRef.transaction(current => {
         if (!current || !current.wallet) {
           return;
         }
 
-        const existing =
-          current.withdrawalRequests &&
-          current.withdrawalRequests[requestId];
+        const requests = current.withdrawalRequests || {};
+        const existing = requests[requestId];
 
         if (existing) {
           return;
@@ -381,20 +319,23 @@ app.post(
           !Number.isSafeInteger(available) ||
           !Number.isSafeInteger(reserved) ||
           available < amount ||
-          reserved < 0
+          reserved < 0 ||
+          !Number.isSafeInteger(reserved + amount)
         ) {
           return;
         }
 
         return {
           ...current,
+
           wallet: {
             ...wallet,
             availableBalance: available - amount,
             reservedBalance: reserved + amount
           },
+
           withdrawalRequests: {
-            ...(current.withdrawalRequests || {}),
+            ...requests,
             [requestId]: withdrawal
           }
         };
@@ -404,12 +345,24 @@ app.post(
         const latest = result.snapshot.val();
 
         const existing =
-          latest &&
-          latest.withdrawalRequests &&
-          latest.withdrawalRequests[requestId];
+          latest?.withdrawalRequests?.[requestId];
 
         if (existing) {
-          return res.status(200).json({
+          const sameRequest =
+            existing.uid === uid &&
+            existing.amount === amount &&
+            existing.network === network &&
+            existing.phone === phone;
+
+          if (!sameRequest) {
+            return sendError(
+              res,
+              409,
+              "This request ID has already been used with different withdrawal details."
+            );
+          }
+
+          return res.json({
             success: true,
             duplicate: true,
             withdrawal: existing
@@ -418,23 +371,22 @@ app.post(
 
         return sendError(
           res,
-          400,
-          "Withdrawal could not be reserved. Check your available balance and try again."
+          409,
+          "Withdrawal could not be reserved. Check your available wallet balance."
         );
       }
 
-      /*
-       * Mirror the canonical request into withdrawals/{uid}
-       * for the website's withdrawal history.
-       * The financialAccounts transaction above is authoritative.
-       */
+      // Secondary history copy. The canonical record
+      // remains financialAccounts/{uid}/withdrawalRequests.
 
       try {
-        await db.ref(`withdrawals/${uid}/${requestId}`).set(withdrawal);
-      } catch (mirrorError) {
+        await db.ref(
+          `withdrawals/${uid}/${requestId}`
+        ).set(withdrawal);
+      } catch (error) {
         console.error(
           "Withdrawal history mirror failed:",
-          mirrorError.message
+          error.message
         );
       }
 
@@ -446,6 +398,7 @@ app.post(
 
     } catch (error) {
       console.error("Withdrawal creation error:", error);
+
       return sendError(
         res,
         500,
@@ -455,17 +408,12 @@ app.post(
   }
 );
 
-/*
- * ADMINISTRATOR WITHDRAWAL DECISION
- *
- * POST /admin/withdrawals/:uid/:requestId/complete
- * POST /admin/withdrawals/:uid/:requestId/fail
- *
- * COMPLETE must only be called after the payout has actually
- * been sent and verified.
- *
- * FAIL refunds the entire reserved amount.
- */
+// --------------------------------------------------
+// ADMINISTRATOR WITHDRAWAL PROCESSING
+// --------------------------------------------------
+
+// POST /admin/withdrawals/:uid/:requestId/complete
+// POST /admin/withdrawals/:uid/:requestId/fail
 
 app.post(
   "/admin/withdrawals/:uid/:requestId/:action",
@@ -476,16 +424,33 @@ app.post(
     try {
       const { uid, requestId, action } = req.params;
 
-      if (!uid || !validRequestId(requestId)) {
-        return sendError(res, 400, "Invalid withdrawal reference.");
+      if (
+        !uid ||
+        !validRequestId(requestId)
+      ) {
+        return sendError(
+          res,
+          400,
+          "Invalid withdrawal reference."
+        );
       }
 
-      if (action !== "complete" && action !== "fail") {
-        return sendError(res, 400, "Invalid administrator action.");
+      if (
+        action !== "complete" &&
+        action !== "fail"
+      ) {
+        return sendError(
+          res,
+          400,
+          "Invalid administrator action."
+        );
       }
 
-      const accountRef = db.ref(`financialAccounts/${uid}`);
-      let outcome = null;
+      const accountRef = db.ref(
+        `financialAccounts/${uid}`
+      );
+
+      const now = Date.now();
 
       const result = await accountRef.transaction(current => {
         if (!current || !current.wallet) {
@@ -495,7 +460,10 @@ app.post(
         const requests = current.withdrawalRequests || {};
         const withdrawal = requests[requestId];
 
-        if (!withdrawal || withdrawal.status !== "pending") {
+        if (
+          !withdrawal ||
+          withdrawal.status !== "pending"
+        ) {
           return;
         }
 
@@ -505,6 +473,7 @@ app.post(
         if (
           !Number.isSafeInteger(amount) ||
           !Number.isSafeInteger(wallet.reservedBalance) ||
+          !Number.isSafeInteger(wallet.availableBalance) ||
           wallet.reservedBalance < amount
         ) {
           return;
@@ -512,46 +481,82 @@ app.post(
 
         const updatedWithdrawal = {
           ...withdrawal,
-          status: action === "complete" ? "completed" : "failed",
-          updatedAt: Date.now(),
+          status: action === "complete"
+            ? "completed"
+            : "failed",
+          updatedAt: now,
           processedBy: req.user.uid
         };
 
+        const updatedRequests = {
+          ...requests,
+          [requestId]: updatedWithdrawal
+        };
+
         if (action === "fail") {
-          if (!Number.isSafeInteger(wallet.availableBalance)) {
+          const refundedBalance =
+            wallet.availableBalance + amount;
+
+          if (!Number.isSafeInteger(refundedBalance)) {
             return;
           }
 
           updatedWithdrawal.refundedAmount = amount;
 
-          outcome = "failed";
-
           return {
             ...current,
+
             wallet: {
               ...wallet,
-              availableBalance: wallet.availableBalance + amount,
+              availableBalance: refundedBalance,
               reservedBalance: wallet.reservedBalance - amount
             },
-            withdrawalRequests: {
-              ...requests,
-              [requestId]: updatedWithdrawal
+
+            withdrawalRequests: updatedRequests,
+
+            ledger: {
+              ...(current.ledger || {}),
+              [`withdrawalRefund_${requestId}`]: {
+                type: "withdrawal_refund",
+                amount,
+                withdrawalId: requestId,
+                createdAt: now
+              }
             }
           };
         }
 
+        // COMPLETE must only be called after the
+        // actual external payout has been verified.
+
         updatedWithdrawal.refundedAmount = 0;
-        outcome = "completed";
 
         return {
           ...current,
+
           wallet: {
             ...wallet,
             reservedBalance: wallet.reservedBalance - amount
           },
-          withdrawalRequests: {
-            ...requests,
-            [requestId]: updatedWithdrawal
+
+          withdrawalRequests: updatedRequests,
+
+          ledger: {
+            ...(current.ledger || {}),
+
+            [`withdrawalPayout_${requestId}`]: {
+              type: "withdrawal_payout",
+              amount: withdrawal.payoutAmount,
+              withdrawalId: requestId,
+              createdAt: now
+            },
+
+            [`withdrawalFee_${requestId}`]: {
+              type: "withdrawal_fee",
+              amount: withdrawal.fee,
+              withdrawalId: requestId,
+              createdAt: now
+            }
           }
         };
       }, undefined, false);
@@ -565,27 +570,36 @@ app.post(
       }
 
       const updated =
-        result.snapshot.val().withdrawalRequests[requestId];
+        result.snapshot.val()
+          .withdrawalRequests[requestId];
 
       try {
-        await db.ref(`withdrawals/${uid}/${requestId}`).set(updated);
-      } catch (mirrorError) {
+        await db.ref(
+          `withdrawals/${uid}/${requestId}`
+        ).set(updated);
+      } catch (error) {
         console.error(
           "Withdrawal history update failed:",
-          mirrorError.message
+          error.message
         );
       }
 
       return res.json({
         success: true,
-        message: outcome === "failed"
+
+        message: action === "fail"
           ? "Withdrawal failed. The full reserved amount was refunded."
-          : "Withdrawal completed. The reserved amount was settled.",
+          : "Withdrawal completed and the reserved amount was settled.",
+
         withdrawal: updated
       });
 
     } catch (error) {
-      console.error("Withdrawal decision error:", error);
+      console.error(
+        "Administrator withdrawal error:",
+        error
+      );
+
       return sendError(
         res,
         500,
@@ -595,144 +609,62 @@ app.post(
   }
 );
 
+// --------------------------------------------------
+// UNKNOWN ENDPOINT
+// --------------------------------------------------
+
+app.use((req, res) => {
+  return sendError(
+    res,
+    404,
+    "Endpoint not found."
+  );
+});
+
+// --------------------------------------------------
+// ERROR HANDLER
+// --------------------------------------------------
+
 app.use((error, req, res, next) => {
   console.error("Server error:", error.message);
 
-  if (error.message === "Origin not allowed.") {
-    return sendError(res, 403, "Website origin not allowed.");
+  if (res.headersSent) {
+    return next(error);
   }
 
-  return sendError(res, 500, "Server error.");
+  if (error.message === "Origin not allowed.") {
+    return sendError(
+      res,
+      403,
+      "Website origin not allowed."
+    );
+  }
+
+  if (error.type === "entity.parse.failed") {
+    return sendError(
+      res,
+      400,
+      "Invalid JSON request."
+    );
+  }
+
+  return sendError(
+    res,
+    500,
+    "Server error."
+  );
 });
 
-const maturityTimers = new Map();
-let processingMaturedInvestments = false;
+// --------------------------------------------------
+// START SERVER
+// --------------------------------------------------
 
-function scheduleInvestmentSettlement(uid, investmentId, maturityAt) {
-  const timerKey = `${uid}:${investmentId}`;
-  if (maturityTimers.has(timerKey)) return;
-
-  const maximumTimerDelay = 2147483647;
-  const delay = Math.max(
-    0,
-    Math.min(maturityAt - Date.now(), maximumTimerDelay)
+app.listen(PORT, "0.0.0.0", () => {
+  console.log(
+    `SenteBot AI Backend running on port ${PORT}`
   );
-  const timer = setTimeout(async () => {
-    maturityTimers.delete(timerKey);
 
-    if (Date.now() < maturityAt) {
-      scheduleInvestmentSettlement(uid, investmentId, maturityAt);
-      return;
-    }
-
-    await settleInvestment(uid, investmentId);
-  }, delay);
-
-  maturityTimers.set(timerKey, timer);
-}
-
-async function settleInvestment(uid, investmentId) {
-  try {
-    const settledAt = Date.now();
-    const accountRef = db.ref(`financialAccounts/${uid}`);
-    const result = await accountRef.transaction(current => {
-      const investment = current?.investments?.[investmentId];
-      const wallet = current?.wallet;
-
-      if (
-        !investment ||
-        investment.status !== "active" ||
-        !Number.isSafeInteger(investment.maturityAt) ||
-        investment.maturityAt > settledAt ||
-        !Number.isSafeInteger(investment.amount) ||
-        !Number.isSafeInteger(investment.profit) ||
-        !Number.isSafeInteger(wallet?.availableBalance)
-      ) {
-        return;
-      }
-
-      const creditedAmount = investment.amount + investment.profit;
-      const availableBalance = wallet.availableBalance + creditedAmount;
-      if (!Number.isSafeInteger(creditedAmount) || !Number.isSafeInteger(availableBalance)) {
-        return;
-      }
-
-      return {
-        ...current,
-        wallet: {
-          ...wallet,
-          availableBalance
-        },
-        investments: {
-          ...current.investments,
-          [investmentId]: {
-            ...investment,
-            status: "matured",
-            settledAt,
-            updatedAt: settledAt,
-            creditedAmount
-          }
-        },
-        ledger: {
-          ...(current.ledger || {}),
-          [`investmentProfit_${investmentId}`]: {
-            type: "investment_profit",
-            amount: investment.profit,
-            investmentId,
-            createdAt: settledAt
-          }
-        }
-      };
-    }, undefined, false);
-
-    if (result.committed) {
-      console.log(`Matured investment settled for account ${uid}.`);
-    }
-  } catch (error) {
-    console.error("Investment maturity settlement error:", error);
-  }
-}
-
-async function settleMaturedInvestments() {
-  if (processingMaturedInvestments) return;
-  processingMaturedInvestments = true;
-
-  try {
-    const snapshot = await db.ref("financialAccounts").once("value");
-    const accounts = snapshot.val() || {};
-    const now = Date.now();
-
-    await Promise.all(Object.entries(accounts).map(async ([uid, account]) => {
-      const investments = Object.entries(account?.investments || {})
-        .filter(([, investment]) =>
-          investment &&
-          investment.status === "active" &&
-          Number.isSafeInteger(investment.maturityAt)
-        );
-
-      for (const [investmentId, investment] of investments) {
-        if (investment.maturityAt <= now) {
-          await settleInvestment(uid, investmentId);
-        } else {
-          scheduleInvestmentSettlement(
-            uid,
-            investmentId,
-            investment.maturityAt
-          );
-        }
-      }
-    }));
-  } catch (error) {
-    console.error("Investment maturity scan error:", error);
-  } finally {
-    processingMaturedInvestments = false;
-  }
-}
-
-app.listen(PORT, () => {
-  console.log(`SenteBot AI Account API running on port ${PORT}`);
-  void settleMaturedInvestments();
-  setInterval(() => {
-    void settleMaturedInvestments();
-  }, 30 * 1000);
+  console.log(
+    `Firebase database configured: ${DATABASE_URL}`
+  );
 });
