@@ -1,9 +1,7 @@
-
 {
-  "name": "sentebot-withdrawal-backend",
+  "name": "sentebot-investment-api",
   "version": "1.0.0",
   "private": true,
-  "description": "Secure SenteBot AI withdrawal processing API",
   "main": "server.js",
   "scripts": {
     "start": "node server.js"
@@ -14,7 +12,7 @@
   "dependencies": {
     "cors": "^2.8.5",
     "express": "^4.21.2",
-    "firebase-admin": "^13.0.2",
-    "express-rate-limit": "^7.5.0"
+    "express-rate-limit": "^7.5.0",
+    "firebase-admin": "^13.0.0"
   }
 }
