@@ -5,6 +5,13 @@ const express = require("express");
 const cors = require("cors");
 const admin = require("firebase-admin");
 const { rateLimit } = require("express-rate-limit");
+const {
+  createInvestment,
+  isValidInvestmentAmount,
+  matureInvestment,
+  plans: investmentPlans,
+  reserveInvestment
+} = require("./investment");
 
 const app = express();
 app.disable("x-powered-by");
@@ -127,13 +134,186 @@ function calculateWithdrawal(amount) {
   };
 }
 
+async function syncInvestmentMirror(investment) {
+  await db.ref(
+    `investments/${investment.uid}/${investment.requestId}`
+  ).set(investment);
+}
+
+async function processMaturedInvestment(requestId, queuedInvestment, now) {
+  const { uid } = queuedInvestment;
+  const accountRef = db.ref(`financialAccounts/${uid}`);
+  const result = await accountRef.transaction(
+    current => matureInvestment(current, requestId, now),
+    undefined,
+    false
+  );
+
+  const account = result.snapshot.val();
+  const investment = account &&
+    account.investmentRequests &&
+    account.investmentRequests[requestId];
+
+  if (!result.committed && investment && investment.status === "active") {
+    console.error(
+      `Maturity transaction was not committed for investment ${requestId}.`
+    );
+    return;
+  }
+
+  if (investment) {
+    await syncInvestmentMirror(investment);
+  }
+
+  await db.ref(`investmentMaturityQueue/${requestId}`).remove();
+}
+
+let processingMaturities = false;
+
+async function processMaturedInvestments() {
+  if (processingMaturities) return;
+
+  processingMaturities = true;
+
+  try {
+    const now = Date.now();
+    const snapshot = await db.ref("investmentMaturityQueue")
+      .orderByChild("maturesAt")
+      .endAt(now)
+      .limitToFirst(100)
+      .once("value");
+    const queue = snapshot.val() || {};
+
+    for (const [requestId, investment] of Object.entries(queue)) {
+      try {
+        if (!investment || typeof investment.uid !== "string") {
+          await db.ref(`investmentMaturityQueue/${requestId}`).remove();
+          continue;
+        }
+
+        await processMaturedInvestment(requestId, investment, now);
+      } catch (error) {
+        console.error(
+          `Unable to mature investment ${requestId}:`,
+          error.message
+        );
+      }
+    }
+  } catch (error) {
+    console.error("Investment maturity scan failed:", error.message);
+  } finally {
+    processingMaturities = false;
+  }
+}
+
 app.get("/health", (req, res) => {
   res.json({
     success: true,
-    service: "SenteBot AI Withdrawal API",
+    service: "SenteBot AI Wallet API",
     status: "online"
   });
 });
+
+app.post(
+  "/investments",
+  requestLimiter,
+  requireUser,
+  async (req, res) => {
+    try {
+      const { amount, duration, idempotencyKey } = req.body;
+
+      if (!isValidInvestmentAmount(amount)) {
+        return sendError(res, 400, "Enter a valid investment amount.");
+      }
+
+      if (!Object.hasOwn(investmentPlans, duration)) {
+        return sendError(res, 400, "Select a valid investment duration.");
+      }
+
+      if (!validRequestId(idempotencyKey)) {
+        return sendError(
+          res,
+          400,
+          "A valid unique investment request ID is required."
+        );
+      }
+
+      const uid = req.user.uid;
+      const requestId = idempotencyKey;
+      const now = Date.now();
+      const requestedInvestment = createInvestment(
+        uid,
+        req.user.email,
+        requestId,
+        amount,
+        duration,
+        now
+      );
+      const queueRef = db.ref(`investmentMaturityQueue/${requestId}`);
+
+      await queueRef.transaction(
+        current => current || requestedInvestment,
+        undefined,
+        false
+      );
+
+      const accountRef = db.ref(`financialAccounts/${uid}`);
+      const result = await accountRef.transaction(
+        current => reserveInvestment(current, requestedInvestment),
+        undefined,
+        false
+      );
+
+      const account = result.snapshot.val();
+      const investment = account &&
+        account.investmentRequests &&
+        account.investmentRequests[requestId];
+
+      if (!investment) {
+        await queueRef.remove();
+        return sendError(
+          res,
+          400,
+          "Investment could not be started. Check your available balance and try again."
+        );
+      }
+
+      if (
+        investment.amount !== amount ||
+        investment.duration !== duration
+      ) {
+        return sendError(
+          res,
+          409,
+          "This request ID was already used for a different investment."
+        );
+      }
+
+      await queueRef.set({
+        uid,
+        requestId,
+        maturesAt: investment.maturesAt
+      });
+      await syncInvestmentMirror(investment);
+
+      return res.status(result.committed ? 201 : 200).json({
+        success: true,
+        duplicate: !result.committed,
+        message: result.committed
+          ? "Investment started and wallet balance reserved."
+          : "This investment was already started.",
+        investment
+      });
+    } catch (error) {
+      console.error("Investment creation error:", error);
+      return sendError(
+        res,
+        500,
+        "Unable to start investment. Please try again."
+      );
+    }
+  }
+);
 
 /*
  * CREATE WITHDRAWAL
@@ -459,5 +639,9 @@ app.use((error, req, res, next) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`SenteBot AI Withdrawal API running on port ${PORT}`);
+  console.log(`SenteBot AI Wallet API running on port ${PORT}`);
+  void processMaturedInvestments();
+  setInterval(() => {
+    void processMaturedInvestments();
+  }, 5000);
 });

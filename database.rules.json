@@ -1,0 +1,159 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && !data.exists()",
+        ".validate": "newData.hasChildren(['uid','username','phone','email','status','createdAt'])",
+        "uid": {
+          ".validate": "newData.isString() && newData.val() === $uid"
+        },
+        "username": {
+          ".validate": "newData.isString() && newData.val().matches(/^[a-z0-9]{6,24}$/)"
+        },
+        "phone": {
+          ".validate": "newData.isString() && newData.val().length >= 9 && newData.val().length <= 16"
+        },
+        "email": {
+          ".validate": "newData.isString() && auth.token.email != null && newData.val() === auth.token.email"
+        },
+        "status": {
+          ".validate": "newData.isString() && newData.val() === 'active'"
+        },
+        "createdAt": {
+          ".validate": "newData.isNumber() && newData.val() <= now"
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "financialAccounts": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && !data.exists()",
+        ".validate": "newData.hasChildren(['wallet'])",
+        "wallet": {
+          ".validate": "newData.hasChildren(['availableBalance','reservedBalance','currency'])",
+          "availableBalance": {
+            ".validate": "newData.isNumber() && newData.val() === 0"
+          },
+          "reservedBalance": {
+            ".validate": "newData.isNumber() && newData.val() === 0"
+          },
+          "currency": {
+            ".validate": "newData.isString() && newData.val() === 'UGX'"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "$other": {
+          ".validate": false
+        }
+      }
+    },
+    "investments": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": false
+      }
+    },
+    "deposits": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        "$requestId": {
+          ".write": "auth != null && auth.uid === $uid && !data.exists()",
+          ".validate": "newData.hasChildren(['uid','amount','currency','method','agentNumber','agentName','transactionReference','status','createdAt'])",
+          "uid": {
+            ".validate": "newData.isString() && newData.val() === $uid"
+          },
+          "amount": {
+            ".validate": "newData.isNumber() && newData.val() >= 25000 && newData.val() <= 7000000"
+          },
+          "currency": {
+            ".validate": "newData.isString() && newData.val() === 'UGX'"
+          },
+          "method": {
+            ".validate": "newData.isString() && newData.val() === 'MTN Uganda Mobile Money'"
+          },
+          "agentNumber": {
+            ".validate": "newData.isString() && newData.val() === '0767326443'"
+          },
+          "agentName": {
+            ".validate": "newData.isString() && newData.val() === 'HANIFA NAMUNGHOLO'"
+          },
+          "transactionReference": {
+            ".validate": "newData.isString() && newData.val().length >= 4 && newData.val().length <= 80"
+          },
+          "status": {
+            ".validate": "newData.isString() && newData.val() === 'pending'"
+          },
+          "createdAt": {
+            ".validate": "newData.isNumber() && newData.val() <= now"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    },
+    "withdrawals": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": false
+      }
+    },
+    "referrals": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": false
+      }
+    },
+    "referralRewards": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": false
+      }
+    },
+    "bonusClaims": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": false
+      }
+    },
+    "notifications": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": false
+      }
+    },
+    "usernames": {
+      ".read": false,
+      ".write": false
+    },
+    "referralCodes": {
+      ".read": false,
+      ".write": false
+    },
+    "firstInvestmentRewardByUser": {
+      ".read": false,
+      ".write": false
+    },
+    "wallets": {
+      ".read": false,
+      ".write": false
+    },
+    "admins": {
+      ".read": false,
+      ".write": false
+    },
+    "investmentMaturityQueue": {
+      ".read": false,
+      ".write": false,
+      ".indexOn": ["maturesAt"]
+    }
+  }
+}

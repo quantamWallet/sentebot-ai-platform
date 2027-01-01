@@ -1,7 +1,7 @@
 
-# SenteBot AI Withdrawal Backend
+# SenteBot AI Wallet Backend
 
-Secure withdrawal processing API for SenteBot AI.
+Secure investment and withdrawal processing API for SenteBot AI.
 
 ## Features
 
@@ -16,6 +16,7 @@ Secure withdrawal processing API for SenteBot AI.
 - Full refund of reserved amount when a withdrawal fails.
 - Duplicate request protection.
 - Firebase Realtime Database transactions.
+- Immediate investment balance reservation and automatic maturity credits.
 
 ## Requirements
 
@@ -88,6 +89,31 @@ Example calculation:
 The requested amount is moved from available balance
 to reserved balance immediately.
 
+### Start investment
+
+    POST /investments
+
+Authorization:
+
+    Bearer FIREBASE_ID_TOKEN
+
+Example request:
+
+    {
+      "amount": 100000,
+      "duration": "4h",
+      "idempotencyKey": "unique-request-12345"
+    }
+
+The backend validates the amount and plan, atomically deducts the principal
+from available balance, adds it to reserved balance, and saves an active
+investment. At maturity, it returns the principal plus the selected plan's
+projected profit to available balance and records the profit in the ledger.
+Request IDs make client retries safe.
+
+The API polls the indexed `investmentMaturityQueue` every five seconds.
+Keep the backend service running; any overdue records are processed on restart.
+
 ### Complete withdrawal
 
     POST /admin/withdrawals/USER_UID/REQUEST_ID/complete
@@ -138,6 +164,27 @@ A copy is maintained at:
 
 The financialAccounts transaction is authoritative.
 
+The canonical investment is stored at:
+
+    financialAccounts
+      USER_UID
+        wallet
+          availableBalance
+          reservedBalance
+        investmentRequests
+          REQUEST_ID
+            amount
+            projectedProfit
+            projectedTotal
+            duration
+            status
+            maturesAt
+
+A readable copy is maintained at `investments/USER_UID/REQUEST_ID` for
+Realtime Database listeners. Due items are indexed in
+`investmentMaturityQueue/REQUEST_ID`; backend transactions make maturity
+credits idempotent.
+
 ## Important wallet behaviour
 
 Example:
@@ -182,6 +229,10 @@ The UGX 5,000 fee is retained only after successful payout.
 5. Add all required environment variables.
 6. Deploy.
 7. Test the `/health` endpoint.
+8. Deploy `database.rules.json` with the Firebase CLI so the maturity queue's
+   `maturesAt` index is available:
+
+       firebase deploy --only database
 
 ## Important limitation
 

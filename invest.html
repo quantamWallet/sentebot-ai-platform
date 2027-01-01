@@ -139,6 +139,29 @@ h1 {
   font-weight:900;
 }
 
+.wallet-status {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  padding:15px 17px;
+  margin-bottom:18px;
+  border:1px solid rgba(32,214,155,.2);
+  border-radius:14px;
+  background:rgba(32,214,155,.06);
+}
+
+.wallet-status span {
+  color:var(--muted);
+  font-size:11px;
+}
+
+.wallet-status strong {
+  color:var(--green);
+  font-size:16px;
+  text-align:right;
+}
+
 .panel {
   padding:23px;
   border:1px solid var(--border);
@@ -597,9 +620,15 @@ footer {
   <div class="notice">
     <div class="notice-icon">i</div>
     <div>
-      Investment projections are proposed estimates, not guaranteed returns.
-      Every submitted investment request remains pending until reviewed and approved.
+      The displayed rate determines the maturity credit.
+      The investment amount is reserved from your available balance immediately.
+      The principal and proposed profit are credited when the selected term matures.
     </div>
+  </div>
+
+  <div class="wallet-status" role="status" aria-live="polite">
+    <span>AVAILABLE WALLET BALANCE · LIVE</span>
+    <strong id="availableBalance">Connecting...</strong>
   </div>
 
   <section class="panel">
@@ -728,8 +757,8 @@ footer {
       </div>
 
       <p class="disclaimer">
-        These figures are illustrative projections only. They are not guaranteed
-        earnings or a promise of payment.
+        The selected rate and projected total are the values used by the
+        server to calculate your maturity credit.
       </p>
     </div>
 
@@ -744,7 +773,7 @@ footer {
 
   <footer>
     SenteBot AI · Investment Centre<br>
-    All investment requests are subject to review and approval.
+    Investment debits and maturity credits are processed by the secure backend.
   </footer>
 
 </div>
@@ -804,8 +833,8 @@ footer {
       <input type="checkbox" id="acceptTerms">
       <span>
         I have reviewed the investment amount, duration and proposed projection.
-        I understand that projected returns are not guaranteed and that this
-        submission creates a pending request subject to approval.
+        I understand that the amount is deducted immediately and the projected
+        total is credited at maturity.
       </span>
     </label>
 
@@ -815,7 +844,7 @@ footer {
       </button>
 
       <button type="button" class="primary-btn" id="submitButton" disabled>
-        SUBMIT REQUEST
+        START INVESTMENT
       </button>
     </div>
 
@@ -830,7 +859,7 @@ footer {
 
 <!-- PART 2 SCRIPT WILL BE ADDED HERE -->
   <script type="module">
-(() => {
+(async () => {
   "use strict";
 
   const amountInput = document.getElementById("amount");
@@ -841,6 +870,15 @@ footer {
 
   const mainMessage = document.getElementById("mainMessage");
   const submitMessage = document.getElementById("submitMessage");
+  const balanceElement = document.getElementById("availableBalance");
+  const API_BASE_URL = "https://sentebot-ai-platform.onrender.com";
+
+  let auth;
+  let db;
+  let balanceLoaded = false;
+  let availableBalance = 0;
+  let walletStatusMessage = "Waiting for your live wallet balance.";
+  let stopWalletListener = null;
 
   const plans = {
     "4h": {
@@ -880,8 +918,6 @@ footer {
       high: 500
     }
   };
-
-  const oneTimeAmounts = [10000, 20000, 100000];
 
   let selectedDuration = "4h";
   let selectedPreset = false;
@@ -1000,8 +1036,6 @@ footer {
       return null;
     }
 
-    clearMainMessage();
-
     const amount = validation.amount;
     const plan = plans[selectedDuration];
     const rate = getRate(amount, plan);
@@ -1014,7 +1048,21 @@ footer {
     document.getElementById("displayProfit").textContent = money(profit);
     document.getElementById("displayTotal").textContent = money(total);
 
-    reviewButton.disabled = false;
+    reviewButton.disabled =
+      !balanceLoaded ||
+      amount > availableBalance;
+
+    if (!balanceLoaded) {
+      showMainMessage(walletStatusMessage);
+      return null;
+    }
+
+    if (amount > availableBalance) {
+      showMainMessage("Your available wallet balance is insufficient.");
+      return null;
+    }
+
+    clearMainMessage();
 
     return {
       amount,
@@ -1033,7 +1081,7 @@ footer {
 
     acceptTerms.checked = false;
     submitButton.disabled = true;
-    submitButton.textContent = "SUBMIT REQUEST";
+    submitButton.textContent = "START INVESTMENT";
 
     clearSubmitMessage();
   }
@@ -1042,8 +1090,6 @@ footer {
     const calculation = calculate();
 
     if (!calculation) return;
-
-    reviewedRequest = { ...calculation };
 
     document.getElementById("confirmAmount").textContent =
       money(calculation.amount);
@@ -1062,7 +1108,10 @@ footer {
 
     resetReviewState();
 
-    reviewedRequest = { ...calculation };
+    reviewedRequest = {
+      ...calculation,
+      idempotencyKey: crypto.randomUUID()
+    };
 
     modal.classList.add("open");
     modal.setAttribute("aria-hidden", "false");
@@ -1198,12 +1247,6 @@ footer {
     clearSubmitMessage();
 
     try {
-      // Load the existing Firebase project configuration.
-      const firebaseModule = await import("./js/firebase.js");
-
-      const auth = firebaseModule.auth;
-      const db = firebaseModule.db;
-
       if (!auth || !db) {
         throw new Error(
           "Firebase authentication or database is not configured correctly."
@@ -1223,54 +1266,42 @@ footer {
         );
       }
 
-      // Load Realtime Database functions.
-      const databaseModule = await import(
-        "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js"
-      );
-
-      const { ref, push, set } = databaseModule;
-
       const calculation = currentCalculation;
-      const requestRef = push(
-        ref(db, "investmentRequests/" + user.uid)
+      const token = await user.getIdToken(true);
+      const response = await fetch(
+        API_BASE_URL.replace(/\/$/, "") + "/investments",
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Authorization": "Bearer " + token
+          },
+          body: JSON.stringify({
+            idempotencyKey: reviewedRequest.idempotencyKey,
+            amount: calculation.amount,
+            duration: calculation.duration
+          })
+        }
       );
 
-      const now = Date.now();
+      const result = await response.json().catch(() => ({}));
 
-      const oneTimeAmount = oneTimeAmounts.includes(
-        calculation.amount
-      );
-
-      const request = {
-        requestId: requestRef.key,
-        uid: user.uid,
-        email: user.email || "",
-        amount: calculation.amount,
-        currency: "UGX",
-        duration: calculation.duration,
-        durationLabel: calculation.durationLabel,
-        proposedRate: calculation.rate,
-        projectedProfit: calculation.profit,
-        projectedTotal: calculation.total,
-        oneTimeAmount: oneTimeAmount,
-        oneTimeAmountKey: oneTimeAmount
-          ? String(calculation.amount)
-          : null,
-        status: "pending",
-        submittedAt: now
-      };
-
-      // The request is confirmed only after Firebase completes the write.
-      await set(requestRef, request);
+      if (!response.ok || !result.success) {
+        const error = new Error(
+          result.message || "Unable to start this investment."
+        );
+        error.code = result.code || "";
+        throw error;
+      }
 
       submitted = true;
       submitting = false;
 
-      submitButton.textContent = "REQUEST SUBMITTED";
+      submitButton.textContent = "INVESTMENT STARTED";
       submitButton.disabled = true;
 
       showSubmitMessage(
-        "Your investment request has been successfully submitted and saved to your SenteBot AI account. Its current status is PENDING approval.",
+        "Your investment is active. Its amount has been deducted from your available balance, and the projected total will be credited when the term matures.",
         "success"
       );
 
@@ -1279,18 +1310,12 @@ footer {
 
       submitting = false;
       submitButton.disabled = !acceptTerms.checked;
-      submitButton.textContent = "SUBMIT REQUEST";
+      submitButton.textContent = "START INVESTMENT";
 
       let message =
         "We could not submit your request. Please check your connection and try again.";
 
-      if (
-        error.code === "PERMISSION_DENIED" ||
-        error.code === "database/permission-denied"
-      ) {
-        message =
-          "Firebase denied this request. Please check your Realtime Database security rules.";
-      } else if (error.code === "auth/network-request-failed") {
+      if (error.code === "auth/network-request-failed") {
         message =
           "Authentication network error. Check your internet connection.";
       } else if (error.message) {
@@ -1301,8 +1326,77 @@ footer {
     }
   });
 
-  // Initial page calculation
-  calculate();
+  try {
+    const firebaseModule = await import("./js/firebase.js");
+    const databaseModule = await import(
+      "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js"
+    );
+    const authModule = await import(
+      "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js"
+    );
+
+    auth = firebaseModule.auth;
+    db = firebaseModule.db;
+
+    authModule.onAuthStateChanged(auth, user => {
+      if (stopWalletListener) {
+        stopWalletListener();
+        stopWalletListener = null;
+      }
+
+      balanceLoaded = false;
+      availableBalance = 0;
+
+      if (!user) {
+        walletStatusMessage = "Sign in to view your available balance.";
+        balanceElement.textContent = "Unavailable";
+        calculate();
+        return;
+      }
+
+      walletStatusMessage = "Waiting for your live wallet balance.";
+      balanceElement.textContent = "Connecting...";
+      calculate();
+
+      stopWalletListener = databaseModule.onValue(
+        databaseModule.ref(db, "financialAccounts/" + user.uid + "/wallet"),
+        snapshot => {
+          const wallet = snapshot.val();
+          const value = wallet && wallet.availableBalance;
+
+          if (!Number.isSafeInteger(value) || value < 0) {
+            balanceLoaded = false;
+            walletStatusMessage =
+              "Your wallet balance is unavailable. Please contact support.";
+            balanceElement.textContent = "Unavailable";
+            calculate();
+            return;
+          }
+
+          availableBalance = value;
+          balanceLoaded = true;
+          walletStatusMessage = "";
+          balanceElement.textContent = money(value);
+          calculate();
+        },
+        error => {
+          console.error("Wallet balance Firebase error:", error);
+          balanceLoaded = false;
+          walletStatusMessage =
+            "Unable to load your live wallet balance. Check your connection.";
+          balanceElement.textContent = "Unavailable";
+          calculate();
+        }
+      );
+    });
+  } catch (error) {
+    console.error("Investment page Firebase initialization error:", error);
+    balanceLoaded = false;
+    walletStatusMessage =
+      "Firebase is unavailable. Refresh the page and try again.";
+    balanceElement.textContent = "Unavailable";
+    calculate();
+  }
 
 })();
 </script>
