@@ -446,7 +446,7 @@ footer {
 
 <header class="topbar">
 
-  <a href="index.html" class="brand">
+  <a href="dashboard.html" class="brand">
 
     <div class="brand-mark">
 
@@ -705,6 +705,9 @@ let loginInProgress = false;
 
 let checkingSession = false;
 
+const pageWasReloaded =
+  performance.getEntriesByType("navigation")[0]?.type === "reload";
+
 
 // ==========================================
 // 3. MESSAGE FUNCTIONS
@@ -919,6 +922,8 @@ onAuthStateChanged(auth, async (user) => {
   // being processed by the submit handler.
 
   if (loginInProgress) return;
+
+  if (pageWasReloaded) return;
 
   if (!user) return;
 

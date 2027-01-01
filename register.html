@@ -67,10 +67,16 @@ body:before {
   margin-bottom:25px;
 }
 
+.brand-mark-link {
+  display:block;
+  width:66px;
+  margin:0 auto 14px;
+  text-decoration:none;
+}
+
 .brand-mark {
   width:66px;
   height:66px;
-  margin:0 auto 14px;
   border-radius:21px;
   display:grid;
   place-items:center;
@@ -444,27 +450,29 @@ a:hover {
 
 <header class="brand">
 
-  <div class="brand-mark" aria-label="SenteBot AI logo">
+  <a class="brand-mark-link" href="dashboard.html" aria-label="Go to dashboard">
+    <div class="brand-mark" aria-label="SenteBot AI logo">
 
-    <svg viewBox="0 0 48 48" fill="none"
-      xmlns="http://www.w3.org/2000/svg">
+      <svg viewBox="0 0 48 48" fill="none"
+        xmlns="http://www.w3.org/2000/svg">
 
-      <path d="M9 32.5 17.5 15l6.5 12 6.5-12L39 32.5"
-        stroke="#32E6AD"
-        stroke-width="3.4"
-        stroke-linecap="round"
-        stroke-linejoin="round"/>
+        <path d="M9 32.5 17.5 15l6.5 12 6.5-12L39 32.5"
+          stroke="#32E6AD"
+          stroke-width="3.4"
+          stroke-linecap="round"
+          stroke-linejoin="round"/>
 
-      <path d="M13 36h22"
-        stroke="#6BAEFF"
-        stroke-width="2.6"
-        stroke-linecap="round"/>
+        <path d="M13 36h22"
+          stroke="#6BAEFF"
+          stroke-width="2.6"
+          stroke-linecap="round"/>
 
-      <circle cx="24" cy="9" r="3" fill="#32E6AD"/>
+        <circle cx="24" cy="9" r="3" fill="#32E6AD"/>
 
-    </svg>
+      </svg>
 
-  </div>
+    </div>
+  </a>
 
   <h1>SenteBot <span>AI</span></h1>
 

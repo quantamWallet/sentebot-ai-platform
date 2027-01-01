@@ -62,6 +62,12 @@ header {
   letter-spacing:-.5px;
 }
 
+.brand-link {
+  display:block;
+  flex:0 0 42px;
+  text-decoration:none;
+}
+
 .logo {
   width:42px;
   height:42px;
@@ -579,7 +585,9 @@ footer {
 
   <header>
     <div class="brand">
-      <div class="logo">S</div>
+      <a class="brand-link" href="dashboard.html" aria-label="Go to dashboard">
+        <div class="logo">S</div>
+      </a>
       <span>SenteBot AI</span>
     </div>
     <a class="back" href="dashboard.html">← Dashboard</a>

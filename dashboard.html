@@ -200,7 +200,7 @@ main{padding-top:26px}
 <body>
 <div class="app">
 <header>
-  <a href="index.html" class="brand">
+  <a href="dashboard.html" class="brand">
     <div class="brand-mark">
       <svg viewBox="0 0 48 48" fill="none"
         xmlns="http://www.w3.org/2000/svg"
@@ -467,6 +467,14 @@ function showPage(pageId) {
     );
 
   });
+
+  if (window.location.hash !== "#" + pageId) {
+    window.history.replaceState(
+      null,
+      "",
+      window.location.pathname + window.location.search + "#" + pageId
+    );
+  }
 
 }
 

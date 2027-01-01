@@ -33,6 +33,7 @@ body {
   border:1px solid rgba(50,230,173,.35);
   box-shadow:0 8px 28px rgba(50,230,173,.10);
 }
+.brand-icon-link {flex:0 0 66px;display:block;text-decoration:none}
 .brand-icon svg {width:43px;height:43px}
 .brand-name {font-size:23px;font-weight:800;letter-spacing:-.7px}
 .brand-name span {color:var(--accent)}
@@ -162,14 +163,16 @@ input::placeholder {color:#66758d}
 <div class="container">
 
 <header class="header">
-  <div class="brand-icon">
-    <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <path d="M9 32.5 17.5 15l6.5 12 6.5-12L39 32.5"
-        stroke="#32E6AD" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
-      <path d="M13 36h22" stroke="#6BAEFF" stroke-width="2.6" stroke-linecap="round"/>
-      <circle cx="24" cy="9" r="3" fill="#32E6AD"/>
-    </svg>
-  </div>
+  <a class="brand-icon-link" href="dashboard.html" aria-label="Go to dashboard">
+    <div class="brand-icon">
+      <svg viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M9 32.5 17.5 15l6.5 12 6.5-12L39 32.5"
+          stroke="#32E6AD" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M13 36h22" stroke="#6BAEFF" stroke-width="2.6" stroke-linecap="round"/>
+        <circle cx="24" cy="9" r="3" fill="#32E6AD"/>
+      </svg>
+    </div>
+  </a>
   <div>
     <div class="brand-name">SenteBot <span>AI</span></div>
     <div class="tagline">Intelligent finance. A smarter financial journey.</div>
