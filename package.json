@@ -1,12 +1,13 @@
 
 {
-  "name": "sentebot-withdrawal-backend",
+  "name": "sentebot-wallet-backend",
   "version": "1.0.0",
   "private": true,
-  "description": "Secure SenteBot AI withdrawal processing API",
+  "description": "Secure SenteBot AI investment and withdrawal processing API",
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "test": "node --test"
   },
   "engines": {
     "node": ">=20"
