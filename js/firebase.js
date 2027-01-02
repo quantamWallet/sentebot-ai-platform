@@ -1,10 +1,11 @@
-
-import { initializeApp, getApps, getApp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
+import {
+  initializeApp,
+  getApps,
+  getApp
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js";
 
 import {
-  getAuth,
-  setPersistence,
-  browserLocalPersistence
+  getAuth
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 
 import {
@@ -22,14 +23,19 @@ const firebaseConfig = {
   measurementId: "G-2KBFFHBMLC"
 };
 
-const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
+const app = getApps().length
+  ? getApp()
+  : initializeApp(firebaseConfig);
 
 const auth = getAuth(app);
 const db = getDatabase(app);
 
-const persistenceReady = setPersistence(
-  auth,
-  browserLocalPersistence
-);
+// Firebase Auth uses its default browser persistence.
+const persistenceReady = Promise.resolve();
 
-export { app, auth, db, persistenceReady };
+export {
+  app,
+  auth,
+  db,
+  persistenceReady
+};
