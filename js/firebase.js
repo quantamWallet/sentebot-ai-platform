@@ -33,6 +33,5 @@ const db = getDatabase(app);
 export {
   app,
   auth,
-  db,
-  persistenceReady
+  db
 };
