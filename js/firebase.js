@@ -1,3 +1,4 @@
+
 import {
   initializeApp,
   getApps,
@@ -12,9 +13,9 @@ import {
   getDatabase
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
 
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+// SenteBot AI Firebase Configuration
 const firebaseConfig = {
-  apiKey: "AIzaSyB-fH1F35ybvt3LM4YoPvgkmHOdvRnARls",
+  apiKey: "AIzaSyB-fH1H35ybvt3LM4YoPvgkmHOdvRnARls",
   authDomain: "sentebot-ai.firebaseapp.com",
   databaseURL: "https://sentebot-ai-default-rtdb.europe-west1.firebasedatabase.app",
   projectId: "sentebot-ai",
@@ -24,13 +25,18 @@ const firebaseConfig = {
   measurementId: "G-2KBFFHBMLC"
 };
 
+// Initialize Firebase
 const app = getApps().length
   ? getApp()
   : initializeApp(firebaseConfig);
 
+// Initialize Authentication
 const auth = getAuth(app);
+
+// Initialize Realtime Database
 const db = getDatabase(app);
 
+// Export Firebase services
 export {
   app,
   auth,
