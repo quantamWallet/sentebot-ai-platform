@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -12,14 +11,20 @@
 
 <style>
 :root {
-  --bg:#080e1d; --text:#f5f8ff; --muted:#8c9bb3;
-  --accent:#32e6ad; --blue:#548bff;
-  --border:rgba(255,255,255,.085); --danger:#ff879a;
+  --bg:#080e1d;
+  --text:#f5f8ff;
+  --muted:#8c9bb3;
+  --accent:#32e6ad;
+  --blue:#548bff;
+  --border:rgba(255,255,255,.085);
 }
 * {box-sizing:border-box}
 body {
-  margin:0; min-height:100vh; padding:25px 15px 45px;
-  font-family:Arial,Helvetica,sans-serif; color:var(--text);
+  margin:0;
+  min-height:100vh;
+  padding:25px 15px 45px;
+  font-family:Arial,Helvetica,sans-serif;
+  color:var(--text);
   background:
     radial-gradient(circle at 10% 5%,rgba(50,230,173,.10),transparent 32%),
     radial-gradient(circle at 95% 35%,rgba(84,139,255,.12),transparent 35%),
@@ -28,10 +33,10 @@ body {
 .container {width:100%;max-width:465px;margin:0 auto}
 .header {display:flex;align-items:center;gap:13px;margin:8px 0 25px}
 .brand-icon {
-  width:66px;height:66px;flex-shrink:0;display:grid;place-items:center;
-  border-radius:21px;background:linear-gradient(145deg,#173c3b,#102a36);
+  width:66px;height:66px;flex-shrink:0;
+  display:grid;place-items:center;border-radius:21px;
+  background:linear-gradient(145deg,#173c3b,#102a36);
   border:1px solid rgba(50,230,173,.35);
-  box-shadow:0 8px 28px rgba(50,230,173,.10);
 }
 .brand-icon-link {flex:0 0 66px;display:block;text-decoration:none}
 .brand-icon svg {width:43px;height:43px}
@@ -51,46 +56,48 @@ body {
 h1 {font-size:23px;margin:0 0 8px}
 .subtitle {color:var(--muted);font-size:13px;line-height:1.6;margin:0 0 23px}
 .balance-box {
-  background:rgba(50,230,173,.07);border:1px solid rgba(50,230,173,.17);
+  background:rgba(50,230,173,.07);
+  border:1px solid rgba(50,230,173,.17);
   border-radius:15px;padding:16px;margin-bottom:23px;
 }
 .balance-label {font-size:11px;color:var(--muted);margin-bottom:7px}
 .balance-value {font-size:23px;font-weight:800;color:var(--accent)}
 label.field-label {
-  display:block;margin:18px 0 9px;font-size:10px;font-weight:800;
-  letter-spacing:1px;color:#aab8ce;
+  display:block;margin:18px 0 9px;font-size:10px;
+  font-weight:800;letter-spacing:1px;color:#aab8ce;
 }
 input {
-  width:100%;height:52px;padding:0 14px;border:1px solid var(--border);
-  border-radius:12px;outline:none;background:rgba(5,13,27,.65);
+  width:100%;height:52px;padding:0 14px;
+  border:1px solid var(--border);border-radius:12px;
+  outline:none;background:rgba(5,13,27,.65);
   color:var(--text);font-size:15px;
 }
 input:focus {border-color:var(--accent);box-shadow:0 0 0 3px rgba(50,230,173,.08)}
 input::placeholder {color:#66758d}
 .network-options {display:grid;grid-template-columns:1fr 1fr;gap:11px}
 .network-option {
-  position:relative;border:1px solid var(--border);border-radius:15px;
-  background:rgba(5,13,27,.55);padding:16px 10px;cursor:pointer;
-  text-align:center;transition:.2s;margin:0;
+  position:relative;border:1px solid var(--border);
+  border-radius:15px;background:rgba(5,13,27,.55);
+  padding:16px 10px;cursor:pointer;text-align:center;
+  transition:.2s;margin:0;
 }
 .network-option.selected {
-  border-color:var(--accent);background:rgba(50,230,173,.09);
-  box-shadow:0 0 0 2px rgba(50,230,173,.06);
+  border-color:var(--accent);
+  background:rgba(50,230,173,.09);
 }
-.network-option input {position:absolute;opacity:0;width:1px;height:1px}
+.network-option input {
+  position:absolute;opacity:0;width:1px;height:1px;
+}
 .network-logo {
-  width:58px;height:58px;border-radius:16px;margin:0 auto 11px;
-  display:grid;place-items:center;overflow:hidden;
+  width:58px;height:58px;border-radius:16px;
+  margin:0 auto 11px;display:grid;place-items:center;overflow:hidden;
 }
 .mtn-logo {
   background:linear-gradient(145deg,#087ba0,#004b70);
-  border:3px solid #f6c900;box-shadow:0 5px 15px rgba(0,100,140,.2);
+  border:3px solid #f6c900;
 }
 .mtn-logo svg {width:43px;height:43px}
-.airtel-logo {
-  background:#fff;border:1px solid rgba(255,255,255,.2);
-  box-shadow:0 5px 15px rgba(229,28,53,.15);
-}
+.airtel-logo {background:#fff;border:1px solid rgba(255,255,255,.2)}
 .airtel-logo svg {width:47px;height:47px}
 .network-name {font-size:12px;font-weight:700}
 .network-sub {margin-top:5px;color:var(--muted);font-size:10px}
@@ -105,25 +112,30 @@ input::placeholder {color:#66758d}
 }
 .summary-row strong {color:var(--text);text-align:right}
 .summary-row.total {
-  padding-top:12px;margin-top:13px;border-top:1px solid var(--border);
-  font-size:13px;
+  padding-top:12px;margin-top:13px;
+  border-top:1px solid var(--border);font-size:13px;
 }
 .summary-row.total strong {color:var(--accent);font-size:17px}
 .notice {font-size:11px;line-height:1.6;color:var(--muted);margin-top:14px}
 .primary-btn {
-  width:100%;min-height:53px;margin-top:23px;border:0;border-radius:13px;
-  background:linear-gradient(110deg,#32e6ad,#27c99b);color:#062319;
-  font-size:14px;font-weight:900;cursor:pointer;
-  box-shadow:0 8px 22px rgba(50,230,173,.14);
+  width:100%;min-height:53px;margin-top:23px;
+  border:0;border-radius:13px;
+  background:linear-gradient(110deg,#32e6ad,#27c99b);
+  color:#062319;font-size:14px;font-weight:900;cursor:pointer;
 }
 .primary-btn:disabled {opacity:.55;cursor:not-allowed}
-.message {display:none;margin-top:15px;padding:12px;border-radius:11px;font-size:12px;line-height:1.5}
+.message {
+  display:none;margin-top:15px;padding:12px;
+  border-radius:11px;font-size:12px;line-height:1.5;
+}
 .message.error {
-  display:block;color:#ffb3bf;background:rgba(255,80,110,.09);
+  display:block;color:#ffb3bf;
+  background:rgba(255,80,110,.09);
   border:1px solid rgba(255,80,110,.2);
 }
 .message.info {
-  display:block;color:#b8d1ff;background:rgba(84,139,255,.09);
+  display:block;color:#b8d1ff;
+  background:rgba(84,139,255,.09);
   border:1px solid rgba(84,139,255,.2);
 }
 .success-screen {display:none;text-align:center;padding:22px 5px 10px}
@@ -131,25 +143,18 @@ input::placeholder {color:#66758d}
 .tick-circle {
   width:92px;height:92px;margin:0 auto 22px;border-radius:50%;
   display:grid;place-items:center;background:rgba(50,230,173,.12);
-  border:2px solid var(--accent);animation:pop .55s ease both;
+  border:2px solid var(--accent);
 }
 .tick-circle svg {
-  width:49px;height:49px;stroke:var(--accent);stroke-width:4;fill:none;
-  stroke-linecap:round;stroke-linejoin:round;
-  stroke-dasharray:60;stroke-dashoffset:60;animation:draw .7s .25s ease forwards;
+  width:49px;height:49px;stroke:var(--accent);
+  stroke-width:4;fill:none;stroke-linecap:round;stroke-linejoin:round;
 }
-@keyframes pop {
-  0% {transform:scale(.5);opacity:0}
-  70% {transform:scale(1.1)}
-  100% {transform:scale(1);opacity:1}
-}
-@keyframes draw {to {stroke-dashoffset:0}}
 .success-screen h2 {font-size:22px;margin-bottom:9px}
 .success-screen p {color:var(--muted);font-size:13px;line-height:1.7}
 .success-detail {
   margin-top:20px;padding:15px;border-radius:13px;
-  background:rgba(5,13,27,.5);text-align:left;font-size:12px;
-  line-height:2;overflow-wrap:anywhere;
+  background:rgba(5,13,27,.5);text-align:left;
+  font-size:12px;line-height:2;overflow-wrap:anywhere;
 }
 .footer {text-align:center;color:#65748b;font-size:10px;margin-top:20px}
 @media(max-width:380px) {
@@ -208,8 +213,8 @@ input::placeholder {color:#66758d}
 
     <label class="network-option" id="airtelOption">
       <input type="radio" name="network" value="AIRTEL">
-      <div class="network-logo airtel-logo" aria-label="Airtel">
-        <svg viewBox="0 0 60 60" role="img" aria-hidden="true">
+      <div class="network-logo airtel-logo">
+        <svg viewBox="0 0 60 60" aria-hidden="true">
           <path d="M43.6 8.5c-12.5-2.7-26 4.1-30.7 15.7-4.9 12.1 1.4 24.9 14 27.1 11.6 2 22.8-5.8 23.7-16.8.7-8.5-5-16.3-13.1-17.5-7.5-1.1-14.4 3.8-15.5 10.9-1 6.2 3.1 11.8 9.2 12.6 3.5.5 7-.6 9.4-3-5.2 1.2-9.2-2-8.7-6.3.4-3.7 4.1-6.3 7.8-5.5 3.2.7 5.3 3.5 5.1 6.7 4.8-8.7 3.6-18.7-1.2-23.9Z" fill="#ED1C24"/>
         </svg>
       </div>
@@ -221,10 +226,10 @@ input::placeholder {color:#66758d}
 
   <label class="field-label" for="phone">MOBILE MONEY PHONE NUMBER</label>
   <input id="phone" type="text" inputmode="numeric"
-    autocomplete="off" placeholder="Loading country code..."
-    maxlength="24" aria-label="Masked mobile money phone number">
+    autocomplete="off" placeholder="Loading registered number..."
+    maxlength="24">
   <div class="phone-hint" id="phoneHint">
-    Your number is masked for privacy while you enter it.
+    Your registered phone number is loaded from your account.
   </div>
 
   <label class="field-label" for="amount">WITHDRAWAL AMOUNT (UGX)</label>
@@ -249,8 +254,8 @@ input::placeholder {color:#66758d}
     fails, the full requested amount is returned to your available balance.
   </div>
 
-  <button class="primary-btn" id="submitBtn" disabled>
-    SUBMIT WITHDRAWAL REQUEST
+  <button class="primary-btn" id="submitBtn" type="button" disabled>
+    LOADING WALLET...
   </button>
   <div id="message" class="message"></div>
 </div>
@@ -273,22 +278,21 @@ input::placeholder {color:#66758d}
     <div>Phone: <strong id="successPhone">—</strong></div>
     <div>Status: <strong>Pending processing</strong></div>
   </div>
-  <button class="primary-btn" id="anotherBtn">MAKE ANOTHER REQUEST</button>
+  <button class="primary-btn" id="anotherBtn" type="button">MAKE ANOTHER REQUEST</button>
 </div>
 </main>
 
-<div class="footer">© 2026 SenteBot AI. Secure wallet services.</div>
+<div class="footer">© 2027 SenteBot AI. Secure wallet services.</div>
 </div>
 
-<script>
-// PART 2 GOES DIRECTLY BELOW THIS LINE
-
+<!-- PART 2 STARTS HERE: KEEP THIS SCRIPT DIRECTLY BELOW PART 1 -->
+  <script>
 // ================================================
 // FIREBASE CONFIGURATION
 // ================================================
 
 const firebaseConfig = {
-  apiKey: "AIzaSyB-fH1F35ybvt3LM4YoPvgkmHOdvRnARls",
+  apiKey: "AIzaSyB-f1H35ybvt3LM4YoPvgkmHOdvRnARls",
   authDomain: "sentebot-ai.firebaseapp.com",
   databaseURL: "https://sentebot-ai-default-rtdb.europe-west1.firebasedatabase.app",
   projectId: "sentebot-ai",
@@ -305,9 +309,9 @@ if (!firebase.apps.length) {
 const auth = firebase.auth();
 const db = firebase.database();
 
-// Replace this with your separately deployed backend URL.
-// GitHub Pages is the frontend, not the withdrawal API.
+// Correct SenteBot withdrawal backend.
 const API_BASE_URL = "https://sentebot-investment-api.onrender.com";
+
 // ================================================
 // ELEMENTS AND STATE
 // ================================================
@@ -321,17 +325,42 @@ let currentUser = null;
 let availableBalance = 0;
 let balanceLoaded = false;
 let authReady = false;
+let phoneLoaded = false;
 let submitting = false;
 
 let walletBalanceRef = null;
 let profilePhoneRef = null;
+let pendingRequestKey = null;
 
 let countryCode = "";
 let nationalDigits = "";
-let pendingRequestKey = null;
 
 const money = value =>
   "UGX " + Math.round(Number(value) || 0).toLocaleString("en-US");
+
+const supportedCountryCodes = [
+  "256", "250", "211", "265", "260",
+  "254", "255", "257", "243", "251",
+  "233", "234", "27", "1", "44"
+];
+
+const nationalNumberLengths = {
+  "1":10,
+  "27":9,
+  "44":10,
+  "211":9,
+  "233":9,
+  "234":10,
+  "243":9,
+  "250":9,
+  "251":9,
+  "254":9,
+  "255":9,
+  "256":9,
+  "257":8,
+  "260":9,
+  "265":9
+};
 
 function showMessage(message, type = "error") {
   messageBox.className = "message " + type;
@@ -343,383 +372,76 @@ function clearMessage() {
   messageBox.textContent = "";
 }
 
-// ================================================
-// COUNTRY CODE DETECTION
-// Country code comes from users/{uid}/phone.
-// The stored account phone should be international.
-// ================================================
+function getCountryCode(phone) {
+  const digits = String(phone || "").replace(/\D/g, "");
 
-const supportedCountryCodes = [
-  "256", // Uganda
-  "250", // Rwanda
-  "211", // South Sudan
-  "265", // Malawi
-  "260", // Zambia
-  "254", // Kenya
-  "255", // Tanzania
-  "257", // Burundi
-  "243", // DR Congo
-  "251", // Ethiopia
-  "233", // Ghana
-  "234", // Nigeria
-  "27",  // South Africa
-  "1",   // USA/Canada
-  "44"   // United Kingdom
-];
-
-const nationalNumberLengths = {
-  "1": 10,
-  "27": 9,
-  "44": 10,
-  "211": 9,
-  "233": 9,
-  "234": 10,
-  "243": 9,
-  "250": 9,
-  "251": 9,
-  "254": 9,
-  "255": 9,
-  "256": 9,
-  "257": 8,
-  "260": 9,
-  "265": 9
-};
-
-function getCountryCodeFromSavedPhone(phone) {
-  const value = String(phone || "").trim();
-
-  if (!value.startsWith("+")) {
-    return "";
-  }
-
-  const digits = value.replace(/\D/g, "");
-
-  return supportedCountryCodes.find(code =>
-    digits.startsWith(code)
-  ) || "";
+  return supportedCountryCodes
+    .sort((a, b) => b.length - a.length)
+    .find(code => digits.startsWith(code)) || "";
 }
 
-function isValidNationalNumber(digits) {
-  const expectedLength = nationalNumberLengths[countryCode];
+function parsePhone(phone) {
+  let digits = String(phone || "").replace(/\D/g, "");
 
-  return Number.isInteger(expectedLength) &&
-    digits.length === expectedLength &&
-    /^\d+$/.test(digits);
-}
+  const code = getCountryCode(phone);
 
-// ================================================
-// MASK PHONE WHILE THE USER IS TYPING
-// ================================================
-
-function getMaskedPhone() {
-  if (!countryCode) return "";
-
-  if (!nationalDigits.length) {
-    return "+" + countryCode + " ";
+  if (!code) {
+    return { code: "", national: "" };
   }
 
-  const firstDigit = nationalDigits.charAt(0);
-  const lastDigits = nationalDigits.slice(-3);
-
-  const hiddenCount = Math.max(
-    0,
-    nationalDigits.length - 4
-  );
-
-  const hiddenDigits = "•".repeat(hiddenCount);
-
-  let maskedNational;
-
-  if (nationalDigits.length <= 4) {
-    maskedNational =
-      firstDigit +
-      "•".repeat(Math.max(0, nationalDigits.length - 1));
-  } else {
-    maskedNational = firstDigit + hiddenDigits + lastDigits;
-  }
-
-  return "+" + countryCode + " " + maskedNational;
-}
-
-function renderMaskedPhone() {
-  phoneInput.value = getMaskedPhone();
-}
-
-function setNationalDigits(value) {
-  nationalDigits = String(value || "")
-    .replace(/\D/g, "")
-    .slice(0, nationalNumberLengths[countryCode] || 10);
-
-  renderMaskedPhone();
-}
-
-// Handle mobile keyboard input without exposing the full number.
-phoneInput.addEventListener("beforeinput", event => {
-  event.preventDefault();
-
-  if (event.inputType === "deleteContentBackward") {
-    setNationalDigits(nationalDigits.slice(0, -1));
-    return;
-  }
-
-  if (event.inputType === "deleteContentForward") {
-    setNationalDigits(nationalDigits.slice(0, -1));
-    return;
-  }
-
-  if (
-    event.inputType === "insertText" &&
-    event.data
-  ) {
-    const digits = event.data.replace(/\D/g, "");
-
-    if (digits) {
-      setNationalDigits(nationalDigits + digits);
-    }
-  }
-});
-
-// Handle pasted phone numbers.
-phoneInput.addEventListener("paste", event => {
-  event.preventDefault();
-
-  const pasted = (
-    event.clipboardData ||
-    window.clipboardData
-  ).getData("text");
-
-  let digits = String(pasted || "").replace(/\D/g, "");
-
-  if (countryCode && digits.startsWith(countryCode)) {
-    digits = digits.substring(countryCode.length);
-  }
+  digits = digits.substring(code.length);
 
   if (digits.startsWith("0")) {
     digits = digits.substring(1);
   }
 
-  setNationalDigits(digits);
-});
-
-// Prevent a user from replacing the masked display
-// with arbitrary text through browser autofill.
-phoneInput.addEventListener("drop", event => {
-  event.preventDefault();
-});
-
-// ================================================
-// READ REGISTERED PHONE FROM FIREBASE
-// ================================================
-
-function stopProfileListener() {
-  if (profilePhoneRef) {
-    profilePhoneRef.off("value");
-    profilePhoneRef = null;
-  }
+  return { code, national: digits };
 }
 
-function startProfilePhoneListener(uid) {
-  stopProfileListener();
+function validPhone() {
+  if (!countryCode || !nationalDigits) return false;
 
-  profilePhoneRef = db.ref("users/" + uid + "/phone");
+  const expected = nationalNumberLengths[countryCode];
 
-  profilePhoneRef.on(
-    "value",
-    snapshot => {
-      const savedPhone = snapshot.val();
-
-      if (
-        typeof savedPhone !== "string" ||
-        !savedPhone.trim()
-      ) {
-        countryCode = "";
-        nationalDigits = "";
-        phoneInput.value = "";
-
-        phoneInput.placeholder = "Account phone unavailable";
-
-        showMessage(
-          "Your registered phone must include its international country code, such as +256 or +254."
-        );
-
-        updateFormState();
-        return;
-      }
-
-      const detectedCode =
-        getCountryCodeFromSavedPhone(savedPhone);
-
-      if (!detectedCode) {
-        countryCode = "";
-        nationalDigits = "";
-        phoneInput.value = "";
-
-        phoneInput.placeholder = "International number required";
-
-        showMessage(
-          "Your saved account phone does not contain a supported international country code. Update the phone in your account profile first."
-        );
-
-        updateFormState();
-        return;
-      }
-
-      countryCode = detectedCode;
-
-      let savedDigits = savedPhone.replace(/\D/g, "");
-
-      if (savedDigits.startsWith(countryCode)) {
-        savedDigits = savedDigits.substring(countryCode.length);
-      }
-
-      if (savedDigits.startsWith("0")) {
-        savedDigits = savedDigits.substring(1);
-      }
-
-      // Prefill only if the saved national number is valid.
-      if (isValidNationalNumber(savedDigits)) {
-        nationalDigits = savedDigits;
-        renderMaskedPhone();
-      } else {
-        nationalDigits = "";
-        renderMaskedPhone();
-        showMessage(
-          "Enter the mobile number after the country prefix using the correct number of digits."
-        );
-      }
-
-      phoneInput.placeholder =
-        "+" + countryCode + " " +
-        "•".repeat(nationalNumberLengths[countryCode] || 9);
-      document.getElementById("phoneHint").textContent =
-        "International prefix is taken from your registered account. Middle digits stay hidden while typing.";
-
-      updateFormState();
-    },
-    error => {
-      console.error("Profile phone read failed:", error);
-
-      showMessage(
-        "Could not load your registered country code from Firebase."
-      );
-    }
-  );
+  return Number.isInteger(expected) &&
+    nationalDigits.length === expected &&
+    /^\d+$/.test(nationalDigits);
 }
 
-// ================================================
-// LIVE WALLET BALANCE FROM FIREBASE
-// ================================================
-
-function stopWalletListener() {
-  if (walletBalanceRef) {
-    walletBalanceRef.off("value");
-    walletBalanceRef = null;
-  }
+function updatePhoneDisplay() {
+  phoneInput.value = countryCode
+    ? "+" + countryCode + nationalDigits
+    : nationalDigits;
 }
 
-function startWalletListener(uid) {
-  stopWalletListener();
+function readPhoneInput() {
+  const parsed = parsePhone(phoneInput.value);
 
-  balanceLoaded = false;
-  availableBalance = 0;
-
-  document.getElementById("balance").textContent = "Connecting...";
-  updateFormState();
-
-  walletBalanceRef = db.ref("financialAccounts/" + uid);
-
-  walletBalanceRef.on(
-    "value",
-    snapshot => {
-      const account = snapshot.val();
-      const wallet = account && account.wallet;
-      const rawValue = wallet && wallet.availableBalance !== undefined
-        ? wallet.availableBalance
-        : account && account.availableBalance;
-      const value =
-        typeof rawValue === "number"
-          ? rawValue
-          : typeof rawValue === "string" && rawValue.trim()
-            ? Number(rawValue)
-            : NaN;
-
-      if (
-        !Number.isSafeInteger(value) ||
-        value < 0
-      ) {
-        balanceLoaded = false;
-        availableBalance = 0;
-
-        document.getElementById("balance").textContent =
-          "Unavailable";
-
-        showMessage(
-          "Wallet balance is missing or invalid in Firebase."
-        );
-
-        updateFormState();
-        return;
-      }
-
-      availableBalance = value;
-      balanceLoaded = true;
-
-      document.getElementById("balance").textContent =
-        money(availableBalance);
-
-      updateFormState();
-
-      if (
-        Number(amountInput.value) >= 6000 &&
-        Number(amountInput.value) > availableBalance
-      ) {
-        showMessage(
-          "Your available wallet balance is insufficient."
-        );
-      }
-    },
-    error => {
-      console.error("Wallet balance Firebase error:", error);
-
-      balanceLoaded = false;
-      availableBalance = 0;
-
-      document.getElementById("balance").textContent =
-        "Unavailable";
-
-      showMessage(
-        "Unable to read your live wallet balance. Check your Firebase database rules."
-      );
-
-      updateFormState();
-    }
-  );
-}
-
-// ================================================
-// AUTH SESSION
-// ================================================
-
-auth.onAuthStateChanged(user => {
-  authReady = true;
-  currentUser = user;
-
-  stopWalletListener();
-  stopProfileListener();
-
-  if (user) {
-    startWalletListener(user.uid);
-    startProfilePhoneListener(user.uid);
+  if (parsed.code) {
+    countryCode = parsed.code;
+    nationalDigits = parsed.national;
   } else {
-    balanceLoaded = false;
-    availableBalance = 0;
+    // If the user enters only the national digits,
+    // retain the country code loaded from their profile.
+    nationalDigits = phoneInput.value.replace(/\D/g, "");
 
-    document.getElementById("balance").textContent =
-      "Unavailable";
-
-    updateFormState();
+    if (countryCode && nationalDigits.startsWith("0")) {
+      nationalDigits = nationalDigits.substring(1);
+    }
   }
-});
+
+  if (countryCode) {
+    nationalDigits = nationalDigits.slice(
+      0,
+      nationalNumberLengths[countryCode] || 10
+    );
+  }
+
+  updatePhoneDisplay();
+  updateFormState();
+}
+
+phoneInput.addEventListener("input", readPhoneInput);
 
 // ================================================
 // NETWORK SELECTION
@@ -748,46 +470,50 @@ document.querySelectorAll('input[name="network"]').forEach(radio => {
 });
 
 // ================================================
-// AMOUNT AND BALANCE VALIDATION
+// AMOUNT CALCULATION
 // ================================================
 
+function getAmount() {
+  const raw = String(amountInput.value || "").trim();
+
+  // Only whole UGX amounts are accepted.
+  if (!/^\d+$/.test(raw)) return NaN;
+
+  const amount = Number(raw);
+
+  return Number.isSafeInteger(amount) ? amount : NaN;
+}
+
 function calculate() {
-  const amount = Number(amountInput.value);
+  const amount = getAmount();
+  const validAmount = Number.isSafeInteger(amount) && amount >= 6000;
 
-  const validAmount =
-    Number.isSafeInteger(amount) &&
-    amount >= 6000;
-
-  const fee = validAmount
-    ? Math.round(amount * 0.05)
-    : 0;
-
-  const payout = validAmount
-    ? amount - fee
-    : 0;
+  const fee = validAmount ? Math.round(amount * 0.05) : 0;
+  const payout = validAmount ? amount - fee : 0;
 
   document.getElementById("requested").textContent =
     money(validAmount ? amount : 0);
 
-  document.getElementById("fee").textContent =
-    money(fee);
-
-  document.getElementById("payout").textContent =
-    money(payout);
+  document.getElementById("fee").textContent = money(fee);
+  document.getElementById("payout").textContent = money(payout);
 
   updateFormState();
 }
 
+amountInput.addEventListener("input", calculate);
+amountInput.addEventListener("change", calculate);
+
+// ================================================
+// BUTTON VALIDATION
+// ================================================
+
 function updateFormState() {
-  const amount = Number(amountInput.value);
+  const amount = getAmount();
 
   const validAmount =
-    Number.isSafeInteger(amount) &&
-    amount >= 6000;
+    Number.isSafeInteger(amount) && amount >= 6000;
 
-  const validPhone =
-    !!countryCode &&
-    isValidNationalNumber(nationalDigits);
+  const phoneIsValid = validPhone();
 
   const enoughBalance =
     balanceLoaded &&
@@ -798,29 +524,214 @@ function updateFormState() {
     authReady &&
     !!currentUser &&
     balanceLoaded &&
+    phoneLoaded &&
     validAmount &&
-    validPhone &&
+    phoneIsValid &&
     enoughBalance &&
     !submitting;
 
   submitBtn.disabled = !canSubmit;
 
-  if (!authReady || !currentUser) {
+  if (submitting) {
+    submitBtn.textContent = "SUBMITTING REQUEST...";
+  } else if (!authReady || !currentUser) {
     submitBtn.textContent = "PLEASE LOG IN";
   } else if (!balanceLoaded) {
     submitBtn.textContent = "LOADING WALLET...";
-  } else if (!validPhone) {
+  } else if (!phoneLoaded || !phoneIsValid) {
     submitBtn.textContent = "CHECK PHONE NUMBER";
+  } else if (!amountInput.value.trim()) {
+    submitBtn.textContent = "ENTER WITHDRAWAL AMOUNT";
   } else if (!validAmount) {
-    submitBtn.textContent = "ENTER VALID AMOUNT";
+    submitBtn.textContent = "MINIMUM UGX 6,000";
   } else if (!enoughBalance) {
     submitBtn.textContent = "INSUFFICIENT BALANCE";
-  } else if (!submitting) {
+  } else {
     submitBtn.textContent = "SUBMIT WITHDRAWAL REQUEST";
   }
 }
+
 // ================================================
-// REQUEST KEY
+// FIREBASE WALLET LISTENER
+// ================================================
+
+function stopWalletListener() {
+  if (walletBalanceRef) {
+    walletBalanceRef.off("value");
+    walletBalanceRef = null;
+  }
+}
+
+function startWalletListener(uid) {
+  stopWalletListener();
+
+  balanceLoaded = false;
+  availableBalance = 0;
+
+  document.getElementById("balance").textContent = "Connecting...";
+  updateFormState();
+
+  walletBalanceRef = db.ref("financialAccounts/" + uid);
+
+  walletBalanceRef.on("value", snapshot => {
+    const account = snapshot.val() || {};
+    const wallet = account.wallet || {};
+
+    const rawValue =
+      wallet.availableBalance !== undefined
+        ? wallet.availableBalance
+        : account.availableBalance;
+
+    const value = Number(rawValue);
+
+    if (
+      rawValue === null ||
+      rawValue === undefined ||
+      rawValue === "" ||
+      !Number.isSafeInteger(value) ||
+      value < 0
+    ) {
+      balanceLoaded = false;
+      availableBalance = 0;
+
+      document.getElementById("balance").textContent = "Unavailable";
+
+      showMessage("Wallet balance is missing or invalid in Firebase.");
+      updateFormState();
+      return;
+    }
+
+    availableBalance = value;
+    balanceLoaded = true;
+
+    document.getElementById("balance").textContent =
+      money(availableBalance);
+
+    clearMessage();
+    calculate();
+
+  }, error => {
+    console.error("Wallet read error:", error);
+
+    balanceLoaded = false;
+    availableBalance = 0;
+
+    document.getElementById("balance").textContent = "Unavailable";
+
+    showMessage("Unable to read your wallet balance. Check Firebase rules.");
+    updateFormState();
+  });
+}
+
+// ================================================
+// REGISTERED PHONE LISTENER
+// ================================================
+
+function stopProfileListener() {
+  if (profilePhoneRef) {
+    profilePhoneRef.off("value");
+    profilePhoneRef = null;
+  }
+}
+
+function startProfilePhoneListener(uid) {
+  stopProfileListener();
+  phoneLoaded = false;
+
+  profilePhoneRef = db.ref("users/" + uid + "/phone");
+
+  profilePhoneRef.on("value", snapshot => {
+    const savedPhone = snapshot.val();
+
+    if (typeof savedPhone !== "string" || !savedPhone.trim()) {
+      phoneLoaded = false;
+      countryCode = "";
+      nationalDigits = "";
+      phoneInput.value = "";
+
+      phoneInput.placeholder = "Registered phone unavailable";
+
+      showMessage("Your registered phone number could not be found.");
+      updateFormState();
+      return;
+    }
+
+    const parsed = parsePhone(savedPhone);
+
+    if (!parsed.code) {
+      phoneLoaded = false;
+      countryCode = "";
+      nationalDigits = "";
+      phoneInput.value = "";
+
+      phoneInput.placeholder = "International number required";
+
+      showMessage(
+        "Your saved phone must include its international country code, such as +256 or +254."
+      );
+
+      updateFormState();
+      return;
+    }
+
+    countryCode = parsed.code;
+    nationalDigits = parsed.national;
+
+    phoneLoaded = validPhone();
+
+    updatePhoneDisplay();
+
+    phoneInput.placeholder = "+" + countryCode + " followed by your number";
+
+    document.getElementById("phoneHint").textContent =
+      "Your registered number is loaded. You can edit it if necessary.";
+
+    if (!phoneLoaded) {
+      showMessage(
+        "The registered phone number has an invalid number of digits. Please correct it."
+      );
+    } else {
+      clearMessage();
+    }
+
+    updateFormState();
+
+  }, error => {
+    console.error("Phone profile read error:", error);
+
+    phoneLoaded = false;
+    showMessage("Unable to load your registered phone number.");
+    updateFormState();
+  });
+}
+
+// ================================================
+// AUTHENTICATION
+// ================================================
+
+auth.onAuthStateChanged(user => {
+  authReady = true;
+  currentUser = user;
+
+  stopWalletListener();
+  stopProfileListener();
+
+  if (user) {
+    startWalletListener(user.uid);
+    startProfilePhoneListener(user.uid);
+  } else {
+    balanceLoaded = false;
+    phoneLoaded = false;
+    availableBalance = 0;
+
+    document.getElementById("balance").textContent = "Please log in";
+
+    updateFormState();
+  }
+});
+
+// ================================================
+// REQUEST ID
 // ================================================
 
 function makeRequestKey() {
@@ -841,55 +752,43 @@ submitBtn.addEventListener("click", async () => {
 
   clearMessage();
 
+  const amount = getAmount();
+
   if (!currentUser) {
-    showMessage("Your secure wallet connection is unavailable.");
+    showMessage("Please log in again before submitting.");
     return;
   }
 
   if (!balanceLoaded) {
-    showMessage("Your live wallet balance is not available.");
+    showMessage("Your wallet balance is not available yet.");
     return;
   }
 
-  const amount = Number(amountInput.value);
-
   if (!Number.isSafeInteger(amount) || amount < 6000) {
     showMessage("Minimum withdrawal is UGX 6,000.");
+    updateFormState();
     return;
   }
 
   if (amount > availableBalance) {
     showMessage("Your available wallet balance is insufficient.");
+    updateFormState();
     return;
   }
 
-  if (!countryCode || !isValidNationalNumber(nationalDigits)) {
-    showMessage(
-      "Enter a valid mobile number after the country prefix."
-    );
+  if (!phoneLoaded || !validPhone()) {
+    showMessage("Please enter a valid registered mobile money number.");
+    updateFormState();
     return;
   }
 
-  const internationalPhone =
-    "+" + countryCode + nationalDigits;
-
-  if (
-    !API_BASE_URL.startsWith("https://") ||
-    API_BASE_URL.includes("YOUR-DEPLOYED-BACKEND-URL")
-  ) {
-    showMessage(
-      "The secure withdrawal backend has not yet been connected."
-    );
-    return;
-  }
-
+  const internationalPhone = "+" + countryCode + nationalDigits;
   const network = getSelectedNetwork();
   const fee = Math.round(amount * 0.05);
   const payout = amount - fee;
 
   submitting = true;
-  submitBtn.disabled = true;
-  submitBtn.textContent = "SUBMITTING REQUEST...";
+  updateFormState();
 
   if (!pendingRequestKey) {
     pendingRequestKey = makeRequestKey();
@@ -907,8 +806,8 @@ submitBtn.addEventListener("click", async () => {
           "Authorization": "Bearer " + token
         },
         body: JSON.stringify({
-          amount: amount,
-          network: network,
+          amount,
+          network,
           phone: internationalPhone,
           idempotencyKey: pendingRequestKey
         })
@@ -943,26 +842,18 @@ submitBtn.addEventListener("click", async () => {
 
     if (!requestId) {
       throw new Error(
-        "The server did not return a withdrawal request ID. Check withdrawal history before retrying."
+        "The server did not return a request ID. Check withdrawal history before trying again."
       );
     }
 
-    document.getElementById("successId").textContent =
-      requestId;
-
-    document.getElementById("successAmount").textContent =
-      money(amount);
-
-    document.getElementById("successFee").textContent =
-      money(fee);
-
-    document.getElementById("successPayout").textContent =
-      money(payout);
+    document.getElementById("successId").textContent = requestId;
+    document.getElementById("successAmount").textContent = money(amount);
+    document.getElementById("successFee").textContent = money(fee);
+    document.getElementById("successPayout").textContent = money(payout);
 
     document.getElementById("successNetwork").textContent =
       network === "MTN" ? "MTN Mobile Money" : "Airtel Money";
 
-    // Keep the middle digits masked on the confirmation screen.
     document.getElementById("successPhone").textContent =
       "+" + countryCode + " " +
       nationalDigits.charAt(0) +
@@ -971,44 +862,37 @@ submitBtn.addEventListener("click", async () => {
 
     pendingRequestKey = null;
 
-    document.getElementById("withdrawForm").style.display =
-      "none";
-
+    document.getElementById("withdrawForm").style.display = "none";
     document.getElementById("successScreen").classList.add("show");
 
   } catch (error) {
-    console.error("Withdrawal error:", error);
+    console.error("Withdrawal submission error:", error);
 
     showMessage(
       error.message ||
-      "Unable to submit your withdrawal. Please try again."
+      "Unable to submit your withdrawal request. Please try again."
     );
 
   } finally {
     submitting = false;
-    submitBtn.textContent = "SUBMIT WITHDRAWAL REQUEST";
     updateFormState();
   }
 });
 
 // ================================================
-// ANOTHER REQUEST
+// MAKE ANOTHER REQUEST
 // ================================================
 
 document.getElementById("anotherBtn").addEventListener("click", () => {
   document.getElementById("successScreen").classList.remove("show");
-
-  document.getElementById("withdrawForm").style.display =
-    "block";
+  document.getElementById("withdrawForm").style.display = "block";
 
   amountInput.value = "";
   pendingRequestKey = null;
 
   clearMessage();
   calculate();
-
-  // Keep the saved account number loaded and masked.
-  renderMaskedPhone();
+  updatePhoneDisplay();
 });
 
 // ================================================
@@ -1020,7 +904,9 @@ window.addEventListener("pagehide", () => {
   stopProfileListener();
 });
 
+// Initial calculation
 calculate();
+updateFormState();
 </script>
 </body>
 </html>
