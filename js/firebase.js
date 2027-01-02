@@ -1,4 +1,3 @@
-
 import {
   initializeApp,
   getApps,
@@ -29,9 +28,6 @@ const firebaseConfig = {
 const app = getApps().length
   ? getApp()
   : initializeApp(firebaseConfig);
-
-console.log("SenteBot Firebase project:", app.options.projectId);
-console.log("SenteBot Firebase API key:", app.options.apiKey);
 
 // Initialize Authentication
 const auth = getAuth(app);
