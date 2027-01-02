@@ -13,7 +13,7 @@ import {
 
 // For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
-  apiKey: "AIzaSyB-fH1F35ybvt3LM4YoPvgkmHOdvRnARls",
+  apiKey: "AIzaSyB-f1H35ybvt3LM4YoPvgkmHOdvRnARls",
   authDomain: "sentebot-ai.firebaseapp.com",
   databaseURL: "https://sentebot-ai-default-rtdb.europe-west1.firebasedatabase.app",
   projectId: "sentebot-ai",
