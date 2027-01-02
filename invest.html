@@ -2,723 +2,591 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#080e1d">
-  <title>Invest | SenteBot AI</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#080e1d">
+<title>Invest | SenteBot AI</title>
 
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
 
-    body {
-      background: #080e1d;
-      color: #f4f7ff;
-      font-family: Inter, sans-serif;
-      min-height: 100vh;
-      padding: 22px 15px 45px;
-    }
+body{
+  background:#080e1d;
+  color:#f4f7ff;
+  font-family:Inter,sans-serif;
+  min-height:100vh;
+  padding:22px 15px 45px;
+}
 
-    .container {
-      width: 100%;
-      max-width: 850px;
-      margin: auto;
-    }
+.container{width:100%;max-width:850px;margin:auto}
 
-    header {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 28px;
-    }
+header{
+  display:flex;align-items:center;gap:12px;
+  margin-bottom:28px;
+}
 
-    .logo {
-      width: 43px;
-      height: 43px;
-      border-radius: 13px;
-      background: #111d31;
-      display: grid;
-      place-items: center;
-      border: 1px solid #263b55;
-      flex-shrink: 0;
-    }
+.logo{
+  width:43px;height:43px;border-radius:13px;
+  background:#111d31;display:grid;place-items:center;
+  border:1px solid #263b55;flex-shrink:0;
+}
 
-    .logo svg {
-      width: 29px;
-      height: 29px;
-    }
+.logo svg{width:29px;height:29px}
+header h1{font-size:20px;font-weight:800}
+header p{color:#91a2bc;font-size:11px;margin-top:3px}
 
-    header h1 {
-      font-size: 20px;
-      font-weight: 800;
-    }
+.page-heading{margin-bottom:20px}
+.page-heading h2{font-size:25px;margin-bottom:7px}
+.page-heading p{color:#91a2bc;font-size:13px;line-height:1.6}
 
-    header p {
-      color: #91a2bc;
-      font-size: 11px;
-      margin-top: 3px;
-    }
+.balance-box{
+  background:#101a2c;
+  border:1px solid #263b55;
+  border-radius:14px;
+  padding:15px;
+  margin-bottom:18px;
+}
 
-    .page-heading {
-      margin-bottom: 20px;
-    }
+.balance-label{font-size:11px;color:#91a2bc;margin-bottom:7px}
+.balance-value{font-size:22px;font-weight:800;color:#32e6ad}
+.balance-status{font-size:10px;color:#91a2bc;margin-top:6px}
 
-    .page-heading h2 {
-      font-size: 25px;
-      margin-bottom: 7px;
-    }
+.category-tabs{
+  display:flex;gap:9px;overflow-x:auto;
+  padding:4px 1px 13px;scrollbar-width:none;
+  margin-bottom:12px;
+}
 
-    .page-heading p {
-      color: #91a2bc;
-      font-size: 13px;
-      line-height: 1.6;
-    }
+.category-tabs::-webkit-scrollbar{display:none}
 
-    .category-tabs {
-      display: flex;
-      gap: 9px;
-      overflow-x: auto;
-      padding: 4px 1px 13px;
-      scrollbar-width: none;
-      margin-bottom: 12px;
-    }
+.category-tab{
+  flex:0 0 auto;border:1px solid #26364d;
+  background:#101a2c;color:#a9b8cc;
+  padding:12px 17px;border-radius:12px;
+  font-family:inherit;font-size:12px;
+  font-weight:700;cursor:pointer;
+}
 
-    .category-tabs::-webkit-scrollbar {
-      display: none;
-    }
+.category-tab.active{
+  color:#07131a;background:#32e6ad;
+  border-color:#32e6ad;
+}
 
-    .category-tab {
-      flex: 0 0 auto;
-      border: 1px solid #26364d;
-      background: #101a2c;
-      color: #a9b8cc;
-      padding: 12px 17px;
-      border-radius: 12px;
-      font-family: inherit;
-      font-size: 12px;
-      font-weight: 700;
-      cursor: pointer;
-      transition: .2s;
-    }
+.category-info{
+  background:linear-gradient(120deg,#10283a,#101a2d);
+  border:1px solid #243b51;border-radius:16px;
+  padding:17px;margin-bottom:18px;
+}
 
-    .category-tab.active {
-      color: #07131a;
-      background: #32e6ad;
-      border-color: #32e6ad;
-    }
+.category-info h3{
+  color:#32e6ad;font-size:16px;margin-bottom:6px;
+}
 
-    .category-info {
-      background: linear-gradient(120deg, #10283a, #101a2d);
-      border: 1px solid #243b51;
-      border-radius: 16px;
-      padding: 17px;
-      margin-bottom: 18px;
-    }
+.category-info p{
+  color:#a8b7ca;font-size:12px;line-height:1.5;
+}
 
-    .category-info h3 {
-      color: #32e6ad;
-      font-size: 16px;
-      margin-bottom: 6px;
-    }
+.plans-grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
 
-    .category-info p {
-      color: #a8b7ca;
-      font-size: 12px;
-      line-height: 1.5;
-    }
+.plan-card{
+  background:#101a2c;border:1px solid #24334a;
+  border-radius:15px;padding:15px 12px;min-width:0;
+}
 
-    .plans-grid {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 12px;
-    }
+.plan-card h3{
+  font-size:13px;color:#dce7f7;margin-bottom:12px;
+}
 
-    .plan-card {
-      background: #101a2c;
-      border: 1px solid #24334a;
-      border-radius: 15px;
-      padding: 15px 12px;
-      min-width: 0;
-    }
+.plan-amount{
+  font-size:18px;font-weight:800;color:#32e6ad;
+  margin-bottom:11px;overflow-wrap:anywhere;
+}
 
-    .plan-card h3 {
-      font-size: 13px;
-      color: #dce7f7;
-      margin-bottom: 12px;
-    }
+.plan-detail{
+  display:flex;justify-content:space-between;
+  gap:5px;font-size:10px;color:#93a4bd;
+  margin:7px 0;
+}
 
-    .plan-amount {
-      font-size: 18px;
-      font-weight: 800;
-      color: #32e6ad;
-      margin-bottom: 11px;
-      overflow-wrap: anywhere;
-    }
+.plan-detail strong{color:#f1f5fc;text-align:right}
 
-    .plan-detail {
-      display: flex;
-      justify-content: space-between;
-      gap: 5px;
-      font-size: 10px;
-      color: #93a4bd;
-      margin: 7px 0;
-    }
+.plan-detail .green{color:#32e6ad}
 
-    .plan-detail strong {
-      color: #f1f5fc;
-      text-align: right;
-    }
+.view-btn{
+  width:100%;border:0;background:#32e6ad;
+  color:#07131a;padding:11px 8px;border-radius:9px;
+  margin-top:12px;font-size:11px;font-weight:800;
+  cursor:pointer;font-family:inherit;
+}
 
-    .view-btn {
-      width: 100%;
-      border: 0;
-      background: #32e6ad;
-      color: #07131a;
-      padding: 11px 8px;
-      border-radius: 9px;
-      margin-top: 12px;
-      font-size: 11px;
-      font-weight: 800;
-      cursor: pointer;
-      font-family: inherit;
-    }
+.view-btn:active,.confirm-btn:active{transform:scale(.98)}
 
-    .view-btn:active,
-    .confirm-btn:active {
-      transform: scale(.98);
-    }
+.modal-overlay{
+  display:none;position:fixed;inset:0;z-index:20;
+  background:rgba(0,0,0,.78);padding:18px;
+  align-items:center;justify-content:center;
+  overflow-y:auto;
+}
 
-    .modal-overlay {
-      display: none;
-      position: fixed;
-      inset: 0;
-      z-index: 20;
-      background: rgba(0,0,0,.78);
-      padding: 18px;
-      align-items: center;
-      justify-content: center;
-      overflow-y: auto;
-    }
+.modal-overlay.show{display:flex}
 
-    .modal-overlay.show {
-      display: flex;
-    }
+.modal{
+  width:100%;max-width:420px;background:#111d30;
+  border:1px solid #30435d;border-radius:19px;
+  padding:21px;margin:auto;
+}
 
-    .modal {
-      width: 100%;
-      max-width: 420px;
-      background: #111d30;
-      border: 1px solid #30435d;
-      border-radius: 19px;
-      padding: 21px;
-      margin: auto;
-    }
+.modal-header{
+  display:flex;justify-content:space-between;
+  align-items:center;margin-bottom:19px;
+}
 
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 19px;
-    }
+.modal-header h2{font-size:18px}
 
-    .modal-header h2 {
-      font-size: 18px;
-    }
+.close-btn{
+  border:0;color:#b9c7d9;background:#26364c;
+  width:32px;height:32px;border-radius:9px;
+  font-size:19px;cursor:pointer;
+}
 
-    .close-btn {
-      border: 0;
-      color: #b9c7d9;
-      background: #26364c;
-      width: 32px;
-      height: 32px;
-      border-radius: 9px;
-      font-size: 19px;
-      cursor: pointer;
-    }
+.detail-row{
+  display:flex;justify-content:space-between;
+  gap:12px;padding:13px 0;
+  border-bottom:1px solid #26364b;font-size:12px;
+}
 
-    .detail-row {
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 13px 0;
-      border-bottom: 1px solid #26364b;
-      font-size: 12px;
-    }
+.detail-row span{color:#9aabc1}
+.detail-row strong{text-align:right;color:#f2f6ff}
+.detail-row .green{color:#32e6ad}
 
-    .detail-row span {
-      color: #9aabc1;
-    }
+.confirm-btn{
+  width:100%;border:0;border-radius:11px;
+  background:#32e6ad;color:#07131a;padding:14px;
+  font-size:13px;font-weight:800;font-family:inherit;
+  cursor:pointer;margin-top:20px;
+}
 
-    .detail-row strong {
-      text-align: right;
-      color: #f2f6ff;
-    }
+.confirm-btn:disabled{opacity:.6;cursor:not-allowed}
 
-    .detail-row .green {
-      color: #32e6ad;
-    }
+.cancel-btn{
+  width:100%;border:1px solid #35445b;
+  border-radius:11px;background:transparent;
+  color:#b9c7d9;padding:12px;font-size:12px;
+  font-weight:700;font-family:inherit;
+  cursor:pointer;margin-top:9px;
+}
 
-    .warning {
-      background: #302719;
-      border: 1px solid #6d512b;
-      color: #f0c98e;
-      border-radius: 10px;
-      padding: 12px;
-      margin-top: 17px;
-      font-size: 11px;
-      line-height: 1.6;
-    }
+.toast{
+  display:none;position:fixed;z-index:30;
+  left:50%;bottom:25px;transform:translateX(-50%);
+  width:calc(100% - 35px);max-width:420px;
+  background:#17283a;color:#fff;
+  border:1px solid #344b63;padding:14px 16px;
+  border-radius:12px;font-size:12px;
+  line-height:1.5;text-align:center;
+}
 
-    .confirm-btn {
-      width: 100%;
-      border: 0;
-      border-radius: 11px;
-      background: #32e6ad;
-      color: #07131a;
-      padding: 14px;
-      font-size: 13px;
-      font-weight: 800;
-      font-family: inherit;
-      cursor: pointer;
-      margin-top: 17px;
-    }
+.toast.show{display:block}
 
-    .confirm-btn:disabled {
-      opacity: .6;
-      cursor: not-allowed;
-    }
-
-    .cancel-btn {
-      width: 100%;
-      border: 1px solid #35445b;
-      border-radius: 11px;
-      background: transparent;
-      color: #b9c7d9;
-      padding: 12px;
-      font-size: 12px;
-      font-weight: 700;
-      font-family: inherit;
-      cursor: pointer;
-      margin-top: 9px;
-    }
-
-    .toast {
-      display: none;
-      position: fixed;
-      z-index: 30;
-      left: 50%;
-      bottom: 25px;
-      transform: translateX(-50%);
-      width: calc(100% - 35px);
-      max-width: 420px;
-      background: #17283a;
-      color: #fff;
-      border: 1px solid #344b63;
-      padding: 14px 16px;
-      border-radius: 12px;
-      font-size: 12px;
-      line-height: 1.5;
-      text-align: center;
-    }
-
-    .toast.show {
-      display: block;
-    }
-
-    @media (min-width: 650px) {
-      .plans-grid {
-        grid-template-columns: repeat(4, minmax(0, 1fr));
-      }
-    }
-  </style>
+@media(min-width:650px){
+  .plans-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+</style>
 </head>
 
 <body>
-  <main class="container">
+<main class="container">
 
-    <header>
-      <div class="logo">
-        <svg viewBox="0 0 40 40" fill="none">
-          <path d="M6 27L15 10L23 27L31 10L35 18"
-            stroke="#32e6ad" stroke-width="3.5"
-            stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M6 32H34"
-            stroke="#548bff" stroke-width="3"
-            stroke-linecap="round"/>
-        </svg>
-      </div>
-      <div>
-        <h1>SenteBot AI</h1>
-        <p>Investment Plans</p>
-      </div>
-    </header>
-
-    <section class="page-heading">
-      <h2>Choose Your Plan</h2>
-      <p>Select an investment category and view its available plans.</p>
-    </section>
-
-    <nav class="category-tabs" id="categoryTabs"></nav>
-
-    <section class="category-info">
-      <h3 id="categoryTitle"></h3>
-      <p id="categoryDescription"></p>
-    </section>
-
-    <section class="plans-grid" id="plansGrid"></section>
-
-  </main>
-
-  <div class="modal-overlay" id="modalOverlay">
-    <div class="modal">
-
-      <div class="modal-header">
-        <h2>Plan Details</h2>
-        <button class="close-btn" id="closeModal" type="button">×</button>
-      </div>
-
-      <div class="detail-row">
-        <span>Investment amount</span>
-        <strong id="modalAmount"></strong>
-      </div>
-
-      <div class="detail-row">
-        <span>Interest rate</span>
-        <strong class="green" id="modalRate"></strong>
-      </div>
-
-      <div class="detail-row">
-        <span>Investment period</span>
-        <strong id="modalPeriod"></strong>
-      </div>
-
-      <div class="detail-row">
-        <span>Total payout (interest only)</span>
-        <strong class="green" id="modalTotal"></strong>
-      </div>
-
-      <div class="detail-row">
-        <span>Daily interest</span>
-        <strong id="modalDaily"></strong>
-      </div>
-
-      <div class="warning">
-        These figures are proposed projections, not guaranteed earnings.
-        The displayed payout represents interest only; the original
-        investment amount is not included in the payout under these
-        proposed terms. New investments are currently unavailable.
-      </div>
-
-      <button class="confirm-btn" id="confirmBtn" type="button">
-        Confirm Investment
-      </button>
-
-      <button class="cancel-btn" id="cancelBtn" type="button">
-        Cancel
-      </button>
-
-    </div>
+<header>
+  <div class="logo">
+    <svg viewBox="0 0 40 40" fill="none">
+      <path d="M6 27L15 10L23 27L31 10L35 18"
+        stroke="#32e6ad" stroke-width="3.5"
+        stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="M6 32H34" stroke="#548bff"
+        stroke-width="3" stroke-linecap="round"/>
+    </svg>
   </div>
+  <div>
+    <h1>SenteBot AI</h1>
+    <p>Investment Plans</p>
+  </div>
+</header>
 
-  <div class="toast" id="toast"></div>
+<section class="page-heading">
+  <h2>Choose Your Plan</h2>
+  <p>Select an investment category and view its available plans.</p>
+</section>
 
-  <script type="module">
-    import { auth } from "./js/firebase.js";
+<section class="balance-box">
+  <div class="balance-label">Available Wallet Balance</div>
+  <div class="balance-value" id="availableBalance">UGX --</div>
+  <div class="balance-status" id="balanceStatus">Connecting to your account...</div>
+</section>
 
-    const API_BASE_URL =
-      "https://sentebot-investment-api.onrender.com";
+<nav class="category-tabs" id="categoryTabs"></nav>
 
-    const categories = {
-      Daily: {
-        period: 1,
-        rate: 100,
-        description: "Daily plans with a 24-hour investment period.",
-        amounts: [
-          200000, 250000, 300000, 400000,
-          500000, 750000, 1000000, 1500000
-        ]
-      },
+<section class="category-info">
+  <h3 id="categoryTitle"></h3>
+  <p id="categoryDescription"></p>
+</section>
 
-      Weekly: {
-        period: 7,
-        rate: 200,
-        description: "Weekly plans with a 7-day investment period.",
-        amounts: [
-          100000, 150000, 200000, 300000,
-          400000, 500000, 750000, 1000000
-        ]
-      },
+<section class="plans-grid" id="plansGrid"></section>
+</main>
 
-      Growth: {
-        period: 21,
-        rate: 300,
-        description: "Growth plans with a 21-day investment period.",
-        amounts: [
-          50000, 75000, 100000, 150000,
-          200000, 300000, 400000, 500000
-        ]
-      },
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
 
-      Extended: {
-        period: 60,
-        rate: 500,
-        description: "Extended plans with a 60-day investment period.",
-        amounts: [
-          30000, 50000, 75000, 100000,
-          150000, 200000, 300000, 400000
-        ]
-      },
+    <div class="modal-header">
+      <h2>Plan Details</h2>
+      <button class="close-btn" id="closeModal" type="button">×</button>
+    </div>
 
-      Premium: {
-        period: 90,
-        rate: 1000,
-        description: "Premium plans with a 90-day investment period.",
-        amounts: [
-          10000, 20000, 30000, 50000,
-          75000, 100000, 150000, 200000
-        ]
-      }
+    <div class="detail-row">
+      <span>Investment amount</span>
+      <strong id="modalAmount"></strong>
+    </div>
+
+    <div class="detail-row">
+      <span>Interest rate</span>
+      <strong class="green" id="modalRate"></strong>
+    </div>
+
+    <div class="detail-row">
+      <span>Investment period</span>
+      <strong id="modalPeriod"></strong>
+    </div>
+
+    <div class="detail-row">
+      <span>Total payout (interest only)</span>
+      <strong class="green" id="modalTotal"></strong>
+    </div>
+
+    <div class="detail-row">
+      <span>Daily interest</span>
+      <strong class="green" id="modalDaily"></strong>
+    </div>
+
+    <div class="detail-row">
+      <span>Available balance</span>
+      <strong id="modalBalance"></strong>
+    </div>
+
+    <button class="confirm-btn" id="confirmBtn" type="button">
+      Confirm Investment
+    </button>
+
+    <button class="cancel-btn" id="cancelBtn" type="button">
+      Cancel
+    </button>
+
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { auth, db } from "./js/firebase.js";
+import {
+  ref,
+  onValue
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
+
+const API_BASE_URL = "https://sentebot-investment-api.onrender.com";
+
+const categories = {
+  Daily: {
+    period: 1,
+    rate: 100,
+    description: "Daily plans with a 24-hour investment period.",
+    amounts: [200000,250000,300000,400000,500000,750000,1000000,1500000]
+  },
+  Weekly: {
+    period: 7,
+    rate: 200,
+    description: "Weekly plans with a 7-day investment period.",
+    amounts: [100000,150000,200000,300000,400000,500000,750000,1000000]
+  },
+  Growth: {
+    period: 21,
+    rate: 300,
+    description: "Growth plans with a 21-day investment period.",
+    amounts: [50000,75000,100000,150000,200000,300000,400000,500000]
+  },
+  Extended: {
+    period: 60,
+    rate: 500,
+    description: "Extended plans with a 60-day investment period.",
+    amounts: [30000,50000,75000,100000,150000,200000,300000,400000]
+  },
+  Premier: {
+    period: 90,
+    rate: 1000,
+    description: "Premier plans with a 90-day investment period.",
+    amounts: [10000,20000,30000,50000,75000,100000,150000,200000]
+  }
+};
+
+const tabs = document.getElementById("categoryTabs");
+const grid = document.getElementById("plansGrid");
+const title = document.getElementById("categoryTitle");
+const description = document.getElementById("categoryDescription");
+const modal = document.getElementById("modalOverlay");
+const confirmBtn = document.getElementById("confirmBtn");
+
+let selectedCategory = "Daily";
+let selectedPlan = null;
+let availableBalance = 0;
+let balanceLoaded = false;
+let balanceUnsubscribe = null;
+let toastTimer = null;
+
+function money(value) {
+  return "UGX " + Math.round(value).toLocaleString("en-US");
+}
+
+function calculate(plan) {
+  const interest = plan.amount * plan.rate / 100;
+  const daily = interest / plan.period;
+  return { interest, daily };
+}
+
+function showToast(message) {
+  const toast = document.getElementById("toast");
+  toast.textContent = message;
+  toast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => toast.classList.remove("show"), 4500);
+}
+
+function updateBalanceDisplay() {
+  document.getElementById("availableBalance").textContent =
+    balanceLoaded ? money(availableBalance) : "UGX --";
+
+  document.getElementById("balanceStatus").textContent =
+    balanceLoaded ? "Live Firebase wallet balance" : "Loading wallet balance...";
+}
+
+function watchWallet(user) {
+  if (balanceUnsubscribe) balanceUnsubscribe();
+
+  const walletRef = ref(db, `financialAccounts/${user.uid}/wallet/availableBalance`);
+
+  balanceUnsubscribe = onValue(walletRef, snapshot => {
+    const value = snapshot.val();
+    availableBalance = Number(value ?? 0);
+    balanceLoaded = Number.isFinite(availableBalance);
+    updateBalanceDisplay();
+
+    if (selectedPlan) {
+      document.getElementById("modalBalance").textContent =
+        money(availableBalance);
+    }
+  }, error => {
+    balanceLoaded = false;
+    updateBalanceDisplay();
+    showToast("Unable to load your wallet balance.");
+    console.error("Wallet listener error:", error);
+  });
+}
+
+auth.onAuthStateChanged(user => {
+  if (user) {
+    watchWallet(user);
+  } else {
+    if (balanceUnsubscribe) balanceUnsubscribe();
+    balanceUnsubscribe = null;
+    availableBalance = 0;
+    balanceLoaded = false;
+    updateBalanceDisplay();
+  }
+});
+
+function renderTabs() {
+  tabs.innerHTML = "";
+
+  Object.keys(categories).forEach(category => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className =
+      "category-tab" + (category === selectedCategory ? " active" : "");
+    button.textContent = category;
+
+    button.addEventListener("click", () => {
+      selectedCategory = category;
+      renderTabs();
+      renderPlans();
+    });
+
+    tabs.appendChild(button);
+  });
+}
+
+function renderPlans() {
+  const category = categories[selectedCategory];
+
+  title.textContent = selectedCategory + " Category — " + category.rate + "%";
+  description.textContent = category.description;
+  grid.innerHTML = "";
+
+  category.amounts.forEach((amount, index) => {
+    const plan = {
+      category: selectedCategory,
+      amount,
+      rate: category.rate,
+      period: category.period,
+      number: index + 1
     };
 
-    const tabs = document.getElementById("categoryTabs");
-    const grid = document.getElementById("plansGrid");
-    const title = document.getElementById("categoryTitle");
-    const description =
-      document.getElementById("categoryDescription");
+    const result = calculate(plan);
+    const card = document.createElement("article");
+    card.className = "plan-card";
 
-    const modal = document.getElementById("modalOverlay");
-    const confirmBtn = document.getElementById("confirmBtn");
+    const heading = document.createElement("h3");
+    heading.textContent = selectedCategory + " Plan " + (index + 1);
 
-    let selectedCategory = "Daily";
-    let selectedPlan = null;
-    let toastTimer = null;
+    const amountText = document.createElement("div");
+    amountText.className = "plan-amount";
+    amountText.textContent = money(amount);
 
-    function money(value) {
-      return "UGX " + Math.round(value).toLocaleString("en-US");
-    }
+    const rateRow = document.createElement("div");
+    rateRow.className = "plan-detail";
+    rateRow.innerHTML = `<span>Rate</span><strong>${plan.rate}%</strong>`;
 
-    function calculate(plan) {
-      const interest = plan.amount * plan.rate / 100;
-      const daily = interest / plan.period;
+    const periodRow = document.createElement("div");
+    periodRow.className = "plan-detail";
+    periodRow.innerHTML = `<span>Period</span><strong>${plan.period} days</strong>`;
 
-      return { interest, daily };
-    }
+    const totalRow = document.createElement("div");
+    totalRow.className = "plan-detail";
+    totalRow.innerHTML =
+      `<span>Total payout</span><strong class="green">${money(result.interest)}</strong>`;
 
-    function showToast(message) {
-      const toast = document.getElementById("toast");
-      toast.textContent = message;
-      toast.classList.add("show");
+    const dailyRow = document.createElement("div");
+    dailyRow.className = "plan-detail";
+    dailyRow.innerHTML =
+      `<span>Daily interest</span><strong>${money(result.daily)}</strong>`;
 
-      clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        toast.classList.remove("show");
-      }, 4500);
-    }
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "view-btn";
+    button.textContent = "View Plan";
+    button.addEventListener("click", () => openPlan(plan));
 
-    function renderTabs() {
-      tabs.innerHTML = "";
+    card.append(heading, amountText, rateRow, periodRow, totalRow, dailyRow, button);
+    grid.appendChild(card);
+  });
+}
 
-      Object.keys(categories).forEach(category => {
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className =
-          "category-tab" +
-          (category === selectedCategory ? " active" : "");
+function openPlan(plan) {
+  selectedPlan = plan;
+  const result = calculate(plan);
 
-        button.textContent = category;
+  document.getElementById("modalAmount").textContent = money(plan.amount);
+  document.getElementById("modalRate").textContent = plan.rate + "%";
+  document.getElementById("modalPeriod").textContent = plan.period + " days";
+  document.getElementById("modalTotal").textContent = money(result.interest);
+  document.getElementById("modalDaily").textContent = money(result.daily);
+  document.getElementById("modalBalance").textContent =
+    balanceLoaded ? money(availableBalance) : "Loading...";
 
-        button.addEventListener("click", () => {
-          selectedCategory = category;
-          renderTabs();
-          renderPlans();
-        });
+  confirmBtn.disabled = false;
+  confirmBtn.textContent = "Confirm Investment";
+  modal.classList.add("show");
+}
 
-        tabs.appendChild(button);
-      });
-    }
+function closePlan() {
+  modal.classList.remove("show");
+  selectedPlan = null;
+  confirmBtn.disabled = false;
+  confirmBtn.textContent = "Confirm Investment";
+}
 
-    function renderPlans() {
-      const category = categories[selectedCategory];
+document.getElementById("closeModal").addEventListener("click", closePlan);
+document.getElementById("cancelBtn").addEventListener("click", closePlan);
 
-      title.textContent =
-        selectedCategory + " Category — " + category.rate + "%";
+modal.addEventListener("click", event => {
+  if (event.target === modal) closePlan();
+});
 
-      description.textContent = category.description;
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && modal.classList.contains("show")) {
+    closePlan();
+  }
+});
 
-      grid.innerHTML = "";
+confirmBtn.addEventListener("click", async () => {
+  if (!selectedPlan) {
+    showToast("Please select an investment plan first.");
+    return;
+  }
 
-      category.amounts.forEach((amount, index) => {
-        const plan = {
-          category: selectedCategory,
-          amount,
-          rate: category.rate,
-          period: category.period,
-          number: index + 1
-        };
+  const user = auth.currentUser;
 
-        const result = calculate(plan);
+  if (!user) {
+    showToast("Please log in before continuing.");
+    return;
+  }
 
-        const card = document.createElement("article");
-        card.className = "plan-card";
+  if (!balanceLoaded) {
+    showToast("Your wallet balance is still loading. Please try again.");
+    return;
+  }
 
-        const heading = document.createElement("h3");
-        heading.textContent =
-          selectedCategory + " Plan " + (index + 1);
+  if (availableBalance < selectedPlan.amount) {
+    showToast("Insufficient available wallet balance.");
+    return;
+  }
 
-        const amountText = document.createElement("div");
-        amountText.className = "plan-amount";
-        amountText.textContent = money(amount);
+  confirmBtn.disabled = true;
+  confirmBtn.textContent = "Submitting request...";
 
-        const rateRow = document.createElement("div");
-        rateRow.className = "plan-detail";
-        rateRow.innerHTML =
-          "<span>Rate</span><strong>" + plan.rate + "%</strong>";
+  try {
+    const token = await user.getIdToken();
 
-        const periodRow = document.createElement("div");
-        periodRow.className = "plan-detail";
-        periodRow.innerHTML =
-          "<span>Period</span><strong>" +
-          plan.period + " days</strong>";
-
-        const totalRow = document.createElement("div");
-        totalRow.className = "plan-detail";
-        totalRow.innerHTML =
-          "<span>Total payout</span><strong>" +
-          money(result.interest) + "</strong>";
-
-        const button = document.createElement("button");
-        button.type = "button";
-        button.className = "view-btn";
-        button.textContent = "View Plan";
-
-        button.addEventListener("click", () => {
-          openPlan(plan);
-        });
-
-        card.append(
-          heading,
-          amountText,
-          rateRow,
-          periodRow,
-          totalRow,
-          button
-        );
-
-        grid.appendChild(card);
-      });
-    }
-
-    function openPlan(plan) {
-      selectedPlan = plan;
-
-      const result = calculate(plan);
-
-      document.getElementById("modalAmount").textContent =
-        money(plan.amount);
-
-      document.getElementById("modalRate").textContent =
-        plan.rate + "%";
-
-      document.getElementById("modalPeriod").textContent =
-        plan.period + " days";
-
-      document.getElementById("modalTotal").textContent =
-        money(result.interest);
-
-      document.getElementById("modalDaily").textContent =
-        money(result.daily);
-
-      confirmBtn.disabled = false;
-      confirmBtn.textContent = "Confirm Investment";
-
-      modal.classList.add("show");
-    }
-
-    function closePlan() {
-      modal.classList.remove("show");
-      selectedPlan = null;
-    }
-
-    document.getElementById("closeModal")
-      .addEventListener("click", closePlan);
-
-    document.getElementById("cancelBtn")
-      .addEventListener("click", closePlan);
-
-    modal.addEventListener("click", event => {
-      if (event.target === modal) {
-        closePlan();
-      }
+    const response = await fetch(API_BASE_URL + "/investments", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Authorization": "Bearer " + token
+      },
+      body: JSON.stringify({
+        category: selectedPlan.category,
+        amount: selectedPlan.amount,
+        idempotencyKey: crypto.randomUUID()
+      })
     });
 
-    confirmBtn.addEventListener("click", async () => {
-      if (!selectedPlan) {
-        showToast("Please select an investment plan first.");
-        return;
-      }
+    const data = await response.json().catch(() => ({}));
 
-      const user = auth.currentUser;
+    if (!response.ok) {
+      throw new Error(
+        data.message || "Investment request could not be completed."
+      );
+    }
 
-      if (!user) {
-        showToast("Please log in before continuing.");
-        return;
-      }
+    showToast(data.message || "Investment request received.");
+    closePlan();
 
-      confirmBtn.disabled = true;
-      confirmBtn.textContent = "Checking availability...";
+  } catch (error) {
+    console.error("Investment request error:", error);
+    showToast(error.message || "Unable to contact the investment server.");
+    confirmBtn.disabled = false;
+    confirmBtn.textContent = "Confirm Investment";
+  }
+});
 
-      try {
-        const token = await user.getIdToken();
-
-        const response = await fetch(
-          API_BASE_URL + "/investments",
-          {
-            method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "Authorization": "Bearer " + token
-            },
-            body: JSON.stringify({
-              category: selectedPlan.category,
-              amount: selectedPlan.amount,
-              idempotencyKey: crypto.randomUUID()
-            })
-          }
-        );
-
-        const data = await response.json().catch(() => ({}));
-
-        if (!response.ok) {
-          throw new Error(
-            data.message ||
-            "Investment activation is currently unavailable."
-          );
-        }
-
-        showToast(
-          data.message ||
-          "Your request has been received."
-        );
-
-        closePlan();
-
-      } catch (error) {
-        showToast(error.message || "Unable to contact the investment server.");
-
-        confirmBtn.disabled = false;
-        confirmBtn.textContent = "Confirm Investment";
-      }
-    });
-
-    renderTabs();
-    renderPlans();
-  </script>
+renderTabs();
+renderPlans();
+updateBalanceDisplay();
+</script>
 </body>
 </html>
