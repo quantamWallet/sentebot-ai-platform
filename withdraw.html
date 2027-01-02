@@ -9,7 +9,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
-<style>
+  <style>
 :root {
   --bg:#080e1d;
   --text:#f5f8ff;
@@ -286,29 +286,14 @@ input::placeholder {color:#66758d}
 </div>
 
 <!-- PART 2 STARTS HERE: KEEP THIS SCRIPT DIRECTLY BELOW PART 1 -->
-  <script>
+  <script type="module">
 // ================================================
 // FIREBASE CONFIGURATION
 // ================================================
 
-const firebaseConfig = {
-  apiKey: "AIzaSyB-f1H35ybvt3LM4YoPvgkmHOdvRnARls",
-  authDomain: "sentebot-ai.firebaseapp.com",
-  databaseURL: "https://sentebot-ai-default-rtdb.europe-west1.firebasedatabase.app",
-  projectId: "sentebot-ai",
-  storageBucket: "sentebot-ai.firebasestorage.app",
-  messagingSenderId: "134028042849",
-  appId: "1:134028042849:web:c37c77bd3fcfbbf3a8c020",
-  measurementId: "G-2KBFFHBMLC"
-};
+import { auth, db, persistenceReady } from "./js/firebase.js";
 
-if (!firebase.apps.length) {
-  firebase.initializeApp(firebaseConfig);
-}
-
-const auth = firebase.auth();
-const db = firebase.database();
-
+await persistenceReady;
 // Correct SenteBot withdrawal backend.
 const API_BASE_URL = "https://sentebot-investment-api.onrender.com";
 
