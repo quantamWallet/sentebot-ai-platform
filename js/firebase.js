@@ -11,7 +11,6 @@ import {
   getDatabase
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-database.js";
 
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
 const firebaseConfig = {
   apiKey: "AIzaSyB-f1H35ybvt3LM4YoPvgkmHOdvRnARls",
   authDomain: "sentebot-ai.firebaseapp.com",
@@ -23,9 +22,7 @@ const firebaseConfig = {
   measurementId: "G-2KBFFHBMLC"
 };
 
-const app = getApps().length
-  ? getApp()
-  : initializeApp(firebaseConfig);
+const app = getApps().length ? getApp() : initializeApp(firebaseConfig);
 
 const auth = getAuth(app);
 const db = getDatabase(app);
@@ -33,8 +30,6 @@ const db = getDatabase(app);
 const persistenceReady = setPersistence(
   auth,
   browserLocalPersistence
-).catch(error => {
-  console.error("Firebase persistence error:", error);
-});
+);
 
 export { app, auth, db, persistenceReady };
