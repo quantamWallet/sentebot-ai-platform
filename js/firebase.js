@@ -29,13 +29,3 @@ const app = getApps().length
 
 const auth = getAuth(app);
 const db = getDatabase(app);
-
-// Firebase Auth uses its default browser persistence.
-const persistenceReady = Promise.resolve();
-
-export {
-  app,
-  auth,
-  db,
-  persistenceReady
-};
