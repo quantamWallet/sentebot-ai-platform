@@ -8,6 +8,12 @@ const { rateLimit } = require("express-rate-limit");
 
 const app = express();
 app.disable("x-powered-by");
+app.use((req, res, next) => {
+  console.log(
+    `[REQUEST] ${req.method} ${req.originalUrl} - ${new Date().toISOString()}`
+  );
+  next();
+});
 
 const PORT = process.env.PORT || 3000;
 
