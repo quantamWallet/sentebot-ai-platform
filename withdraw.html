@@ -307,8 +307,7 @@ const db = firebase.database();
 
 // Replace this with your separately deployed backend URL.
 // GitHub Pages is the frontend, not the withdrawal API.
-const API_BASE_URL = "https://sentebot-ai-platform.onrender.com";
-
+const API_BASE_URL = "https://sentebot-investment-api.onrender.com";
 // ================================================
 // ELEMENTS AND STATE
 // ================================================
@@ -795,18 +794,31 @@ function updateFormState() {
     validAmount &&
     amount <= availableBalance;
 
-  submitBtn.disabled =
-    !authReady ||
-    !currentUser ||
-    !balanceLoaded ||
-    !validAmount ||
-    !validPhone ||
-    !enoughBalance ||
-    submitting;
+  const canSubmit =
+    authReady &&
+    !!currentUser &&
+    balanceLoaded &&
+    validAmount &&
+    validPhone &&
+    enoughBalance &&
+    !submitting;
+
+  submitBtn.disabled = !canSubmit;
+
+  if (!authReady || !currentUser) {
+    submitBtn.textContent = "PLEASE LOG IN";
+  } else if (!balanceLoaded) {
+    submitBtn.textContent = "LOADING WALLET...";
+  } else if (!validPhone) {
+    submitBtn.textContent = "CHECK PHONE NUMBER";
+  } else if (!validAmount) {
+    submitBtn.textContent = "ENTER VALID AMOUNT";
+  } else if (!enoughBalance) {
+    submitBtn.textContent = "INSUFFICIENT BALANCE";
+  } else if (!submitting) {
+    submitBtn.textContent = "SUBMIT WITHDRAWAL REQUEST";
+  }
 }
-
-amountInput.addEventListener("input", calculate);
-
 // ================================================
 // REQUEST KEY
 // ================================================
